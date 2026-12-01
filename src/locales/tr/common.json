@@ -2,5 +2,10 @@
   "notFound": {
     "title": "Sayfa bulunamadı",
     "backHome": "Ana sayfaya dön"
+  },
+  "signOut": "Çıkış yap",
+  "languages": {
+    "tr": "Türkçe",
+    "en": "English"
   }
 }

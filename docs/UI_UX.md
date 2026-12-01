@@ -70,8 +70,9 @@ Each screen: purpose · components · data shown. Data sources refer to
 ### 2.1 Sign-in / Sign-up
 
 - **Purpose:** create an account or sign in (Supabase Auth, ADR-0001).
-- **Components:** email and password fields; switch between sign-in and sign-up; language
-  switch (TR/EN) before sign-in.
+- **Components:** email and password fields; at sign-up also the username with a live
+  availability check (ADR-0033); switch between sign-in and sign-up; language switch
+  (TR/EN) before sign-in.
 - **Data:** none before sign-in. Email confirmation is off for the friend-group stage
   (ADR-0027), so sign-up goes straight to the first-login flow (§3.1).
 - If the user arrived from an invite link, the token is kept until sign-in finishes

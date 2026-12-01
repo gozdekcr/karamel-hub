@@ -1,6 +1,6 @@
-# Runs on pushes to main and on pull requests: typecheck, lint, unit tests, build.
+# Runs on pushes to main and on pull requests: typecheck, lint, unit tests, build, and
+# against a local Supabase stack started in the job: pgTAP and Playwright (P1-05).
 # Only main for pushes, so a pull request's branch is not checked twice (task 015-v3).
-# Playwright joins in P1-05 (ROADMAP.md).
 name: CI
 
 on:
@@ -41,3 +41,40 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26 # ADR-0030
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The local stack in Docker with this repo's migrations (ADR-0018). Only the database,
+      # Auth (gotrue), the REST API (postgrest) and the gateway (kong) are needed.
+      - name: Start local Supabase
+        run: npx supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+
+      # The local stack's URL and publishable key (fixed demo values, not secrets).
+      - name: Write .env.local
+        run: |
+          npx supabase status -o env > status.env
+          sed -n -E 's/^API_URL=/VITE_SUPABASE_URL=/p; s/^PUBLISHABLE_KEY=/VITE_SUPABASE_PUBLISHABLE_KEY=/p' status.env > .env.local
+          rm status.env
+          test "$(grep -c '^VITE_' .env.local)" = 2
+
+      # pgTAP database tests (ADR-0018); the stack above already has every migration.
+      - name: Database tests
+        run: npm run test:db
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright
+        run: npm run test:e2e

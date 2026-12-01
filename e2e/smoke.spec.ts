@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test'
 
+// Signed out, every page except sign-in, sign-up and "not found" leads to sign-in (P1-05).
 test.describe('smoke', () => {
   test.describe('Turkish browser', () => {
     test.use({ locale: 'tr-TR' })
 
-    test('shows the home page in Turkish', async ({ page }) => {
+    test('shows the sign-in page in Turkish', async ({ page }) => {
       await page.goto('/')
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText("Karamel-hub'a hoş geldin")
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Giriş yap')
       await expect(page.locator('html')).toHaveAttribute('lang', 'tr')
     })
   })
@@ -14,9 +15,9 @@ test.describe('smoke', () => {
   test.describe('English browser', () => {
     test.use({ locale: 'en-US' })
 
-    test('shows the home page in English', async ({ page }) => {
+    test('shows the sign-in page in English', async ({ page }) => {
       await page.goto('/')
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome to Karamel-hub')
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in')
       await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     })
 

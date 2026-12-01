@@ -2,5 +2,10 @@
   "notFound": {
     "title": "Page not found",
     "backHome": "Back to home"
+  },
+  "signOut": "Sign out",
+  "languages": {
+    "tr": "Türkçe",
+    "en": "English"
   }
 }

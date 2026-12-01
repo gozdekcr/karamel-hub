@@ -275,7 +275,7 @@ karamel-hub/
 ├── src/
 │   ├── app/                    # entry, providers (TanStack Query, i18n), router, layout (menu, timer strip)
 │   ├── domain/                 # pure TS (ADR-0002); tests next to files: *.test.ts
-│   │   ├── timer/  stats/  rooms/  placement/
+│   │   ├── timer/  stats/  rooms/  placement/  language/
 │   ├── data/                   # Supabase client, queries, RPC, Realtime, Zod schemas
 │   │   ├── supabase.ts  sessions/  rooms/  chat/  gamification/  settings/
 │   ├── features/               # one folder per feature

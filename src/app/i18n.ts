@@ -1,7 +1,7 @@
 import i18n from 'i18next'
 import resourcesToBackend from 'i18next-resources-to-backend'
 import { initReactI18next } from 'react-i18next'
-import { pickLanguage, SUPPORTED_LANGUAGES } from './language'
+import { pickLanguage, SUPPORTED_LANGUAGES } from '@/domain/language/language'
 
 // One JSON file per feature namespace per language, loaded only when a screen needs it
 // (ADR-0010, ADR-0015). Keys are type-checked through i18next.d.ts.

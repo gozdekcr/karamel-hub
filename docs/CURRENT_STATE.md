@@ -1,6 +1,6 @@
 # Karamel-hub — current state (single source of truth)
 
-Last updated: 2026-12-01 · **Phase 1 in progress** ([ROADMAP.md](ROADMAP.md)); P1-01 … P1-04 done (start checks, scaffold, database base, hosted project, profiles and settings; every migration is on the hosted project) · No features yet
+Last updated: 2026-12-01 · **Phase 1 in progress** ([ROADMAP.md](ROADMAP.md)); P1-01 … P1-04 done (start checks, scaffold, database base, hosted project, profiles and settings; every migration is on the hosted project); P1-05 (sign-in and sign-up) done locally; the first hosted sign-up is part of P1-14 · Features: sign-up, sign-in, sign-out
 
 If this document conflicts with another document, this document and the code win.
 Undecided items live in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).
@@ -101,9 +101,10 @@ pgTAP (ADR-0018), React, TypeScript, Vite (ADR-0019), Node.js 26 LTS and the Sup
 as an npm dev dependency, Cloudflare Workers with static assets for the frontend (ADR-0030).
 Pinned in P1-02 (exact versions in `package.json`): React 19.3.1, TypeScript 7.0.2, Vite 8.3.8,
 TanStack Query 5.108.4, React Router 8.5.2, i18next 27.2.7, react-i18next 18.0.3, Vitest 5.1.1,
-Playwright 1.65.1, Supabase CLI 3.3.0. Lint: **oxlint** 1.95.0 with TypeScript 7 (ADR-0032); ESLint is
+Playwright 1.65.1, Supabase CLI 3.3.0; added in P1-05: supabase-js 2.120.0, Zod 4.6.7. Lint: **oxlint** 1.95.0 with TypeScript 7 (ADR-0032); ESLint is
 revisited when typescript-eslint supports TypeScript 7 (OPEN_QUESTIONS #82). CI: GitHub Actions runs
-typecheck, lint, Vitest and build on pushes to `main` and on pull requests (Playwright from P1-05).
+typecheck, lint, Vitest and build on pushes to `main` and on pull requests, and pgTAP and Playwright against a
+local Supabase stack started in the job (P1-05).
 Still open: the SMTP provider and domain (Phase 5 research, ADR-0031).
 
 ## Phase 0 progress (complete)
