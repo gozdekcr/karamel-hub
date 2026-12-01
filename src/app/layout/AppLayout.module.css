@@ -1,0 +1,161 @@
+/* Page layout (UI_UX.md §1; docs/design/home-mockup.dc.html): the outer background, the
+   app area with the fixed left menu, and the content column with the timer-strip slot. */
+.outer {
+  min-height: 100vh;
+  padding: var(--space-7);
+  background: var(--color-outer-bg);
+}
+
+.app {
+  display: flex;
+  gap: var(--space-5);
+  max-width: var(--app-max-width);
+  min-height: calc(100vh - 2 * var(--space-7));
+  margin: 0 auto;
+  padding: var(--space-5);
+  border-radius: var(--radius-app);
+  background: var(--color-app-bg);
+}
+
+/* The menu stays in view while the content scrolls. */
+.menu {
+  position: sticky;
+  top: var(--space-7);
+  align-self: flex-start;
+  display: flex;
+  flex: 0 0 var(--menu-width);
+  flex-direction: column;
+  gap: 22px;
+  max-height: calc(100vh - 2 * var(--space-7) - 2 * var(--space-5));
+  overflow-y: auto;
+  padding: 22px var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+}
+
+.brand {
+  padding: 0 var(--space-2);
+  font-size: 24px;
+  font-weight: var(--font-weight-heading);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+/* "hub" in the accent: allowed as large text (24 px bold, contrast rule 3). */
+.brandAccent {
+  color: var(--color-accent);
+}
+
+.karamel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px var(--space-3) var(--space-3);
+  border-radius: 22px;
+  background: var(--color-app-bg);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.karamel img {
+  display: block;
+  width: 128px;
+  height: auto;
+}
+
+.karamelName {
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-heading);
+}
+
+.karamelAction {
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-accent-darker);
+}
+
+.karamel:hover .karamelAction {
+  text-decoration: underline;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  padding: 0 14px;
+  border-radius: var(--radius-control);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.item:hover {
+  background: var(--color-app-bg);
+  color: var(--color-text);
+}
+
+/* The current page: lighter background, bold text, accent icon (an icon passes 3:1). */
+.item[aria-current='page'] {
+  background: var(--color-app-bg);
+  color: var(--color-text);
+  font-weight: var(--font-weight-heading);
+}
+
+.item[aria-current='page'] svg {
+  color: var(--color-accent);
+}
+
+.signOut {
+  margin-top: auto;
+  justify-content: flex-start;
+  padding: 0 14px;
+}
+
+.content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+  padding: var(--space-2) 6px 6px;
+}
+
+/* Short windows (e.g. 1024 × 768): tighter spacing and a smaller Karamel, so the whole menu,
+   sign-out included, fits without scrolling inside the menu. Targets stay 44 px. */
+@media (max-height: 820px) {
+  .outer {
+    padding: var(--space-4);
+  }
+
+  .app {
+    min-height: calc(100vh - 2 * var(--space-4));
+    padding: var(--space-3);
+  }
+
+  .menu {
+    top: var(--space-4);
+    gap: 14px;
+    max-height: calc(100vh - 2 * var(--space-4) - 2 * var(--space-3));
+    padding: var(--space-4);
+  }
+
+  .karamel {
+    padding: 10px var(--space-3);
+  }
+
+  .karamel img {
+    width: 88px;
+  }
+}

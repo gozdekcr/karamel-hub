@@ -1,4 +1,6 @@
 import type { InputHTMLAttributes, ReactNode } from 'react'
+import { ErrorIcon } from '@/shared/ui/ErrorIcon'
+import styles from './TextField.module.css'
 
 type Props = {
   id: string
@@ -9,43 +11,38 @@ type Props = {
 } & InputHTMLAttributes<HTMLInputElement>
 
 // A labelled input with an optional hint, live status and error, linked for screen readers.
-// Styling comes with the shared UI components (P1-06).
 export function TextField({ id, label, hint, error, status, ...input }: Props) {
   const describedBy = [hint && `${id}-hint`, status && `${id}-status`, error && `${id}-error`]
     .filter(Boolean)
     .join(' ')
   return (
-    <div>
-      <label htmlFor={id}>{label}</label>
-      <br />
+    <div className={styles.field}>
+      <label htmlFor={id} className={styles.label}>
+        {label}
+      </label>
       <input
         id={id}
         name={id}
+        className={styles.input}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
         {...input}
       />
       {hint && (
-        <>
-          <br />
-          <small id={`${id}-hint`}>{hint}</small>
-        </>
+        <small id={`${id}-hint`} className={styles.hint}>
+          {hint}
+        </small>
       )}
       {status && (
-        <>
-          <br />
-          <small id={`${id}-status`} aria-live="polite">
-            {status}
-          </small>
-        </>
+        <small id={`${id}-status`} className={styles.status} aria-live="polite">
+          {status}
+        </small>
       )}
       {error && (
-        <>
-          <br />
-          <small id={`${id}-error`} role="alert">
-            {error}
-          </small>
-        </>
+        <small id={`${id}-error`} className={styles.error} role="alert">
+          <ErrorIcon />
+          {error}
+        </small>
       )}
     </div>
   )

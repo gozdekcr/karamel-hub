@@ -1,4 +1,6 @@
 {
   "title": "Welcome to Karamel-hub",
-  "subtitle": "Study alone or together. Karamel is waiting for you."
+  "subtitle": "Study alone or together. Karamel is waiting for you.",
+  "emptyTitle": "Study session",
+  "emptyText": "The timer is coming soon. Until then, have a look around."
 }

@@ -7,5 +7,25 @@
   "languages": {
     "tr": "Türkçe",
     "en": "English"
-  }
+  },
+  "menu": {
+    "label": "Main menu",
+    "home": "Home",
+    "courses": "Courses and tasks",
+    "statistics": "Statistics",
+    "rooms": "Rooms",
+    "karamel": "Karamel and shop",
+    "achievements": "Achievements",
+    "settings": "Settings"
+  },
+  "brand": {
+    "first": "karamel",
+    "second": "hub"
+  },
+  "karamel": {
+    "name": "Karamel",
+    "imageAlt": "Karamel, your cat",
+    "dressUp": "Dress up →"
+  },
+  "comingSoon": "This page is coming soon."
 }

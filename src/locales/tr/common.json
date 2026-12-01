@@ -7,5 +7,25 @@
   "languages": {
     "tr": "Türkçe",
     "en": "English"
-  }
+  },
+  "menu": {
+    "label": "Ana menü",
+    "home": "Ana sayfa",
+    "courses": "Dersler ve görevler",
+    "statistics": "İstatistikler",
+    "rooms": "Odalar",
+    "karamel": "Karamel ve mağaza",
+    "achievements": "Başarımlar",
+    "settings": "Ayarlar"
+  },
+  "brand": {
+    "first": "karamel",
+    "second": "hub"
+  },
+  "karamel": {
+    "name": "Karamel",
+    "imageAlt": "Kedin Karamel",
+    "dressUp": "Giydir →"
+  },
+  "comingSoon": "Bu sayfa yakında geliyor."
 }

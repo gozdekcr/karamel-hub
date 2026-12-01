@@ -10,7 +10,9 @@ import {
   USERNAME_MIN,
   type AuthErrorCode,
 } from '@/data/auth/authSchemas'
-import { LanguageSwitch } from './LanguageSwitch'
+import { Button } from '@/shared/ui/Button'
+import styles from './AuthPage.module.css'
+import { AuthPage, FormError } from './AuthPage'
 import { TextField } from './TextField'
 import { useErrorText } from './useErrorText'
 import { useUsernameAvailability } from './useUsernameAvailability'
@@ -59,10 +61,8 @@ export function SignUpPage() {
     availability === 'idle' || errors.username ? undefined : t(`usernameStatus.${availability}`)
 
   return (
-    <main>
-      <LanguageSwitch />
-      <h1>{t('signUp.title')}</h1>
-      <form noValidate onSubmit={(event) => void onSubmit(event)}>
+    <AuthPage title={t('signUp.title')}>
+      <form noValidate className={styles.form} onSubmit={(event) => void onSubmit(event)}>
         <TextField
           id="email"
           label={t('fields.email')}
@@ -97,14 +97,14 @@ export function SignUpPage() {
           status={usernameStatus}
           error={errorText(errors.username)}
         />
-        {formError && <p role="alert">{errorText(formError)}</p>}
-        <button type="submit" disabled={busy}>
+        {formError && <FormError>{errorText(formError)}</FormError>}
+        <Button type="submit" fullWidth disabled={busy}>
           {t('signUp.submit')}
-        </button>
+        </Button>
       </form>
-      <p>
+      <p className={styles.switchLink}>
         {t('signUp.haveAccount')} <Link to="/sign-in">{t('signUp.toSignIn')}</Link>
       </p>
-    </main>
+    </AuthPage>
   )
 }

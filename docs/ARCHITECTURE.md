@@ -269,18 +269,18 @@ Nothing is created before Phase 1.
 
 ```
 karamel-hub/
-├── docs/                       # Phase 0 documents (unchanged); docs/assets/README.md stays as the art spec
+├── docs/                       # Phase 0 documents (unchanged); docs/assets/README.md stays as the art spec; docs/design/ = visual references (task 021)
 ├── public/
 │   └── art/                    # images moved from docs/assets/ (cats/, items/head/, items/neck/)
 ├── src/
-│   ├── app/                    # entry, providers (TanStack Query, i18n), router, layout (menu, timer strip)
+│   ├── app/                    # entry, providers (TanStack Query, i18n), router, layout (menu, timer strip; app/layout/)
 │   ├── domain/                 # pure TS (ADR-0002); tests next to files: *.test.ts
 │   │   ├── timer/  stats/  rooms/  placement/  language/
 │   ├── data/                   # Supabase client, queries, RPC, Realtime, Zod schemas
 │   │   ├── supabase.ts  sessions/  rooms/  chat/  gamification/  settings/
 │   ├── features/               # one folder per feature
 │   │   ├── auth/  home/  timer/  courses/  stats/  rooms/  chat/  karamel/  achievements/  settings/  invite/
-│   ├── shared/ui/              # shared presentational components (card, ring, button)
+│   ├── shared/ui/              # shared presentational components (card, ring, button, page) and tokens.css
 │   └── locales/
 │       ├── tr/                 # one JSON file per feature namespace (ADR-0010)
 │       └── en/

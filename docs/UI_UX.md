@@ -1,6 +1,6 @@
 # UI/UX design
 
-Last updated: 2026-11-23 · Phase 0 · **Status: decided (tasks 010 – 010-v3)**
+Last updated: 2026-12-01 (task 021: menu names, references, tokens) · **Status: decided (tasks 010 – 010-v3)**
 
 This is a design document; it contains no code. Layout, screens, flows and visual
 direction were **accepted by the user in tasks 010 – 010-v3** (former OPEN_QUESTIONS
@@ -49,6 +49,9 @@ Decided (task 010):
 └─────────────┴──────────────────────────────────────────────────────┘
 ```
 
+- **Menu items** (task 021, names from the mockup in [design/](design/)): Home, Courses and
+  tasks, Statistics, Rooms, Karamel and shop, Achievements, Settings; sign-out at the bottom.
+  Pages not built yet show "This page is coming soon" until their task.
 - **Left menu, fixed.** Above the menu: the user's Karamel wearing their equipped items,
   drawn with the automatic placement rules
   ([assets README](assets/README.md#automatic-placement), ADR-0028). Clicking it opens the
@@ -380,6 +383,17 @@ Errors come from database functions as codes mapped to i18n keys (ADR-0010, DATA
 
 ## 6. Visual direction
 
+**Visual reference:** [design/home-mockup.dc.html](design/home-mockup.dc.html) (the Home
+mockup's source; layout, sizes, palette) and a full-page screenshot of it
+([design/home-mockup.png](design/home-mockup.png)). Where the mockup differs from this
+section (Fredoka headings, `#A8642A` for links and behind normal-size text), this section
+wins ([design/README.md](design/README.md), task 021).
+
+**In code:** every colour, type size, radius and spacing value of this section is a CSS
+variable in `src/shared/ui/tokens.css`; components use only the variables (P1-06). The
+contrast rules below are tested on those values by `src/shared/ui/contrast.test.ts`
+(task 021-v2): the allowed pairs pass, and the pairs the rules forbid are checked to fail.
+
 ### 6.1 Decided (task 010)
 
 - **Reference style:** pastel, low-contrast, cards with large rounded corners, ring
@@ -484,6 +498,13 @@ tooltip).
 6. **Errors:** the **pink accent `#B5525E` plus an icon**, so the error is not shown by
    colour alone; at normal text size the message itself is in the text colour `#4A3426`,
    next to the pink icon.
+7. **Form fields (task 021-v3):** a text field has the panel's background, so its border is
+   what identifies it and needs **3:1** (WCAG 1.4.11). The border is the secondary brown
+   **`#7A5E4B`** (5.53:1 on the app background `#FBF6EF`); hover `#4A3426` (10.79:1). A
+   **focused** field gets the accent **`#A8642A`** border (4.32:1) inside the focus ring
+   `#7E4818`, so it differs from a resting field in colour and shape. An invalid field keeps
+   the pink border (4.51:1). The inactive colour `#EAD8C3` (1.29:1) is not used as a field
+   border.
 
 ### 6.3 Font (decided, task 010-v2; changed in task 013-v2)
 

@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { signIn } from '@/data/auth/auth'
 import { fieldErrors, signInSchema, type AuthErrorCode } from '@/data/auth/authSchemas'
-import { LanguageSwitch } from './LanguageSwitch'
+import { Button } from '@/shared/ui/Button'
+import styles from './AuthPage.module.css'
+import { AuthPage, FormError } from './AuthPage'
 import { TextField } from './TextField'
 import { useErrorText } from './useErrorText'
 
@@ -36,10 +38,8 @@ export function SignInPage() {
   }
 
   return (
-    <main>
-      <LanguageSwitch />
-      <h1>{t('signIn.title')}</h1>
-      <form noValidate onSubmit={(event) => void onSubmit(event)}>
+    <AuthPage title={t('signIn.title')}>
+      <form noValidate className={styles.form} onSubmit={(event) => void onSubmit(event)}>
         <TextField
           id="email"
           label={t('fields.email')}
@@ -58,14 +58,14 @@ export function SignInPage() {
           onChange={(event) => setPassword(event.target.value)}
           error={errorText(errors.password)}
         />
-        {formError && <p role="alert">{errorText(formError)}</p>}
-        <button type="submit" disabled={busy}>
+        {formError && <FormError>{errorText(formError)}</FormError>}
+        <Button type="submit" fullWidth disabled={busy}>
           {t('signIn.submit')}
-        </button>
+        </Button>
       </form>
-      <p>
+      <p className={styles.switchLink}>
         {t('signIn.noAccount')} <Link to="/sign-up">{t('signIn.toSignUp')}</Link>
       </p>
-    </main>
+    </AuthPage>
   )
 }

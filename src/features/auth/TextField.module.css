@@ -1,0 +1,50 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: var(--font-weight-bold);
+}
+
+/* The border is what identifies the field (its background is the panel colour), so it needs
+   3:1: #7A5E4B on the app background is 5.53:1 (UI_UX.md §6.2 "Form fields", task 021-v3). */
+.input {
+  min-height: var(--target-min);
+  padding: 0 14px;
+  border: 2px solid var(--color-text-secondary);
+  border-radius: var(--radius-control);
+  background: var(--color-app-bg);
+}
+
+.input:hover {
+  border-color: var(--color-text);
+}
+
+/* Focused: a caramel border inside the dark focus ring (global :focus-visible), so the
+   focused field differs from a resting one in both colour and shape. */
+.input:focus {
+  border-color: var(--color-accent);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--color-pink);
+}
+
+.hint,
+.status {
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+/* Errors: pink icon + text in the text colour, not colour alone (contrast rule 6). */
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}

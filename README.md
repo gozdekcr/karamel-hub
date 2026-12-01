@@ -5,10 +5,13 @@ a Pomodoro or free timer, manage courses and tasks, keep a streak, and join pers
 study rooms that anyone with the invite link can join. Studying earns coins and unlocks cats
 you can collect and dress up.
 
-**Status:** Phase 1 — Core. The project scaffold exists; features come next
-([docs/ROADMAP.md](docs/ROADMAP.md)).
+**Status:** Phase 1 — Core. Sign-up, sign-in and the app layout exist; the timer and the
+other features come next ([docs/ROADMAP.md](docs/ROADMAP.md)).
 
-Start with [docs/README.md](docs/README.md).
+Start with [docs/README.md](docs/README.md). Visual references (the Home mockup) are in
+[docs/design/](docs/design/); the decided visual rules are in
+[docs/UI_UX.md](docs/UI_UX.md) §6, and the colour and type values in code are in
+[`src/shared/ui/tokens.css`](src/shared/ui/tokens.css).
 
 ## Development
 

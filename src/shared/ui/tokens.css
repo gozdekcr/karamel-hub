@@ -1,0 +1,63 @@
+/* Design tokens: the only place where colours, type sizes, radii and spacing are written
+   (UI_UX.md §6). Components use these variables, never hex values.
+   Visual reference: docs/design/home-mockup.dc.html. Where it differs from UI_UX.md §6
+   (Fredoka headings, #A8642A links and button backgrounds), UI_UX.md wins (task 021). */
+:root {
+  /* Palette (UI_UX.md §6.2) */
+  --color-outer-bg: #efe3d3; /* around the app */
+  --color-app-bg: #fbf6ef; /* app background; also inner cards */
+  --color-card: #f4e9dc;
+  --color-inactive: #ead8c3; /* empty rings, empty calendar days */
+  --color-accent: #a8642a; /* graphics and large text only (contrast rule 3) */
+  --color-accent-dark: #8e5222; /* background behind normal-size text (rule 1) */
+  --color-accent-darker: #7e4818; /* hover; links (rule 2) */
+  --color-caramel-mid: #c9813f; /* graphics only, never text (rule 5) */
+  --color-caramel-light: #e9b27a; /* graphics only, never text (rule 5) */
+  --color-text: #4a3426;
+  --color-text-secondary: #7a5e4b;
+  --color-text-muted: #6b4f3c; /* secondary text on the inactive colour (rule 4) */
+  --color-text-on-accent: #fff8f0;
+  --color-pink: #b5525e; /* large text, icons; errors = pink icon + text colour (rule 6) */
+  --color-pink-light: #f6dde0;
+  --color-studying-dot: #4f7a4b;
+  --color-studying-text: #3f6a3c;
+
+  /* Type: one font, Nunito (UI_UX.md §6.3). Headings 700–800, body 400–800. */
+  --font-family: 'Nunito Variable', sans-serif;
+  --font-weight-body: 400;
+  --font-weight-medium: 600;
+  --font-weight-bold: 700;
+  --font-weight-heading: 800;
+  --font-size-display: 96px; /* timer digits */
+  --font-size-h1: 34px;
+  --font-size-h2: 20px;
+  --font-size-h3: 18px;
+  --font-size-body: 15px;
+  --font-size-small: 13px;
+  --font-size-tiny: 12px;
+  --line-height-body: 1.5;
+
+  /* Sizes (UI_UX.md §6.4) */
+  --radius-app: 32px;
+  --radius-card: 26px;
+  --radius-inner: 18px;
+  --radius-control: 14px;
+  --radius-pill: 999px;
+  --target-min: 44px; /* smallest clickable area */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+
+  /* Focus (UI_UX.md §6.5): always visible */
+  --focus-ring: 3px solid var(--color-accent-darker);
+  --focus-offset: 2px;
+
+  /* Layout (UI_UX.md §1) */
+  --app-min-width: 1024px;
+  --app-max-width: 1384px;
+  --menu-width: 260px;
+}
