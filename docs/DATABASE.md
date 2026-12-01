@@ -1,6 +1,6 @@
 # Database design
 
-Last updated: 2026-12-01 (task 024: sessions; task 022: courses and tasks limits; task 019: usernames, ADR-0033) · Phase 0 · **Status: draft for review (task 007)**
+Last updated: 2026-12-01 (task 025: timer functions; task 024: sessions; task 022: courses and tasks limits; task 019: usernames, ADR-0033) · Phase 0 · **Status: draft for review (task 007)**
 
 This is a design document. It contains no SQL and no migrations; those are written in
 Phase 1 (ADR-0018). It is based only on Accepted ADRs and [CURRENT_STATE.md](CURRENT_STATE.md).
@@ -591,6 +591,30 @@ that the UI maps to i18n keys (ADR-0010).
 | `resume_session` | — | Sets `ended_at = now()` on the open pause | An open pause exists |
 | `heartbeat` | — | Upserts `heartbeats.last_seen_at = now()` | — |
 | `end_session` | `ended_at?` (optional: the "end at last heartbeat" suggestion, ADR-0007) | See below | An active session exists; `ended_at`, if given, lies between `started_at` and `now()` |
+
+**Built in task 025 (P1-10)** — `start_session`, `pause_session`, `resume_session`,
+`end_session` (migration `…_timer_functions.sql`). Details of the implementation:
+
+- **Errors** (decided by the user, task 025-v2): SQLSTATE `P0001` with a fixed code as
+  the message; the UI maps the code to an i18n key. Later API functions follow the same
+  rule. Codes: `not_signed_in`, `invalid_mode`, `course_not_found`, `task_not_found`
+  (a missing and another user's course/task give the same code, SECURITY.md F7),
+  `session_already_active`, `no_active_session`, `already_paused`, `not_paused`,
+  `pause_time_required`, `pause_time_not_allowed`, `invalid_pause_time`,
+  `invalid_end_time`.
+- **Pause by mode** (decided by the user, task 025-v2: **no manual pause in Pomodoro**;
+  UI_UX.md §3.3 shows Pause/Resume only in free mode): free mode pauses from `now()` and refuses `at`; Pomodoro pauses only for
+  the automatic break and needs `at`. The work phase starts at the last resume ("Continue")
+  or the session start; `at` must be within **1 second** of that start + 25 minutes (a
+  browser keeps milliseconds, the database microseconds) and not later than `now()`. The
+  stored time is the server's value.
+- **Ending earlier than now** (`ended_at`): pauses starting at or after the end are
+  removed; a pause running at the end is closed there.
+- The caller's active session is locked (`for update`) by pause, resume and end, so two
+  tabs cannot change it at once. A second `end_session` finds no active session
+  (`no_active_session`).
+- **No rewards yet:** steps 2–5 below come with the coin ledger and the reward check
+  (Phase 4).
 
 **`end_session` steps** (one transaction):
 

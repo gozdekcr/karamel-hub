@@ -317,7 +317,8 @@ flowchart TD
 ```
 
 - **Pomodoro is fixed at 25 minutes of work and 5 minutes of break** (decided). Breaks are
-  pauses, so they earn nothing (#50).
+  pauses, so they earn nothing (#50). There is **no manual pause in Pomodoro**; the only
+  pause is the automatic break (task 025-v2). Stop is always possible.
 - **Phase changes (#68):** the break **starts automatically at 25:00** and is recorded as a
   pause starting at that exact time, even if the page was closed. The next work phase
   starts **only when the user clicks "Continue"**, so an absent user is not credited with
