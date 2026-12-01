@@ -1,6 +1,6 @@
 # Database design
 
-Last updated: 2026-12-01 (task 019: usernames, ADR-0033) · Phase 0 · **Status: draft for review (task 007)**
+Last updated: 2026-12-01 (task 022: courses and tasks limits; task 019: usernames, ADR-0033) · Phase 0 · **Status: draft for review (task 007)**
 
 This is a design document. It contains no SQL and no migrations; those are written in
 Phase 1 (ADR-0018). It is based only on Accepted ADRs and [CURRENT_STATE.md](CURRENT_STATE.md).
@@ -150,7 +150,7 @@ private. Both are owner-only; a session's private details hold an optional cours
 | --- | --- | --- | --- |
 | `id` | `uuid` | no | PK |
 | `user_id` | `uuid` | no | FK → `auth.users.id`, on delete cascade |
-| `name` | `text` | no | User content, not translated (ADR-0010) |
+| `name` | `text` | no | User content, not translated (ADR-0010). 1–50 characters, trimmed; unique per user without regard to case, archived courses included (task 022) |
 | `archived_at` | `timestamptz` | yes | Hidden from pickers when set |
 | `created_at` | `timestamptz` | no | |
 
@@ -160,8 +160,8 @@ private. Both are owner-only; a session's private details hold an optional cours
 | --- | --- | --- | --- |
 | `id` | `uuid` | no | PK |
 | `user_id` | `uuid` | no | FK → `auth.users.id`, on delete cascade |
-| `course_id` | `uuid` | yes | FK → `courses.id`, on delete set null |
-| `title` | `text` | no | |
+| `course_id` | `uuid` | yes | FK `(course_id, user_id)` → `courses(id, user_id)`, on delete set null (`course_id` only), so the course is the same user's (task 022) |
+| `title` | `text` | no | 1–200 characters, trimmed (task 022) |
 | `done_at` | `timestamptz` | yes | Set when completed |
 | `created_at` | `timestamptz` | no | |
 
@@ -514,7 +514,9 @@ message (ADR-0011, ADR-0016).
 | --- | --- | --- |
 | Goals are positive when set | `CHECK (daily_goal_minutes IS NULL OR daily_goal_minutes > 0)`, same for weekly | ADR-0025 |
 | Language is supported | `CHECK (language IN ('tr', 'en'))` | ADR-0010 |
-| Text lengths | `CHECK` on character length: display name 1–30, room name 1–50, chat message 1–1,000 | #53 |
+| Text lengths | `CHECK` on character length: display name 1–30, room name 1–50, chat message 1–1,000; course name 1–50, task title 1–200 (task 022; trimmed by a trigger) | #53 |
+| Course names unique per user | Unique index on `courses(user_id, lower(name))`, archived courses included. Known limitation: `lower()` is not Turkish-aware (`İ`, OPEN_QUESTIONS #84) | task 022 |
+| A task's course is the user's own | Composite FK `tasks(course_id, user_id)` → `courses(id, user_id)` (an FK ignores RLS, so `course_id` alone would accept another user's course) | #49, ADR-0006 |
 | Timezone is a valid IANA name | Trigger checking `pg_timezone_names` (a `CHECK` cannot look up time zones) | ADR-0010, ADR-0022 |
 | Username format | Trigger trims and lower-cases; `CHECK (username ~ '^[a-z0-9_.]{3,20}$' and username !~ '(^\.\|\.$\|\.\.)')` (no dot at the start or end, no two dots in a row) | ADR-0033 |
 | Username unique, case-insensitive | `UNIQUE (username)` on the lower-cased value | ADR-0033 |

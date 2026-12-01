@@ -66,6 +66,10 @@ blocks Phase 1, and the user approves the roadmap.
 - Before each `db push` to the hosted project, its data is backed up with
   `npm run db:backup` (writes `backups/YYYY-MM-DD-HHMM-hosted-data.sql`, git-ignored;
   ADR-0030). If the backup fails, do not push. The hosted database is never reset.
+- Every Supabase CLI command meant for the hosted project carries **`--remote`**:
+  `npx supabase db push --remote --dry-run`, `npx supabase db push --remote`,
+  `npx supabase migration list --remote`. Supabase CLI 3.3 targets the local stack when
+  `--remote` is left out (task 022-v2). `npm run db:backup` already passes it.
 
 ## Conventions
 

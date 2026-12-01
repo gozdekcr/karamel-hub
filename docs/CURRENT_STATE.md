@@ -1,6 +1,6 @@
 # Karamel-hub — current state (single source of truth)
 
-Last updated: 2026-12-01 · **Phase 1 in progress** ([ROADMAP.md](ROADMAP.md)); P1-01 … P1-04 done (start checks, scaffold, database base, hosted project, profiles and settings; every migration is on the hosted project); P1-05 (sign-in and sign-up) done locally, the first hosted sign-up is part of P1-14; P1-06 (app shell) done locally · Features: sign-up, sign-in, sign-out, app layout (menu, Karamel, coming-soon pages)
+Last updated: 2026-12-01 · **Phase 1 in progress** ([ROADMAP.md](ROADMAP.md)); P1-01 … P1-04 done (start checks, scaffold, database base, hosted project, profiles and settings; every migration is on the hosted project); P1-05 (sign-in and sign-up) done locally, the first hosted sign-up is part of P1-14; P1-06 (app shell) done locally; P1-07 (courses and tasks tables) done and pushed to the hosted project · Features: sign-up, sign-in, sign-out, app layout (menu, Karamel, coming-soon pages)
 
 If this document conflicts with another document, this document and the code win.
 Undecided items live in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).
@@ -40,7 +40,7 @@ people see each other's study time in realtime. A cat-collection system rewards 
 | Profiles | `profiles` holds only the username and the display name, which room members can read (ADR-0033). Sign-up asks for email, password and a unique username (3–20 characters, `a-z 0-9 _ .`, no dot at the start or end, no two dots in a row, case-insensitive, some names reserved); sign-in is email + password. The display name starts as the username and can be changed (≤ 30 characters, Turkish letters allowed); the username can be changed too. Rows are created by a trigger at sign-up. |
 | Account deletion | **Later phase.** The user's sessions, chat messages, membership history and all personal data are deleted; room statistics shrink accordingly. The creator role passes to the oldest owner, else the oldest member; an empty room is deleted. |
 | Release | Phases 1–4: friends only, on the hosted project; new sign-ups closed once they have signed up. Phase 5: public launch with email-confirmed sign-up (custom SMTP) after the 🚀 security items; privacy, legal requirements and the age policy are reviewed in Phase 5 (OPEN_QUESTIONS #32). ADR-0031. |
-| Courses and tasks | Owner-only. A session can link to one course and one task (optional). |
+| Courses and tasks | Owner-only. A session can link to one course and one task (optional). A task has an optional course of the same user. Course name 1–50 characters, unique per user without regard to case (archived courses included); task title 1–200 characters; both trimmed (task 022). |
 | Session editing | Pauses are clipped to the new range. Times cannot be in the future. A user can delete a finished session; its coins are corrected to 0, rewards already granted stay. |
 | Room chat | Members see the whole history; messages cannot be edited or deleted. Rooms have a required name. Limits: display name 30, room name 50, message 1,000 characters. |
 | Gamification visibility | Cats, items and coins are visible only to their owner. |
