@@ -63,6 +63,7 @@ account deletion after Phase 5).
 #9 → ADR-0030 (task 013-v2: Cloudflare Workers with static assets). #79 → ROADMAP.md (task 013-v2: P1-03b Hosted
 project, P1-14 Deployment, backup before each `db push`; Phase 5 rewritten for the public launch, ADR-0031).
 #80, #81 → UI_UX.md §6.3 (task 013-v2: Nunito everywhere, headings 700–800, timer digits included; Fredoka removed).
+#83 → UI_UX.md §3.1, ADR-0033 (task 019-v2: the first-login display-name step stays, pre-filled with the username).
 #29 → CURRENT_STATE "Primary users" (university students studying together remotely).
 #30 → CURRENT_STATE "Primary users" (YKS students removed). The 18+ rule decided then was
 removed later (task 006).

@@ -211,7 +211,9 @@ Each screen: purpose · components · data shown. Data sources refer to
 ### 2.9 Settings
 
 - **Purpose:** personal settings.
-- **Components:** display name (1–30 characters, #53); daily goal and weekly goal in
+- **Components:** username (3–20 characters, `a-z 0-9 _ .`, no dot at the start or end, no
+  two dots in a row, availability check; ADR-0033);
+  display name (1–30 characters, #53); daily goal and weekly goal in
   minutes, each optional and clearable (ADR-0025); language (TR/EN); timezone.
 - **Data:** `profiles`, `user_settings`. Account deletion is not shown: it is a later
   phase (CURRENT_STATE).
@@ -235,7 +237,7 @@ Each screen: purpose · components · data shown. Data sources refer to
 
 ```mermaid
 flowchart TD
-    A[Sign-up] --> B[Choose display name]
+    A[Sign-up] --> B[Choose display name<br/>pre-filled with the username]
     B --> C[Meet Karamel<br/>starter cat, granted at sign-up]
     C --> D{Daily goal?}
     D -- Set a goal --> E[Save daily goal]

@@ -26,12 +26,14 @@ create temporary view tables_without_rls as
     and c.relkind in ('r', 'p')
     and not c.relrowsecurity;
 
--- F3: no function in our schemas is executable by anon or by PUBLIC.
+-- F3: no function in our schemas is executable by anon or by PUBLIC. The only exception is
+-- public.is_username_available(text) (ADR-0033), tested in profiles_and_settings_test.sql.
 create temporary view functions_open_to_anon as
   select p.oid::regprocedure::text as name
   from pg_proc p
   join pg_namespace n on n.oid = p.pronamespace
   where n.nspname in ('public', 'private')
+    and p.oid <> 'public.is_username_available(text)'::regprocedure
     and (
       has_function_privilege('anon', p.oid, 'execute')
       or exists (

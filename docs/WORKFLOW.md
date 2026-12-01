@@ -63,6 +63,9 @@ blocks Phase 1, and the user approves the roadmap.
 - No hardcoded UI text; TR and EN keys exist.
 - RLS policies exist for every new table.
 - `CURRENT_STATE.md` and related ADRs are updated.
+- Before each `db push` to the hosted project, its data is backed up with
+  `npm run db:backup` (writes `backups/YYYY-MM-DD-HHMM-hosted-data.sql`, git-ignored;
+  ADR-0030). If the backup fails, do not push. The hosted database is never reset.
 
 ## Conventions
 

@@ -63,8 +63,8 @@ From [WORKFLOW.md](WORKFLOW.md), applied to every task below:
 - **RLS policies exist for every new table**; database rules have **pgTAP** tests
   (ADR-0018, SECURITY.md §3).
 - `CURRENT_STATE.md` and related ADRs are updated.
-- From P1-03b on: before each `db push` to the hosted project, its data is dumped to a
-  git-ignored folder (ADR-0030). Migrations keep data; the hosted database is never reset.
+- From P1-03b on: before each `db push` to the hosted project, its data is dumped with
+  `npm run db:backup` to the git-ignored `backups/` (ADR-0030). Migrations keep data; the hosted database is never reset.
 - The user commits; Claude only suggests the message (CLAUDE.md).
 
 ---
@@ -76,7 +76,7 @@ timer; sessions are stored correctly.
 
 **Scope:** start-of-Phase-1 checks; project scaffold; local Supabase; hosted Supabase
 project; profiles and settings; sign-in and sign-up; app layout; courses and tasks;
-sessions, pauses and details; timer (Pomodoro 25/5 and free); basic settings (display name,
+sessions, pauses and details; timer (Pomodoro 25/5 and free); basic settings (username, display name,
 language, timezone); deployment to Cloudflare for the friend group.
 
 **Out of scope:** statistics, goals, streak (Phase 2); session editing and manual sessions
@@ -100,8 +100,8 @@ deployment needs the user's explicit permission; the user creates the accounts.
 | **P1-02** Scaffold | Vite + React + TypeScript; folders of ADR-0029; import-rule lint; Vitest and Playwright configs; TanStack Query provider; React Router (declarative); i18next with TR/EN namespaces; `.env.example`, `*.local` ignored; Nunito self-hosted (the only font, UI_UX.md §6.3); art moved from `docs/assets/` to `public/art/` | Typecheck, one Vitest and one Playwright smoke test |
 | **P1-03** Database base | `supabase init`; first migration: extensions, non-exposed schema for helpers, default `EXECUTE` revoked from `PUBLIC` and `anon` (ADR-0027) | pgTAP: every exposed table has RLS; no function executable by `PUBLIC`/`anon` |
 | **P1-03b** Hosted project | The user creates the hosted Supabase project (free plan) following Claude's steps; `supabase link`; P1-03's migration pushed; SECURITY.md §3.4 hosted settings (Realtime public access off, email confirmation off, JWT 1 hour, new keys only); backup with `supabase db dump --data-only` to a git-ignored folder, tested (#79); the "close new sign-ups" step written down and located in the dashboard (the user does it after friends sign up, see P1-14; ADR-0031) | `btree_gist` and `pgcrypto` on the hosted project; §3.4 hosted checks; the dump runs and contains the expected tables |
-| **P1-04** Profiles and settings | `profiles`, `user_settings` (goal columns included, unused until Phase 2), creation at sign-up, RLS | pgTAP: self-only settings; profile readable by self |
-| **P1-05** Sign-in and sign-up | Auth screens; display name asked at sign-up; route guard; sign-out; Playwright added to the CI workflow (task 015-v3) | Playwright: sign up, sign in, sign out; the CI run includes them |
+| **P1-04** Profiles and settings | `profiles` (username and display name, ADR-0033), `user_settings` (goal columns included, unused until Phase 2), creation at sign-up by an `auth.users` trigger, RLS, `is_username_available` | pgTAP: self-only settings; profile readable by self; username rules; creation at sign-up |
+| **P1-05** Sign-in and sign-up | Auth screens; username asked at sign-up with a live availability check, sent with timezone and language as sign-up metadata (ADR-0033); route guard; sign-out; Playwright added to the CI workflow (task 015-v3) | Playwright: sign up, sign in, sign out; the CI run includes them |
 | **P1-06** App shell | Left menu (static Karamel image; dressing comes in Phase 4), timer-strip slot, palette and type tokens, shared cards, buttons, rings (UI_UX.md §6) | Vitest for any helper; visual check in the report |
 | **P1-07** Courses and tasks: database | `courses`, `tasks`, RLS (#49) | pgTAP: self-only access; foreign keys |
 | **P1-08** Courses and tasks: screen | Add, rename, archive courses; add, edit, mark tasks done; Zod validation | Playwright: add a course and a task, mark it done |
@@ -109,7 +109,7 @@ deployment needs the user's explicit permission; the user creates the accounts.
 | **P1-10** Timer functions | `start_session`, `pause_session` (with `at` for Pomodoro), `resume_session`, `end_session` (no rewards yet) | pgTAP: `auth.uid()` checks, server time, double end, `at` validation |
 | **P1-11** Timer logic | `domain/timer`: elapsed time from `started_at` and pauses; Pomodoro phases 25/5; server-time offset; live coin display deferred to Phase 4 | Vitest: phases, pauses, clock offset |
 | **P1-12** Timer UI | Timer card (minimal Home), timer strip on other pages, mode choice, optional course/task, Pomodoro break and "Continue" (#68), in-page phase change only | Playwright: start, pause, resume, stop; Pomodoro phase (with a fake clock) |
-| **P1-13** Settings (basic) | Display name, language, timezone (UI_UX.md §2.9) | Playwright: change language; Vitest/Zod for limits |
+| **P1-13** Settings (basic) | Username, display name, language, timezone (UI_UX.md §2.9) | Playwright: change language; Vitest/Zod for limits |
 | **P1-14** Deployment for the friend group | Cloudflare Workers with static assets (ADR-0030): Wrangler config with the SPA fallback, build with the hosted URL and publishable key; the user creates the Cloudflare account; deployment with the user's permission; all migrations pushed (backup first); the URL shared with friends only; the user closes new sign-ups once friends have signed up (ADR-0031) | SECURITY.md §3.4 bundle check (no secret key); smoke test on the deployed app: sign up, sign in, run a session; after closing, a new sign-up is refused |
 
 **Acceptance criteria:**
@@ -268,13 +268,13 @@ opening sign-ups need the user's explicit permission; the user creates the accou
 
 | Task | What | Tests |
 | --- | --- | --- |
-| **P5-01** First-login flow | Display name → meet Karamel → daily goal (Skip) → Home; invite confirmation after it (#73) | Playwright: new user, with and without an invite link |
+| **P5-01** First-login flow | Display name (pre-filled with the username, #83) → meet Karamel → daily goal (Skip) → Home; invite confirmation after it (#73) | Playwright: new user, with and without an invite link |
 | **P5-02** Notifications | Permission at the first Pomodoro; notification at phase ends; in-page fallback (#69) | Playwright with a fake clock and mocked permission |
 | **P5-03** Heartbeat and forgotten timer | `heartbeats` table and `heartbeat` function; client every 60 s; "End the session there?" suggestion; user decides #1 | pgTAP: self-only; Playwright with a fake clock |
 | **P5-04** Accessibility check | Contrast rules with a tool (UI_UX.md §6.2), keyboard focus, reduced motion, 44 px targets, 1024 px width; list and fix findings | Playwright keyboard-only run of the main flows |
 | **P5-05** Launch research | SMTP provider for Supabase Auth (free tier, limits, deliverability); domain requirement (sending domain with SPF/DKIM, the app's own domain on Cloudflare); costs. Report only, with sources; the user decides | — (report with sources) |
 | **P5-06** Custom SMTP and email confirmation | Domain and SMTP set up by the user (with Claude's steps); SMTP in Supabase Auth; email confirmation on; TR and EN email texts; "check your email" screen | Playwright with the local stack's mail catcher (Mailpit): sign up → confirm → sign in; an unconfirmed user cannot sign in; manual check on the hosted project |
-| **P5-07** Abuse limits | Per-user limits in the database (chat inserts move into a function, S1); Auth hardening (password rules, bot protection, S2); the removal block (#48, I3); Realtime quota (T6) reviewed | pgTAP: limits and the removal block |
+| **P5-07** Abuse limits | Per-user limits in the database (chat inserts move into a function, S1); a limit on how often the username can be changed (ADR-0033); `is_username_available` reviewed (S7); Auth hardening (password rules, bot protection, S2); the removal block (#48, I3); Realtime quota (T6) reviewed | pgTAP: limits and the removal block |
 | **P5-08** Browser hardening | Security headers on Cloudflare (Content-Security-Policy, Referrer-Policy, X4); invite token removed from the address bar after it is read, no referrer (I4) | Playwright: headers present; token gone from the URL |
 | **P5-09** Privacy and legal review | #32: privacy notice, legal requirements, age policy; what must exist before the launch (e.g. account deletion). Report; the user decides | — (report with sources) |
 | **P5-10** Public launch | Full Vitest, pgTAP and Playwright runs; every 🚀 item in SECURITY.md done or accepted by the user; sign-ups opened with email confirmation (with the user's permission); smoke test with a new user on the hosted app | Report with results |

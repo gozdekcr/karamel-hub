@@ -1,6 +1,6 @@
 # ADR-0025: Profiles, user settings and study goals
 
-- **Status:** Accepted
+- **Status:** Partially superseded by [ADR-0033](0033-usernames.md) (`profiles` also holds the username)
 - **Date:** 2026-11-22
 
 ## Context

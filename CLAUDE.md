@@ -80,7 +80,8 @@ user's prompt.
 - Gamification catalog values live only in database tables loaded by migrations; reward
   calculations run only in SQL. Exceptions (`minutes ÷ 2`, room shared time) also exist in
   TS and share test cases in Vitest and pgTAP. (ADR-0024)
-- `profiles` holds only the display name; private settings live in owner-only `user_settings`. (ADR-0025)
+- `profiles` holds only the username and the display name; private settings live in
+  owner-only `user_settings`. (ADR-0025, ADR-0033)
 - The hosted database is never reset; its data is dumped before each `db push`. (ADR-0030)
 
 ## Final report format

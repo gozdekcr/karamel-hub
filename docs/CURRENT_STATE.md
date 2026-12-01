@@ -1,6 +1,6 @@
 # Karamel-hub — current state (single source of truth)
 
-Last updated: 2026-11-24 · **Phase 1 in progress** ([ROADMAP.md](ROADMAP.md)); P1-01 … P1-03b done (start checks, scaffold, database base, hosted project) · No features yet
+Last updated: 2026-12-01 · **Phase 1 in progress** ([ROADMAP.md](ROADMAP.md)); P1-01 … P1-03b done (start checks, scaffold, database base, hosted project); P1-04 (profiles and settings) applied locally, not yet pushed to the hosted project · No features yet
 
 If this document conflicts with another document, this document and the code win.
 Undecided items live in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).
@@ -37,7 +37,7 @@ people see each other's study time in realtime. A cat-collection system rewards 
 | Streak | A day counts with ≥ 25 minutes; midnight in the user's timezone, sessions split at midnight. 1 missed day per calendar week (Monday to Sunday) is forgiven automatically (keeps, does not add). |
 | Shop | 13 items in the head and neck slots (eyes slot empty for now), 2,350 coins in total; bought once, usable on all cats. List in ADR-0028. Items are placed on the cat automatically (assets README); placement values are catalog data. |
 | Goals | A daily and a weekly goal in minutes; optional, no default; private (owner-only `user_settings`, with timezone and language). No history: past days are evaluated against the current goal. |
-| Profiles | `profiles` holds only the display name, which room members can read. |
+| Profiles | `profiles` holds only the username and the display name, which room members can read (ADR-0033). Sign-up asks for email, password and a unique username (3–20 characters, `a-z 0-9 _ .`, no dot at the start or end, no two dots in a row, case-insensitive, some names reserved); sign-in is email + password. The display name starts as the username and can be changed (≤ 30 characters, Turkish letters allowed); the username can be changed too. Rows are created by a trigger at sign-up. |
 | Account deletion | **Later phase.** The user's sessions, chat messages, membership history and all personal data are deleted; room statistics shrink accordingly. The creator role passes to the oldest owner, else the oldest member; an empty room is deleted. |
 | Release | Phases 1–4: friends only, on the hosted project; new sign-ups closed once they have signed up. Phase 5: public launch with email-confirmed sign-up (custom SMTP) after the 🚀 security items; privacy, legal requirements and the age policy are reviewed in Phase 5 (OPEN_QUESTIONS #32). ADR-0031. |
 | Courses and tasks | Owner-only. A session can link to one course and one task (optional). |
@@ -48,12 +48,12 @@ people see each other's study time in realtime. A cat-collection system rewards 
 | Email verification | Off for the friend-group stage; turned on with custom SMTP in Phase 5, before the public launch (ADR-0031). |
 | Layout | Fixed left menu with the user's dressed Karamel above it; a timer strip (elapsed time + stop) at the top of pages while a session runs. Screens and flows in [UI_UX.md](UI_UX.md). |
 | Pomodoro | Fixed 25 minutes of work and 5 minutes of break. The break starts automatically (stored as a pause from the exact phase end); the next work phase starts when the user clicks "Continue". Browser notification at phase ends; permission asked at the first Pomodoro. |
-| First login | Sign-up → display name → meet Karamel → daily goal (can be skipped) → Home. |
+| First login | Sign-up → display name (pre-filled with the username, can be left as is) → meet Karamel → daily goal (can be skipped) → Home. |
 | Home | Greeting with coin and streak badges; timer card (2 columns, dark caramel `#8E5222`) with goal rings; My rooms, Today's tasks (open + done today), monthly study calendar (4 tones, today framed); achievements strip. |
 | Visual direction | Pastel, low contrast, large rounded cards (26 px), ring charts, personal greeting. Palette from Karamel (UI_UX.md §6.2); one font, Nunito, self-hosted (headings 700–800, body 400–800, timer digits included; Fredoka removed because it lacks ğ Ğ İ ş Ş); clickable areas ≥ 44 px; minimum window width 1024 px. Contrast rules, calendar tones, errors (pink + icon), reduced motion and visible focus in UI_UX.md §6. |
 | Gamification later | Four more cats (draft art kept on the user's computer, deliberately not in the repo; ADR-0028), eyes-slot items, outfit slot, cat room, 150-hour and 30-day streak cats. |
 | Phase order | 1 Core → 2 Tracking → 3 Rooms → 4 Karamel → 5 Polish and public launch (custom SMTP, email confirmation, 🚀 security items, privacy review); account deletion comes later. The user uses the app from Phase 1; Phase 4 includes a one-time backfill of coins and achievements. Tasks in [ROADMAP.md](ROADMAP.md). |
-| Where the app runs | **A hosted Supabase project from Phase 1**; the user's friends can use the app from Phase 1, so its data is real and the hosted database is never reset. Local development and tests stay on the local stack. The frontend runs on **Cloudflare Workers with static assets**. The hosted project exists (`karamel-hub`, Europe, Free plan, "Automatically expose new tables" off) and has every migration (P1-03b); deployment is P1-14. The hosted data is dumped to the git-ignored `backups/` before each `db push` (ADR-0030); the Free plan has no automatic backups and pauses after 1 week without activity. |
+| Where the app runs | **A hosted Supabase project from Phase 1**; the user's friends can use the app from Phase 1, so its data is real and the hosted database is never reset. Local development and tests stay on the local stack. The frontend runs on **Cloudflare Workers with static assets**. The hosted project exists (`karamel-hub`, Europe, Free plan, "Automatically expose new tables" off) and has every migration (P1-03b); deployment is P1-14. The hosted data is dumped to the git-ignored `backups/` with `npm run db:backup` before each `db push` (ADR-0030); the Free plan has no automatic backups and pauses after 1 week without activity. |
 
 ## Architecture decisions
 
@@ -83,14 +83,15 @@ people see each other's study time in realtime. A cat-collection system rewards 
 | [0022](decisions/0022-streak-definition.md) | ≥ 25 min/day, user's midnight, 1 forgiven day per calendar week | Accepted |
 | [0023](decisions/0023-invite-link-visible-to-members.md) | All members can see and share the invite link; owners regenerate it | Accepted |
 | [0024](decisions/0024-gamification-catalog-in-database.md) | Catalog in database tables loaded by migrations; reward calculations only in SQL (except `minutes ÷ 2` and shared time, tested in both) | Accepted |
-| [0025](decisions/0025-study-goals.md) | `profiles` = display name only; goals, timezone, language in owner-only `user_settings`; goals optional | Accepted |
+| [0025](decisions/0025-study-goals.md) | `profiles` = display name only; goals, timezone, language in owner-only `user_settings`; goals optional | Partially superseded by 0033 (username in `profiles`) |
 | [0026](decisions/0026-account-deletion.md) | Account deletion deletes the user's data; creator role to the oldest owner or member | Accepted |
-| [0027](decisions/0027-security-baseline.md) | Security baseline: email confirmation off until launch; 32-byte invite tokens; function placement and grants; 1-hour JWT; publishable key only | Accepted |
+| [0027](decisions/0027-security-baseline.md) | Security baseline: email confirmation off until launch; 32-byte invite tokens; function placement and grants; 1-hour JWT; publishable key only | Partially superseded by 0033 (one `anon` function) |
 | [0028](decisions/0028-first-version-catalog.md) | First version: one cat (Karamel); 13 items in head and neck slots; placement data in the catalog | Accepted |
 | [0029](decisions/0029-phase-1-folder-structure.md) | Phase 1 folder structure (`src/app`, `shared/ui`, art in `public/art/`); shared Vitest/pgTAP test cases | Accepted |
 | [0030](decisions/0030-phase-1-environment.md) | Node.js 26 LTS; Supabase CLI as an npm dev dependency; hosted Supabase project from Phase 1; frontend on Cloudflare Workers | Accepted |
 | [0031](decisions/0031-release-path.md) | Phases 1–4 friends only with sign-ups closed; public launch in Phase 5 with custom SMTP, email confirmation and the 🚀 security items | Accepted |
 | [0032](decisions/0032-lint-oxlint.md) | Lint with oxlint while on TypeScript 7 (`@/` imports, one lint block per feature); ESLint revisited later (#82) | Accepted |
+| [0033](decisions/0033-usernames.md) | Unique username (3–20, `a-z 0-9 _ .`, reserved names) separate from the display name; visible to roommates; email sign-in; `is_username_available` is the only `anon` function; rows created by an `auth.users` trigger | Accepted |
 
 ## Tech under consideration (not final unless in an Accepted ADR)
 

@@ -293,7 +293,7 @@ karamel-hub/
 │   ├── integration/            # supabase-js RLS tests against the local stack (ADR-0018)
 │   └── shared-cases/           # test cases shared by Vitest and pgTAP (#77)
 ├── e2e/                        # Playwright critical flows
-└── tools/                      # scripts: cat landmarks and hood openings from images (ADR-0028)
+└── tools/                      # scripts: cat landmarks and hood openings from images (ADR-0028), hosted data backup
 ```
 
 Notes on the proposal:
@@ -343,8 +343,8 @@ folders. Other documents are named where an ADR mainly affects them.
 | [0022](decisions/0022-streak-definition.md) | Accepted | ≥ 25 min/day, user's midnight, 1 forgiven day per calendar week | §4 |
 | [0023](decisions/0023-invite-link-visible-to-members.md) | Accepted | All members see and share the invite link | §3.4 |
 | [0024](decisions/0024-gamification-catalog-in-database.md) | Accepted | Catalog in the database; reward calculations only in SQL (two shared exceptions) | §2, §4, §5 |
-| [0025](decisions/0025-study-goals.md) | Accepted | `profiles` = display name; private `user_settings`; optional goals | §1, §4 |
+| [0025](decisions/0025-study-goals.md) | Partially superseded by 0033 | `profiles` = display name (and username, ADR-0033); private `user_settings`; optional goals | §1, §4 |
 | [0026](decisions/0026-account-deletion.md) | Accepted | Account deletion removes the user's data; creator role handed over (later phase) | DATABASE.md §5.5 |
-| [0027](decisions/0027-security-baseline.md) | Accepted | Security baseline for the friend-group stage (functions, tokens, keys, JWT) | §1, §3; SECURITY.md |
+| [0027](decisions/0027-security-baseline.md) | Partially superseded by 0033 (one `anon` function) | Security baseline for the friend-group stage (functions, tokens, keys, JWT) | §1, §3; SECURITY.md |
 | [0028](decisions/0028-first-version-catalog.md) | Accepted | One cat (Karamel), 13 items; placement data in the catalog | §2, §3.3, §4, §5 |
 | [0029](decisions/0029-phase-1-folder-structure.md) | Accepted | Phase 1 folder structure; shared Vitest/pgTAP test cases | §2, §5 |

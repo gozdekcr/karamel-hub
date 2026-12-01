@@ -1,6 +1,6 @@
 # Database design
 
-Last updated: 2026-11-22 · Phase 0 · **Status: draft for review (task 007)**
+Last updated: 2026-12-01 (task 019: usernames, ADR-0033) · Phase 0 · **Status: draft for review (task 007)**
 
 This is a design document. It contains no SQL and no migrations; those are written in
 Phase 1 (ADR-0018). It is based only on Accepted ADRs and [CURRENT_STATE.md](CURRENT_STATE.md).
@@ -53,19 +53,21 @@ Nullable: **no** = `NOT NULL`, **yes** = may be `NULL`.
 
 ### 1.1 Users
 
-#### `profiles` — public part of a user (ADR-0025, ADR-0014)
+#### `profiles` — public part of a user (ADR-0025, ADR-0033, ADR-0014)
 
-Holds **only the display name**. Room members can read it; former members and strangers
-cannot (ADR-0014: you see another user only if you share a room).
+Holds **only the username and the display name**. Room members can read it; former members
+and strangers cannot (ADR-0014: you see another user only if you share a room).
 
 | Column | Type | Nullable | Notes |
 | --- | --- | --- | --- |
 | `user_id` | `uuid` | no | PK; FK → `auth.users.id`, on delete cascade |
-| `display_name` | `text` | no | 1–30 characters (#53) |
+| `username` | `text` | no | Unique; stored in lower case; 3–20 characters, `a-z 0-9 _ .`, no dot at the start or end, no two dots in a row; not a reserved name (ADR-0033) |
+| `display_name` | `text` | no | 1–30 characters after trimming (#53); starts equal to the username (ADR-0033) |
 | `created_at` | `timestamptz` | no | default `now()` |
 
-Created together with `user_settings` when the user signs up (by a trigger on
-`auth.users` or by the first sign-in; mechanism chosen in Phase 1).
+Created together with `user_settings` when the user signs up, by the trigger
+`on_auth_user_created` on `auth.users` (§5.6, ADR-0033). Reserved usernames are rows in
+`private.reserved_usernames` (not exposed), loaded by migrations.
 
 #### `user_settings` — private settings (ADR-0025)
 
@@ -76,9 +78,9 @@ Only the owner reads it.
 | `user_id` | `uuid` | no | PK; FK → `auth.users.id`, on delete cascade |
 | `daily_goal_minutes` | `int` | yes | Optional, no default (ADR-0025); `> 0` when set |
 | `weekly_goal_minutes` | `int` | yes | Optional, no default; `> 0` when set; week = ADR-0022 calendar week |
-| `timezone` | `text` | no | IANA name, e.g. `Europe/Istanbul`. Initial value from the browser at sign-up (#56) |
-| `language` | `text` | no | `tr` or `en` (ADR-0010). Initial value from the browser at sign-up (#56) |
-| `updated_at` | `timestamptz` | no | |
+| `timezone` | `text` | no | IANA name, e.g. `Europe/Istanbul`. Initial value from the browser at sign-up (#56); `UTC` if missing or invalid (ADR-0033) |
+| `language` | `text` | no | `tr` or `en` (ADR-0010). Initial value from the browser at sign-up (#56); `tr` if missing or invalid (ADR-0033) |
+| `updated_at` | `timestamptz` | no | Set to `now()` by a trigger on every write |
 
 ### 1.2 Timer and sessions
 
@@ -513,7 +515,10 @@ message (ADR-0011, ADR-0016).
 | Goals are positive when set | `CHECK (daily_goal_minutes IS NULL OR daily_goal_minutes > 0)`, same for weekly | ADR-0025 |
 | Language is supported | `CHECK (language IN ('tr', 'en'))` | ADR-0010 |
 | Text lengths | `CHECK` on character length: display name 1–30, room name 1–50, chat message 1–1,000 | #53 |
-| Timezone is a valid IANA name | Function or trigger (a `CHECK` cannot look up time zones) | ADR-0010, ADR-0022 |
+| Timezone is a valid IANA name | Trigger checking `pg_timezone_names` (a `CHECK` cannot look up time zones) | ADR-0010, ADR-0022 |
+| Username format | Trigger trims and lower-cases; `CHECK (username ~ '^[a-z0-9_.]{3,20}$' and username !~ '(^\.\|\.$\|\.\.)')` (no dot at the start or end, no two dots in a row) | ADR-0033 |
+| Username unique, case-insensitive | `UNIQUE (username)` on the lower-cased value | ADR-0033 |
+| Username not reserved | Trigger checking `private.reserved_usernames` | ADR-0033 |
 
 ---
 
@@ -532,7 +537,7 @@ Who can do what with **direct table access** through the Supabase API. Everythin
 
 | Table | Read | Insert | Update | Delete |
 | --- | --- | --- | --- | --- |
-| `profiles` | self, roommate | nobody (created at sign-up) | self (`display_name`) | nobody (`delete_account`) |
+| `profiles` | self, roommate | nobody (created at sign-up) | self (`username`, `display_name`) | nobody (`delete_account`) |
 | `user_settings` | self | nobody (created at sign-up) | self | nobody (`delete_account`) |
 | `sessions` | self; roommate ¹ | nobody (`start_session`, `add_manual_session`) | nobody (`end_session`, `edit_session`) | nobody (`delete_session`) |
 | `session_pauses` | self; roommate ¹ | nobody (`pause_session`) | nobody (`resume_session`, `edit_session`) | nobody (`edit_session`, `delete_session`) |
@@ -631,6 +636,13 @@ never removed (ADR-0020, ADR-0021). The starter cat (`karamel`) is granted at si
 
 Equipping is a direct write to `cat_equipment` (§4); the foreign keys check ownership and
 the slot.
+
+### 5.6 Users (ADR-0033)
+
+| Function | Input | What it does | Checks |
+| --- | --- | --- | --- |
+| `is_username_available` | `username` | Returns `true` if the name is valid, not reserved and not taken; nothing else. The **only function `anon` can execute** (sign-up form) | Normalizes like the table (trim, lower case) |
+| Trigger `on_auth_user_created` (`private.handle_new_user`) | `auth.users` row; metadata `username`, `timezone`, `language` | Inserts `profiles` (display name = username) and `user_settings` | Invalid, reserved or taken username raises, so the sign-up fails; invalid timezone or language falls back to `UTC` / `tr` |
 
 ### 5.5 Rooms and roles (ADR-0012, ADR-0014, ADR-0023, ADR-0026)
 

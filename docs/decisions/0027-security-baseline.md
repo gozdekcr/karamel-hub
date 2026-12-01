@@ -1,6 +1,6 @@
 # ADR-0027: Security baseline for the friend-group stage
 
-- **Status:** Accepted
+- **Status:** Partially superseded by [ADR-0033](0033-usernames.md) (item 3: `is_username_available` is executable by `anon`)
 - **Date:** 2026-11-22
 
 ## Context
