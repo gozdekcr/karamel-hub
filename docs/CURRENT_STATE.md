@@ -1,6 +1,6 @@
 # Karamel-hub — current state (single source of truth)
 
-Last updated: 2026-12-01 · **Phase 1 in progress** ([ROADMAP.md](ROADMAP.md)); P1-01 … P1-03b done (start checks, scaffold, database base, hosted project); P1-04 (profiles and settings) applied locally, not yet pushed to the hosted project · No features yet
+Last updated: 2026-12-01 · **Phase 1 in progress** ([ROADMAP.md](ROADMAP.md)); P1-01 … P1-04 done (start checks, scaffold, database base, hosted project, profiles and settings; every migration is on the hosted project) · No features yet
 
 If this document conflicts with another document, this document and the code win.
 Undecided items live in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).
