@@ -1,0 +1,179 @@
+/* Courses and tasks (UI_UX.md §2.3). Task rows follow the "Today's tasks" card of
+   docs/design/home-mockup.dc.html: a light row, 44 px high, with a caramel checkbox. */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.textForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.formButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Field and button side by side; the button lines up with the input, below the 14 px label
+   (line height 1.5 = 21 px) and the 6 px gap of TextField. */
+.inlineForm {
+  flex-direction: row;
+  align-items: flex-start;
+}
+
+.inlineForm > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.inlineForm .formButtons {
+  flex: none;
+  margin-top: 27px;
+}
+
+.tasks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  padding: 6px 6px 6px 14px;
+  border-radius: var(--radius-control);
+  background: var(--color-app-bg);
+}
+
+.task .textForm {
+  padding: var(--space-2) var(--space-2) var(--space-2) 0;
+}
+
+.taskLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 32px;
+}
+
+.taskLabel {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--target-min);
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+/* The checkbox is a graphic: the accent passes 3:1 on the row (contrast table). */
+.taskLabel input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+/* Done: secondary colour (5.53:1 on the row) and struck through, so not by colour alone. */
+.doneTitle {
+  color: var(--color-text-secondary);
+  text-decoration: line-through;
+}
+
+.rowButtons {
+  display: flex;
+  flex: none;
+  gap: var(--space-1);
+}
+
+.rowButtons button {
+  padding: 0 var(--space-3);
+  white-space: nowrap;
+}
+
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--font-weight-bold);
+}
+
+.muted {
+  color: var(--color-text-secondary);
+}
+
+.selectField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.selectField label {
+  font-size: 14px;
+  font-weight: var(--font-weight-bold);
+}
+
+/* Same border rule as text fields (contrast rule 7, task 021-v3). */
+.selectField select {
+  min-height: var(--target-min);
+  padding: 0 10px;
+  border: 2px solid var(--color-text-secondary);
+  border-radius: var(--radius-control);
+  background: var(--color-app-bg);
+}
+
+.selectField select:hover {
+  border-color: var(--color-text);
+}
+
+.selectField select:focus {
+  border-color: var(--color-accent);
+}
+
+/* Errors: pink icon + text in the text colour (contrast rule 6). */
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.archive {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 22px;
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+}
+
+.archive summary {
+  min-height: var(--target-min);
+  padding-top: 10px;
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-heading);
+  cursor: pointer;
+}
+
+.archive[open] summary {
+  margin-bottom: var(--space-3);
+}

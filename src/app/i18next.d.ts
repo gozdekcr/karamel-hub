@@ -3,6 +3,7 @@
 import 'i18next'
 import type auth from '@/locales/en/auth.json'
 import type common from '@/locales/en/common.json'
+import type courses from '@/locales/en/courses.json'
 import type home from '@/locales/en/home.json'
 
 declare module 'i18next' {
@@ -11,6 +12,7 @@ declare module 'i18next' {
     resources: {
       auth: typeof auth
       common: typeof common
+      courses: typeof courses
       home: typeof home
     }
   }

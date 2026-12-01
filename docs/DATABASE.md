@@ -1,6 +1,6 @@
 # Database design
 
-Last updated: 2026-12-01 (task 022: courses and tasks limits; task 019: usernames, ADR-0033) · Phase 0 · **Status: draft for review (task 007)**
+Last updated: 2026-12-01 (task 024: sessions; task 022: courses and tasks limits; task 019: usernames, ADR-0033) · Phase 0 · **Status: draft for review (task 007)**
 
 This is a design document. It contains no SQL and no migrations; those are written in
 Phase 1 (ADR-0018). It is based only on Accepted ADRs and [CURRENT_STATE.md](CURRENT_STATE.md).
@@ -467,6 +467,8 @@ constraint cannot express it.
 | Pauses of a session never overlap | Exclusion constraint: `session_id` with `=`, pause range with `&&` | elapsed time is correct (ADR-0003) |
 | A pause ends after it starts | `CHECK (ended_at IS NULL OR ended_at > started_at)` | data integrity |
 | Pauses lie inside their session | Function (start/pause/edit functions) | elapsed time is correct |
+| A pause and a session's details belong to the session's user | Composite FK `(session_id, user_id)` → `sessions(id, user_id)`, on delete cascade (task 024) | ADR-0016 |
+| A session's course and task are its owner's | Composite FKs `(course_id, user_id)` → `courses(id, user_id)` and `(task_id, user_id)` → `tasks(id, user_id)`, on delete set null (the link only) (task 024) | #49, ADR-0006 |
 | Only finished sessions can be edited | Function `edit_session` | ADR-0007 |
 | Edited or manual times are not in the future | Function: `ended_at` ≤ `now()` (#57) | data integrity |
 
@@ -730,10 +732,15 @@ history grows.
 
 ## 8. Design notes and assumptions
 
-- **[not verified]** That `tstzrange(started_at, ended_at)` with a `NULL` end can be used
-  directly in an exclusion constraint (the expression must be immutable). PostgreSQL's
-  docs say a `NULL` bound means unbounded; immutability of the expression is to be checked
-  in Phase 1, together with `btree_gist` availability (ADR-0016).
+- **Verified in task 024 (P1-09):** `tstzrange(started_at, ended_at)` with a `NULL` end
+  works directly in the exclusion constraint (`sessions_no_overlap`), and the `NULL` end is
+  unbounded: nothing can start after an active session's start (pgTAP). `btree_gist` was
+  verified in P1-01/P1-03b.
+- **Two active sessions:** both ranges are open-ended, so they always overlap; the
+  exclusion constraint (`23P01`) usually fires before the unique index (`23505`). Both stay:
+  the unique index also serves the "active session" lookup. The same holds for two open
+  pauses. `start_session` (P1-10) checks for an active session first and reports it
+  clearly (UI_UX.md §5).
 - **Account deletion is left to a later phase** (to be placed in `ROADMAP.md`); the design
   in §5.5 follows ADR-0026. **[not verified]** Whether the `auth.users` row can be deleted
   from a database function, or Supabase's admin API is required: **verify in Phase 1**.

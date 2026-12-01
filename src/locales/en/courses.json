@@ -1,0 +1,53 @@
+{
+  "subtitle": "Your courses and tasks are only visible to you.",
+  "loading": "Loading…",
+  "loadFailed": "Your courses and tasks could not be loaded.",
+  "retry": "Try again",
+  "empty": "No courses or tasks yet. Add a course, or add a task without a course below.",
+  "addCourse": {
+    "title": "New course",
+    "label": "Course name",
+    "submit": "Add course"
+  },
+  "course": {
+    "noTasks": "No tasks in this course yet.",
+    "rename": "Rename",
+    "renameLabel": "Rename “{{name}}”",
+    "nameLabel": "Course name",
+    "archive": "Archive",
+    "archiveLabel": "Archive “{{name}}”",
+    "restore": "Restore",
+    "restoreLabel": "Restore “{{name}}”"
+  },
+  "noCourse": {
+    "title": "Tasks without a course",
+    "noTasks": "No tasks without a course."
+  },
+  "task": {
+    "addLabel": "New task",
+    "add": "Add task",
+    "titleLabel": "Task title",
+    "courseLabel": "Course",
+    "noCourse": "No course",
+    "edit": "Edit",
+    "editLabel": "Edit “{{title}}”",
+    "delete": "Delete",
+    "deleteLabel": "Delete “{{title}}”",
+    "deleteConfirm": "Delete this task?"
+  },
+  "archive": {
+    "title": "Archive ({{count}})",
+    "hint": "Archived courses are hidden from lists and pickers, with their tasks. Their study time stays in your statistics."
+  },
+  "counter": "{{count}}/{{max}}",
+  "save": "Save",
+  "cancel": "Cancel",
+  "errors": {
+    "nameRequired": "Enter a course name.",
+    "nameTooLong": "A course name can have at most {{max}} characters.",
+    "nameTaken": "You already have a course with this name (archived courses count too).",
+    "titleRequired": "Enter a task title.",
+    "titleTooLong": "A task title can have at most {{max}} characters.",
+    "unknown": "Could not save. Please try again."
+  }
+}

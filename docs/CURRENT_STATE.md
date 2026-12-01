@@ -1,6 +1,6 @@
 # Karamel-hub — current state (single source of truth)
 
-Last updated: 2026-12-01 · **Phase 1 in progress** ([ROADMAP.md](ROADMAP.md)); P1-01 … P1-04 done (start checks, scaffold, database base, hosted project, profiles and settings; every migration is on the hosted project); P1-05 (sign-in and sign-up) done locally, the first hosted sign-up is part of P1-14; P1-06 (app shell) done locally; P1-07 (courses and tasks tables) done and pushed to the hosted project · Features: sign-up, sign-in, sign-out, app layout (menu, Karamel, coming-soon pages)
+Last updated: 2026-12-01 · **Phase 1 in progress** ([ROADMAP.md](ROADMAP.md)); P1-01 … P1-04 done (start checks, scaffold, database base, hosted project, profiles and settings; every migration is on the hosted project); P1-05 (sign-in and sign-up) done locally, the first hosted sign-up is part of P1-14; P1-06 (app shell) done locally; P1-07 (courses and tasks tables) done and pushed to the hosted project; P1-08 (courses and tasks screen) done locally; P1-09 (sessions tables) done and pushed to the hosted project · Features: sign-up, sign-in, sign-out, app layout (menu, Karamel, coming-soon pages), courses and tasks page
 
 If this document conflicts with another document, this document and the code win.
 Undecided items live in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).

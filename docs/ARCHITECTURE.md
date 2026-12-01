@@ -280,7 +280,7 @@ karamel-hub/
 │   │   ├── supabase.ts  sessions/  rooms/  chat/  gamification/  settings/
 │   ├── features/               # one folder per feature
 │   │   ├── auth/  home/  timer/  courses/  stats/  rooms/  chat/  karamel/  achievements/  settings/  invite/
-│   ├── shared/ui/              # shared presentational components (card, ring, button, page) and tokens.css
+│   ├── shared/ui/              # shared presentational components (card, ring, button, page, text field) and tokens.css
 │   └── locales/
 │       ├── tr/                 # one JSON file per feature namespace (ADR-0010)
 │       └── en/

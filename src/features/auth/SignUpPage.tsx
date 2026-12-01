@@ -13,7 +13,7 @@ import {
 import { Button } from '@/shared/ui/Button'
 import styles from './AuthPage.module.css'
 import { AuthPage, FormError } from './AuthPage'
-import { TextField } from './TextField'
+import { TextField } from '@/shared/ui/TextField'
 import { useErrorText } from './useErrorText'
 import { useUsernameAvailability } from './useUsernameAvailability'
 

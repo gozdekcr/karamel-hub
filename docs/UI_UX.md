@@ -133,6 +133,20 @@ Each screen: purpose · components · data shown. Data sources refer to
   course (add, edit, mark done).
 - **Data:** `courses`, `tasks`. Archived courses are hidden from pickers but stay in
   statistics.
+- **Decided in task 023 (P1-08):**
+  - A card per active course (oldest first) and a card "Tasks without a course"; each card
+    has its tasks and a one-line "New task" form. A "New course" card is at the top.
+  - Course names are unique without regard to case, archived courses included (task 022):
+    a taken name is reported before sending; the database refuses it too.
+  - **Archive:** a collapsed "Archive (n)" section at the bottom with **Restore**. An
+    archived course's tasks are hidden with it.
+  - **Done tasks** stay in the list, checked, struck through and moved below the open ones
+    (most recently done last); unchecking reopens them. Marking done shows at once
+    (optimistic update) and is undone if saving fails.
+  - **Edit task:** title and course (active courses or "No course").
+  - Every course-name and task-title field shows a character counter (§5, task 023-v2).
+  - **Delete:** a task can be deleted after a confirmation in the page (no browser
+    dialog); a course cannot be deleted, only archived.
 
 ### 2.4 Statistics
 
@@ -370,7 +384,7 @@ Errors come from database functions as codes mapped to i18n keys (ADR-0010, DATA
 | Invalid or expired invite link | Invite flow | "This link is invalid or expired" (same for a deleted room, SECURITY.md F7) |
 | Room full (ADR-0012) | Invite flow | "This room is full" |
 | Not enough coins / negative balance | Karamel | Disabled Buy button with "You need to study X more minutes" (not an error dialog) |
-| Text too long (#53) | Name, room name, chat | Inline counter and error before sending (Zod); the database refuses it too |
+| Text too long (#53) | Name, room name, chat; course name, task title (task 023-v2) | Inline counter and error before sending (Zod); the database refuses it too. The counter ("12/50") is under the field, counts after trimming like the database, and is the field's description, not a live region |
 | Not allowed (e.g. a member tries an owner action after losing the role) | Room page | "You no longer have permission for this"; the page refreshes the room data |
 | Room deleted while open | Room page | "This room no longer exists"; back to Rooms (ADR-0014) |
 | Removed from a room while on its page | Room page | "You are no longer a member of this room"; back to Rooms |

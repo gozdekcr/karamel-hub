@@ -1,0 +1,53 @@
+{
+  "subtitle": "Derslerini ve görevlerini yalnızca sen görürsün.",
+  "loading": "Yükleniyor…",
+  "loadFailed": "Derslerin ve görevlerin yüklenemedi.",
+  "retry": "Tekrar dene",
+  "empty": "Henüz ders veya görev yok. Bir ders ekle ya da aşağıya dersi olmayan bir görev ekle.",
+  "addCourse": {
+    "title": "Yeni ders",
+    "label": "Ders adı",
+    "submit": "Ders ekle"
+  },
+  "course": {
+    "noTasks": "Bu derste henüz görev yok.",
+    "rename": "Yeniden adlandır",
+    "renameLabel": "“{{name}}” dersini yeniden adlandır",
+    "nameLabel": "Ders adı",
+    "archive": "Arşivle",
+    "archiveLabel": "“{{name}}” dersini arşivle",
+    "restore": "Arşivden çıkar",
+    "restoreLabel": "“{{name}}” dersini arşivden çıkar"
+  },
+  "noCourse": {
+    "title": "Dersi olmayan görevler",
+    "noTasks": "Dersi olmayan görev yok."
+  },
+  "task": {
+    "addLabel": "Yeni görev",
+    "add": "Görev ekle",
+    "titleLabel": "Görev başlığı",
+    "courseLabel": "Ders",
+    "noCourse": "Ders yok",
+    "edit": "Düzenle",
+    "editLabel": "“{{title}}” görevini düzenle",
+    "delete": "Sil",
+    "deleteLabel": "“{{title}}” görevini sil",
+    "deleteConfirm": "Bu görev silinsin mi?"
+  },
+  "archive": {
+    "title": "Arşiv ({{count}})",
+    "hint": "Arşivlenen dersler görevleriyle birlikte listelerden ve seçicilerden gizlenir. Çalışma süreleri istatistiklerinde kalır."
+  },
+  "counter": "{{count}}/{{max}}",
+  "save": "Kaydet",
+  "cancel": "Vazgeç",
+  "errors": {
+    "nameRequired": "Bir ders adı yaz.",
+    "nameTooLong": "Ders adı en fazla {{max}} karakter olabilir.",
+    "nameTaken": "Bu adda bir dersin zaten var (arşivdekiler de sayılır).",
+    "titleRequired": "Bir görev başlığı yaz.",
+    "titleTooLong": "Görev başlığı en fazla {{max}} karakter olabilir.",
+    "unknown": "Kaydedilemedi. Lütfen tekrar dene."
+  }
+}

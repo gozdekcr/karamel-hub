@@ -8,6 +8,7 @@ import { AppLayout } from './layout/AppLayout'
 import { MENU_ITEMS } from './layout/menu'
 import { SignInPage } from '@/features/auth/SignInPage'
 import { SignUpPage } from '@/features/auth/SignUpPage'
+import { CoursesPage } from '@/features/courses/CoursesPage'
 import { HomePage } from '@/features/home/HomePage'
 
 // Routing is React Router in declarative mode; data loading stays in TanStack Query (ADR-0015).
@@ -28,6 +29,7 @@ export function App() {
               <Route element={<RequireAuth />}>
                 <Route element={<AppLayout />}>
                   <Route path="/" element={<HomePage />} />
+                  <Route path="/courses" element={<CoursesPage />} />
                   {MENU_ITEMS.filter((item) => item.comingSoon).map((item) => (
                     <Route
                       key={item.key}
