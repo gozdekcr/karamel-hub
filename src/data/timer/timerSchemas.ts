@@ -13,8 +13,11 @@ export type ActiveSession = TimerSession & {
   taskId: string | null
 }
 
-/** A timestamptz from PostgREST; microseconds are cut to milliseconds by Date.parse. */
-const timestamp = z.string().transform((value, ctx) => {
+/**
+ * A timestamptz from PostgREST; microseconds are cut to milliseconds by Date.parse. Also used
+ * by data/stats (get_today).
+ */
+export const timestamp = z.string().transform((value, ctx) => {
   const ms = Date.parse(value)
   if (Number.isNaN(ms)) {
     ctx.addIssue({ code: 'custom', message: 'invalid timestamp' })

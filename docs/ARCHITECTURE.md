@@ -85,7 +85,8 @@ ADR-0015.
 
 **Shared query hooks (ADR-0034, task 028-v2):** a TanStack Query hook that more than one
 feature needs lives in `data/`, next to its query (e.g. `data/auth/useUsernameAvailability.ts`,
-`data/settings/useMySettings.ts`); `data/` still has no components.
+`data/settings/useMySettings.ts`, `data/stats/useStats.ts` for Home and Statistics, P2-02);
+`data/` still has no components.
 
 What is **not** in `domain/` any more: **streak** and **reward rules** (coin grants, cat
 unlocks, achievements). They exist only in SQL; the UI reads their results (ADR-0024).
