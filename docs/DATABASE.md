@@ -618,6 +618,19 @@ than `now()`, because `now()` is the start of the transaction.
   `session_already_active`, `no_active_session`, `already_paused`, `not_paused`,
   `pause_time_required`, `pause_time_not_allowed`, `invalid_pause_time`,
   `invalid_end_time`.
+- **Error helper (P2-08, task 039):** every API error is raised by
+  **`private.raise_api_error(p_code text)`** (`raise exception using errcode = 'P0001',
+  message = p_code`). It is not security definer, has `search_path = ''` and cannot be
+  executed by `PUBLIC`, `anon` or `authenticated`.
+  - **Before:** the helper was `private.raise_timer_error` (task 025). It was renamed
+    because P2-01 and P2-04 used it for date-range errors too.
+  - **Migration `…_general_error_helper.sql`:** creates the new helper, replaces its
+    eight callers with `create or replace`, then drops the old one. The callers are
+    `private.require_user`, `private.lock_active_session`, the four timer functions,
+    `get_daily_minutes` and `get_course_minutes`. Their bodies are the same apart from the
+    name; security definer, `search_path` and grants are unchanged.
+  - **Tests:** `supabase/tests/api_error_test.sql`.
+  - **Rule:** new functions (P2-06 onwards) call `private.raise_api_error`.
 - **Pause by mode** (decided by the user, task 025-v2: **no manual pause in Pomodoro**;
   UI_UX.md §3.3 shows Pause/Resume only in free mode): free mode pauses from `now()` and refuses `at`; Pomodoro pauses only for
   the automatic break and needs `at`. The work phase starts at the last resume ("Continue")
