@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query'
-import { listCourses } from '@/data/courses/courses'
+import { useCourses } from '@/data/courses/useCourses'
 import { useMySettings } from '@/data/settings/useMySettings'
+import { useDayRollover } from '@/data/stats/useDayRollover'
 import { useCourseMinutes, useDailyMinutes, useToday } from '@/data/stats/useStats'
 import {
   useActiveSession,
@@ -22,8 +22,6 @@ import { useStatisticsRange } from './useStatisticsRange'
 // today (D5) with the server clock, redrawn every 30 seconds.
 
 const TICK_MS = 30_000
-// The same cache as the timer's course picker and the Courses page.
-const COURSES_KEY = ['courses'] as const
 
 export function useStatistics() {
   const today = useToday()
@@ -32,10 +30,12 @@ export function useStatistics() {
   const session = useActiveSession()
   const clock = useClockOffset()
   const now = useServerNow(clock.data ?? 0, TICK_MS)
+  // At midnight the day values are fetched again; the current range follows (task 038-v2).
+  useDayRollover(today.data?.dayEndsAt, clock.data ?? 0)
   const range = useStatisticsRange(today.data?.day ?? null)
   const daily = useDailyMinutes(range ? dataRange(range.range) : null)
   const courseMinutes = useCourseMinutes(range ? range.range : null)
-  const courses = useQuery({ queryKey: COURSES_KEY, queryFn: listCourses })
+  const courses = useCourses()
 
   const queries = [today, settings, hasAnySession, session, daily, courseMinutes]
   const failed = queries.some((q) => q.isError)

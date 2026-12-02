@@ -87,8 +87,12 @@ ADR-0015.
 feature needs lives in `data/`, next to its query (e.g. `data/auth/useUsernameAvailability.ts`,
 `data/settings/useMySettings.ts`, `data/stats/useStats.ts` for Home and Statistics, P2-02;
 `data/timer/useActiveSession.ts`: the active session, the clock offset, the server's "now"
-and "has any session", shared by the timer and Statistics, task 037-v4); `data/` still has
-no components.
+and "has any session", shared by the timer and Statistics, task 037-v4;
+`data/courses/useCourses.ts`: the `['courses']` and `['tasks']` lists and marking a task
+done, shared by Courses, the timer, Statistics and Home, and `data/stats/useDayRollover.ts`,
+the refetch at midnight, task 038-v2); `data/` still has no components.
+Durations as text ("2 h 15 min") are formatted in `shared/format/duration.ts` with keys in
+the `common` namespace, used by Home and Statistics (task 038-v2).
 
 What is **not** in `domain/` any more: **streak** and **reward rules** (coin grants, cat
 unlocks, achievements). They exist only in SQL; the UI reads their results (ADR-0024).
@@ -289,6 +293,7 @@ karamel-hub/
 │   ├── features/               # one folder per feature
 │   │   ├── auth/  home/  timer/  courses/  stats/  rooms/  chat/  karamel/  achievements/  settings/  invite/
 │   ├── shared/ui/              # shared presentational components (card, ring, button, page, text field) and tokens.css
+│   ├── shared/format/          # shared text formatting through i18n (durations; task 038-v2)
 │   └── locales/
 │       ├── tr/                 # one JSON file per feature namespace (ADR-0010)
 │       └── en/
@@ -308,7 +313,7 @@ Notes on the proposal:
 
 - **`src/app/` and `src/shared/ui/`** are not named in ADR-0002. `shared/ui/` holds
   presentational components with no data access; it imports nothing from `data/` or
-  `features/`. Features do not import each other's internals (ADR-0029).
+  `features/`. `shared/format/` follows the same rule (lint block `src/shared/**`). Features do not import each other's internals (ADR-0029).
 - **Art** moves to `public/art/` so that file names stay the catalog keys at runtime
   (`public/art/items/head/frog-hood.png`); `docs/assets/README.md` stays in `docs/` as the
   specification (ADR-0029).

@@ -27,5 +27,10 @@
     "imageAlt": "Kedin Karamel",
     "dressUp": "Giydir →"
   },
-  "comingSoon": "Bu sayfa yakında geliyor."
+  "comingSoon": "Bu sayfa yakında geliyor.",
+  "duration": {
+    "hoursMinutes": "{{hours}} sa {{minutes}} dk",
+    "hours": "{{hours}} sa",
+    "minutes": "{{minutes}} dk"
+  }
 }

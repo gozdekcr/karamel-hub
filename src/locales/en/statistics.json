@@ -15,11 +15,6 @@
     "thisWeek": "This week",
     "thisMonth": "This month"
   },
-  "duration": {
-    "hoursMinutes": "{{hours}} h {{minutes}} min",
-    "hours": "{{hours}} h",
-    "minutes": "{{minutes}} min"
-  },
   "tiles": {
     "total": "Total",
     "average": "Daily average",

@@ -1,5 +1,50 @@
 {
   "greeting": "Merhaba, {{name}}!",
   "greetingNoName": "Merhaba!",
-  "subtitle": "Tek başına ya da birlikte çalış. Karamel seni bekliyor."
+  "subtitle": "Tek başına ya da birlikte çalış. Karamel seni bekliyor.",
+  "loading": "Yükleniyor…",
+  "loadFailed": "Bu bölüm yüklenemedi.",
+  "retry": "Tekrar dene",
+  "badge": {
+    "current": "{{count}} günlük seri",
+    "current_one": "{{count}} günlük seri",
+    "start": "Bugün {{minutes}} dk çalış, seriyi başlat",
+    "longest": "en uzun {{count}} gün",
+    "longest_one": "en uzun {{count}} gün"
+  },
+  "goals": {
+    "title": "Hedefler",
+    "daily": "Günlük hedef",
+    "weekly": "Haftalık hedef",
+    "ofGoal": "{{done}} / {{goal}}",
+    "noGoal": "Hedef yok",
+    "setGoal": "Ayarlar'dan hedef koy",
+    "streak": "Seri",
+    "streakDays": "{{count}} gün",
+    "streakDays_one": "{{count}} gün",
+    "streakToday": "bugün {{minutes}}/{{target}} dk",
+    "streakCounted": "bugün sayıldı ✓"
+  },
+  "tasks": {
+    "title": "Bugünkü görevler",
+    "add": "Ekle",
+    "addLabel": "Dersler ve görevler'de görev ekle",
+    "empty": "Bugün için görev yok.",
+    "goToCourses": "Dersler ve görevlere git",
+    "more": "+{{count}} görev daha",
+    "more_one": "+{{count}} görev daha",
+    "saveFailed": "Görev güncellenemedi. Tekrar dene."
+  },
+  "calendar": {
+    "subtitle": "Çalışma takvimi",
+    "open": "{{month}}: İstatistikler'de aç",
+    "label": "Çalışma takvimi, {{month}}",
+    "day": "{{date}}: {{time}}",
+    "dayNone": "{{date}}: çalışma yok",
+    "today": "bugün",
+    "empty": "Çalışma günlerin burada görünecek.",
+    "less": "Az",
+    "more": "Çok",
+    "legend": "Azdan çoğa tonlar: çalışma yok, 1–29 dk, 30–59 dk, 1–2 sa, 2 sa ve üstü; nokta sayısı arttıkça çalışma artar."
+  }
 }

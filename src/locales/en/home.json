@@ -1,5 +1,50 @@
 {
   "greeting": "Hello, {{name}}!",
   "greetingNoName": "Hello!",
-  "subtitle": "Study alone or together. Karamel is waiting for you."
+  "subtitle": "Study alone or together. Karamel is waiting for you.",
+  "loading": "Loading…",
+  "loadFailed": "This could not be loaded.",
+  "retry": "Try again",
+  "badge": {
+    "current": "{{count}}-day streak",
+    "current_one": "{{count}}-day streak",
+    "start": "Study {{minutes}} min today to start a streak",
+    "longest": "longest {{count}} days",
+    "longest_one": "longest {{count}} day"
+  },
+  "goals": {
+    "title": "Goals",
+    "daily": "Daily goal",
+    "weekly": "Weekly goal",
+    "ofGoal": "{{done}} / {{goal}}",
+    "noGoal": "No goal",
+    "setGoal": "Set a goal in Settings",
+    "streak": "Streak",
+    "streakDays": "{{count}} days",
+    "streakDays_one": "{{count}} day",
+    "streakToday": "today {{minutes}}/{{target}} min",
+    "streakCounted": "today counts ✓"
+  },
+  "tasks": {
+    "title": "Today's tasks",
+    "add": "Add",
+    "addLabel": "Add a task in Courses and tasks",
+    "empty": "No tasks for today.",
+    "goToCourses": "Go to Courses and tasks",
+    "more": "+{{count}} more tasks",
+    "more_one": "+{{count}} more task",
+    "saveFailed": "The task could not be updated. Try again."
+  },
+  "calendar": {
+    "subtitle": "Study calendar",
+    "open": "{{month}}: open in Statistics",
+    "label": "Study calendar, {{month}}",
+    "day": "{{date}}: {{time}}",
+    "dayNone": "{{date}}: no study",
+    "today": "today",
+    "empty": "Your study days will appear here.",
+    "less": "Less",
+    "more": "More",
+    "legend": "Tones from less to more study: no study, 1–29 min, 30–59 min, 1–2 h, 2 h or more; more dots mean more study."
+  }
 }

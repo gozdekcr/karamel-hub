@@ -10,7 +10,7 @@ import { getActiveSession, hasAnySession, measureClockOffset } from './timer'
 
 export const ACTIVE_SESSION_KEY = ['timer', 'activeSession'] as const
 export const HAS_ANY_SESSION_KEY = ['timer', 'hasAnySession'] as const
-const CLOCK_OFFSET_KEY = ['timer', 'clockOffset'] as const
+export const CLOCK_OFFSET_KEY = ['timer', 'clockOffset'] as const
 
 export function useActiveSession() {
   // Refetched when the window gets focus again (TanStack default), so a change made in

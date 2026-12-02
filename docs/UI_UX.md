@@ -136,6 +136,40 @@ Each screen: purpose · components · data shown. Data sources refer to
     card, the goal rings, Today's tasks and the study calendar; My rooms comes in Phase 3,
     the coin badge and the achievements strip in Phase 4. The grid is arranged for the
     cards that exist.
+- **Home cards, decided (tasks 038, 038-v2; P2-05):**
+  - **Grid (Phase 2):** row 1 the timer card (two columns) and **Goals** (one column);
+    row 2 **Today's tasks** (one column) and the **study calendar** (two columns, so its
+    days reach 44 px: one column is about 150–235 px wide at 1024–1280 px). The streak
+    badge sits on the right of the greeting.
+  - **Goals:** one light row per ring (as in the mockup): daily, weekly, streak. The rings
+    are decorative (`aria-hidden`); each row's text carries the value ("Daily goal ·
+    45 min / 1 h 30 min"), so a screen reader reads it as text. Ring colours: accent
+    `#A8642A` (daily, weekly) and pink `#B5525E` (streak), both ≥ 3:1 on the row. Without a
+    goal the row shows "No goal" and a link to Settings **instead of a ring**. The streak
+    row: the ring fills toward 25 minutes today (live), the middle shows the current streak
+    and a **✓** once today counts; the text reads "3 days · today 12/25 min" or "3 days ·
+    today counts ✓". In a narrow Goals card (windows about 1100 px and below) the ring sits
+    above its text (container query).
+  - **Streak badge:** a light pink pill: "14-day streak · longest 20 days" / "14 günlük
+    seri · en uzun 20 gün". **At 0 it encourages** instead of showing a zero: "Study 25 min
+    today to start a streak" / "Bugün 25 dk çalış, seriyi başlat", plus "longest N days"
+    when the longest streak is above 0.
+  - **Today's tasks:** open tasks (oldest first), then the tasks done today (in the
+    user's timezone, from `get_today`); **tasks of archived courses are not shown**. A task
+    is checked here (same write as on the Courses page). At most **6** tasks; more →
+    "+N more tasks" / "+N görev daha", a link to Courses and tasks. "Add" links there too.
+  - **Study calendar:** the month of today, Monday first. The heading (month name) links
+    to `/statistics?view=month`. Each day: its number on the neutral cell (never on a tone,
+    contrast rule 5) and **1–4 dots** in its tone's colour under it (no study: none), so the
+    step does not depend on colour; legend "Less ● ●● ●●● ●●●● More". Today has a frame in
+    the text colour; future days are plain. **One Tab stop**: the arrow keys move between
+    days (Home/End: first/last day of the month); every day has a label ("Wednesday,
+    December 3: 1 h 20 min", "…: no study", "(today)"), shown as a tooltip on hover and
+    focus.
+  - **Live part and midnight:** today's minutes add the running session's part with the
+    server clock (as on Statistics), redrawn every 30 s. At `day_ends_at` (plus 1 s) Home
+    and Statistics fetch `['stats']` and the clock offset again; a day that is still over
+    waits a minute, never loops.
 - **Timer card, decided (tasks 027, 027-v2; P1-12)** (minimal Home: only this card for now, two
   columns wide in the three-column grid):
   - **Before a session:** Pomodoro / Free toggle (Pomodoro chosen first), the clock at
@@ -471,7 +505,8 @@ flowchart TD
 | --- | --- | --- |
 | Home — timer card | No session yet (never had one) | The normal Start card; a short line inviting the first session: "Ready for your first session? Choose a mode and press Start." (task 027-v2) |
 | Home — study calendar | No sessions at all | The empty grid with a line like "Your study days will appear here" |
-| Home — rings | No goal set | Daily/weekly rings show "No goal" and a link to Settings (goals are optional, ADR-0025) |
+| Home — rings | No goal set | Daily/weekly rows show "No goal" and a link to Settings instead of a ring (goals are optional, ADR-0025; task 038-v2) |
+| Home — streak badge | Streak 0 | "Study 25 min today to start a streak", plus the longest streak if above 0 (task 038-v2) |
 | Home — My rooms | No rooms | "You are not in a room yet" with **Create room** and a note that friends can send an invite link |
 | Home — Today's tasks | No open tasks and none completed today (#67) | "No tasks for today" with a link to Courses and tasks |
 | Home — Achievements strip | None earned | The first achievement to aim for ("First step": a 25-minute session) |

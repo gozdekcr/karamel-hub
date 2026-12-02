@@ -2,7 +2,12 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMySettings } from '@/data/settings/useMySettings'
 import { Page } from '@/shared/ui/Page'
+import { GoalsCard } from './GoalsCard'
 import styles from './HomePage.module.css'
+import { StreakBadge } from './StreakBadge'
+import { StudyCalendar } from './StudyCalendar'
+import { TodayTasksCard } from './TodayTasksCard'
+import { useHome } from './useHome'
 
 type Props = {
   /** The timer card (features/timer), passed in by the router: features do not import each
@@ -10,18 +15,29 @@ type Props = {
   timerCard: ReactNode
 }
 
-// Minimal Home (P1-12): the greeting with the display name (UI_UX.md §2.2: one key with the
-// name as a parameter; task 028-v2) and the timer card, two columns wide in the three-column
-// grid of docs/design/home-mockup.dc.html. Coin and streak badges, goal rings, rooms, tasks,
-// calendar and achievements arrive in their own tasks (ROADMAP.md).
+// Home (UI_UX.md §2.2; P1-12, P2-05). The greeting with the display name (task 028-v2) and
+// the streak badge; in the three-column grid of docs/design/home-mockup.dc.html: the timer
+// card (two columns) beside the goal rings, then Today's tasks beside the study calendar
+// (two columns, so its days reach 44 px; task 038-v2). Cards of later phases (My rooms, the
+// coin badge, the achievements strip) are not shown until their phase (K5).
 export function HomePage({ timerCard }: Props) {
   const { t } = useTranslation('home')
   const displayName = useMySettings().data?.displayName
+  const home = useHome()
   // Until the profile is loaded (or if it cannot be), the greeting has no name.
   const title = displayName ? t('greeting', { name: displayName }) : t('greetingNoName')
   return (
-    <Page title={title} subtitle={t('subtitle')}>
-      <div className={styles.grid}>{timerCard}</div>
+    <Page
+      title={title}
+      subtitle={t('subtitle')}
+      aside={home.state === 'ready' ? <StreakBadge streak={home.streak} /> : undefined}
+    >
+      <div className={styles.grid}>
+        {timerCard}
+        <GoalsCard home={home} />
+        <TodayTasksCard />
+        <StudyCalendar home={home} />
+      </div>
     </Page>
   )
 }

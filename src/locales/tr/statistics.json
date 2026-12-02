@@ -15,11 +15,6 @@
     "thisWeek": "Bu hafta",
     "thisMonth": "Bu ay"
   },
-  "duration": {
-    "hoursMinutes": "{{hours}} sa {{minutes}} dk",
-    "hours": "{{hours}} sa",
-    "minutes": "{{minutes}} dk"
-  },
   "tiles": {
     "total": "Toplam",
     "average": "Günlük ortalama",

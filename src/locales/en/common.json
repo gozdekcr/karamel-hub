@@ -27,5 +27,10 @@
     "imageAlt": "Karamel, your cat",
     "dressUp": "Dress up →"
   },
-  "comingSoon": "This page is coming soon."
+  "comingSoon": "This page is coming soon.",
+  "duration": {
+    "hoursMinutes": "{{hours}} h {{minutes}} min",
+    "hours": "{{hours}} h",
+    "minutes": "{{minutes}} min"
+  }
 }

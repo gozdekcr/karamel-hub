@@ -6,6 +6,7 @@ import {
   type Course,
   type CourseErrorCode,
 } from '@/data/courses/coursesSchemas'
+import { useCourses, useTasks } from '@/data/courses/useCourses'
 import { groupCourses } from '@/domain/courses/taskList'
 import { Button } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
@@ -13,7 +14,7 @@ import { Page } from '@/shared/ui/Page'
 import styles from './CoursesPage.module.css'
 import { CourseCard } from './CourseCard'
 import { TextForm } from './TextForm'
-import { useCourses, useCourseWrites, useTasks } from './useCourses'
+import { useCourseWrites } from './useCourses'
 import { WriteFailed } from './WriteFailed'
 
 // Courses and tasks (UI_UX.md §2.3, P1-08): add, rename, archive and restore courses; add,

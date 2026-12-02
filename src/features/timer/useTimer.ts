@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { listCourses, listTasks } from '@/data/courses/courses'
+import { useCourses, useTasks } from '@/data/courses/useCourses'
 import { STATS_KEY } from '@/data/stats/useStats'
 import { endSession, pauseSession, resumeSession, startSession } from '@/data/timer/timer'
 import {
@@ -18,10 +18,6 @@ import { timerDisplay } from '@/domain/timer/display'
 // every change goes through the timer functions; the screen recomputes the time from the
 // stored times and the server clock on every tick (ADR-0003). The active-session and clock
 // hooks live in data/timer (shared with statistics, ADR-0034).
-
-// Shared with the Courses and tasks page, so both use one cache.
-const COURSES_KEY = ['courses'] as const
-const TASKS_KEY = ['tasks'] as const
 
 /** How often the screen redraws; the shown time is computed, not counted. */
 const TICK_MS = 250
@@ -88,8 +84,9 @@ export function useTimerActions() {
 }
 
 export function useCoursePickers() {
-  const courses = useQuery({ queryKey: COURSES_KEY, queryFn: listCourses })
-  const tasks = useQuery({ queryKey: TASKS_KEY, queryFn: listTasks })
+  // The same cache as the Courses page (data/courses, ADR-0034).
+  const courses = useCourses()
+  const tasks = useTasks()
   return { courses: courses.data ?? [], tasks: tasks.data ?? [] }
 }
 
