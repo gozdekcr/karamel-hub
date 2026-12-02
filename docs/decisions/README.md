@@ -36,7 +36,8 @@ been committed yet may be edited directly. Use [0000-template.md](0000-template.
 | [0028](0028-first-version-catalog.md) | First-version cat and item catalog | Accepted |
 | [0029](0029-phase-1-folder-structure.md) | Phase 1 folder structure and shared test cases | Accepted |
 | [0030](0030-phase-1-environment.md) | Phase 1 environment: Node.js, Supabase CLI, hosted project from Phase 1, Cloudflare | Accepted |
-| [0031](0031-release-path.md) | Release path: friends only with sign-ups closed, public launch in Phase 5 | Accepted |
+| [0031](0031-release-path.md) | Release path: friends only with sign-ups closed, public launch in Phase 5 | Partially superseded by [0035](0035-later-friends-sign-up-window.md) (later friends) |
 | [0032](0032-lint-oxlint.md) | Lint with oxlint while the project uses TypeScript 7 | Accepted |
 | [0033](0033-usernames.md) | Usernames, separate from display names | Accepted |
 | [0034](0034-query-hooks-in-data.md) | Shared TanStack Query hooks live in `data/` | Accepted |
+| [0035](0035-later-friends-sign-up-window.md) | A friend who joins later signs up in a short sign-up window | Accepted |

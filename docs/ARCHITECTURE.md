@@ -353,3 +353,4 @@ folders. Other documents are named where an ADR mainly affects them.
 | [0028](decisions/0028-first-version-catalog.md) | Accepted | One cat (Karamel), 13 items; placement data in the catalog | §2, §3.3, §4, §5 |
 | [0029](decisions/0029-phase-1-folder-structure.md) | Accepted | Phase 1 folder structure; shared Vitest/pgTAP test cases | §2, §5 |
 | [0034](decisions/0034-query-hooks-in-data.md) | Accepted | Shared TanStack Query hooks live in `data/`, no components there | §2 |
+| [0035](decisions/0035-later-friends-sign-up-window.md) | Accepted | Later friends sign up in a short sign-up window, not through the dashboard | — |

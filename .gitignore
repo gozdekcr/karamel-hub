@@ -12,12 +12,15 @@ backups/
 .env.*
 !.env.example
 *.local
+# Wrangler's local secrets file (task 031)
+.dev.vars*
 
 # Dependencies and build output (for later phases)
 node_modules/
 dist/
 coverage/
 playwright-report/
+.wrangler/
 test-results/
 blob-report/
 *.tsbuildinfo

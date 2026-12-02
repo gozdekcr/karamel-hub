@@ -1,4 +1,4 @@
-import { Suspense } from 'react'
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { QueryProvider } from './QueryProvider'
 import { NotFoundPage } from './NotFoundPage'
@@ -6,12 +6,26 @@ import { ComingSoonPage } from './ComingSoonPage'
 import { AuthProvider, RequireAuth, RequireGuest } from './auth'
 import { AppLayout } from './layout/AppLayout'
 import { MENU_ITEMS } from './layout/menu'
-import { SignInPage } from '@/features/auth/SignInPage'
-import { SignUpPage } from '@/features/auth/SignUpPage'
-import { CoursesPage } from '@/features/courses/CoursesPage'
-import { HomePage } from '@/features/home/HomePage'
-import { SettingsPage } from '@/features/settings/SettingsPage'
 import { TimerCard } from '@/features/timer/TimerCard'
+
+// Pages are loaded when first opened, so the first download stays small (P1-14: no chunk
+// over Vite's 500 kB hint). The layout, the timer strip and the timer card stay in the main
+// chunk: they are on every signed-in page.
+const SignInPage = lazy(() =>
+  import('@/features/auth/SignInPage').then((m) => ({ default: m.SignInPage })),
+)
+const SignUpPage = lazy(() =>
+  import('@/features/auth/SignUpPage').then((m) => ({ default: m.SignUpPage })),
+)
+const HomePage = lazy(() =>
+  import('@/features/home/HomePage').then((m) => ({ default: m.HomePage })),
+)
+const CoursesPage = lazy(() =>
+  import('@/features/courses/CoursesPage').then((m) => ({ default: m.CoursesPage })),
+)
+const SettingsPage = lazy(() =>
+  import('@/features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })),
+)
 
 // Routing is React Router in declarative mode; data loading stays in TanStack Query (ADR-0015).
 // Every page needs a signed-in user except sign-in, sign-up and "not found" (P1-05).

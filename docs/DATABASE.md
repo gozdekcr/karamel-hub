@@ -1,6 +1,6 @@
 # Database design
 
-Last updated: 2026-12-02 (task 027: `server_time`; task 025: timer functions; task 024: sessions; task 022: courses and tasks limits; task 019: usernames, ADR-0033) · Phase 0 · **Status: draft for review (task 007)**
+Last updated: 2026-12-02 (task 031: extensions rule; task 027: `server_time`; task 025: timer functions; task 024: sessions; task 022: courses and tasks limits; task 019: usernames, ADR-0033) · Phase 0 · **Status: draft for review (task 007)**
 
 This is a design document. It contains no SQL and no migrations; those are written in
 Phase 1 (ADR-0018). It is based only on Accepted ADRs and [CURRENT_STATE.md](CURRENT_STATE.md).
@@ -23,6 +23,12 @@ Labels: **[not verified]** = a technical assumption to check in Phase 1.
 
 ## Conventions
 
+- **Extensions always go into the `extensions` schema, never `public`** (task 031, security
+  review F-13): `create extension … with schema extensions` in a migration, and the same
+  choice in the dashboard. Objects that Supabase's own role creates in `public` get every
+  privilege for `anon` and `authenticated` by default (seen in `pg_default_acl` on the local
+  stack), so an extension's tables or functions in `public` would bypass the explicit grants
+  below.
 - **Platform:** Supabase PostgreSQL (ADR-0001). Users come from Supabase Auth
   (`auth.users`); every user-owned table references `auth.users(id)` with
   **on delete cascade**, so deleting the account removes the user's rows (ADR-0026) once

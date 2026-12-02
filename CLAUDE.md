@@ -86,6 +86,8 @@ user's prompt.
 - `profiles` holds only the username and the display name; private settings live in
   owner-only `user_settings`. (ADR-0025, ADR-0033)
 - The hosted database is never reset; its data is dumped before each `db push`. (ADR-0030)
+- Extensions are always installed into the `extensions` schema, never `public`
+  (DATABASE.md "Conventions", task 031).
 
 ## Final report format
 

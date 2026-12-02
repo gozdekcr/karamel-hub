@@ -42,6 +42,10 @@ jobs:
       - name: Build
         run: npm run build
 
+      # SECURITY.md §3.4 (K1, K4): no secret key and one publishable key in dist/ (P1-14).
+      - name: Bundle check
+        run: npm run check:bundle
+
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -78,3 +82,7 @@ jobs:
 
       - name: Playwright
         run: npm run test:e2e
+
+      # The same suite on a production build with the deploy's security headers (CSP), task 031.
+      - name: Playwright (production build with security headers)
+        run: npm run test:e2e:preview

@@ -9,6 +9,7 @@ export const AUTH_ERROR_CODES = [
   'emailInvalid',
   'passwordRequired',
   'passwordTooShort',
+  'passwordCharacters',
   'passwordTooLong',
   'usernameTooShort',
   'usernameTooLong',
@@ -30,9 +31,11 @@ export function isAuthErrorCode(value: string): value is AuthErrorCode {
 
 export const USERNAME_MIN = 3
 export const USERNAME_MAX = 20
-// Supabase Auth's minimum (supabase/config.toml minimum_password_length; hosted default 6).
-// Stricter password rules are a Phase 5 item (ADR-0027 item 7, ROADMAP P5-07).
-export const PASSWORD_MIN = 6
+// The same rules as Supabase Auth (task 031, security review F-5): at least 8 characters
+// (config.toml minimum_password_length; hosted: the same value in the dashboard) and at
+// least one letter and one digit (password_requirements = "letters_digits"; hosted: "Letters
+// and digits"). Supabase counts only a–z and A–Z as letters, so "ğ" alone is not enough.
+export const PASSWORD_MIN = 8
 // Supabase Auth rejects longer passwords (bcrypt uses at most 72 bytes).
 export const PASSWORD_MAX = 72
 
@@ -56,6 +59,8 @@ export const signUpSchema = z.object({
   password: z
     .string()
     .min(PASSWORD_MIN, code('passwordTooShort'))
+    .regex(/[A-Za-z]/, code('passwordCharacters'))
+    .regex(/[0-9]/, code('passwordCharacters'))
     .max(PASSWORD_MAX, code('passwordTooLong')),
   username: usernameSchema,
 })

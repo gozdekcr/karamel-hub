@@ -92,7 +92,7 @@ test('the form shows field errors before sending anything', async ({ page }) => 
   await page.getByLabel('Username').fill('ca..gla')
   await page.getByRole('button', { name: 'Create account' }).click()
   await expect(page.getByText('Enter a valid email address')).toBeVisible()
-  await expect(page.getByText('The password must have at least 6 characters')).toBeVisible()
+  await expect(page.getByText('The password must have at least 8 characters')).toBeVisible()
   await expect(page.getByText('The username cannot contain two dots in a row')).toBeVisible()
   await expect(page).toHaveURL('/sign-up')
 })

@@ -31,7 +31,7 @@ describe('usernameSchema', () => {
 })
 
 describe('signUpSchema', () => {
-  const valid = { email: 'a@example.com', password: 'secret1', username: 'cagla' }
+  const valid = { email: 'a@example.com', password: 'secret12', username: 'cagla' }
 
   it('accepts a valid form and trims the email', () => {
     expect(signUpSchema.parse({ ...valid, email: ' a@example.com ' }).email).toBe('a@example.com')
@@ -48,9 +48,22 @@ describe('signUpSchema', () => {
     })
   })
 
-  it('accepts a 6-character password and rejects one over 72', () => {
-    expect(signUpSchema.safeParse({ ...valid, password: '123456' }).success).toBe(true)
-    const long = signUpSchema.safeParse({ ...valid, password: 'x'.repeat(73) })
+  it('needs 8 characters with a letter (a–z) and a digit, like Supabase Auth (task 031)', () => {
+    const password = (value: string) => {
+      const result = signUpSchema.safeParse({ ...valid, password: value })
+      return result.success ? 'ok' : fieldErrors(result.error).password
+    }
+    expect(password('abcdef12')).toBe('ok')
+    expect(password('ABCDEFG1')).toBe('ok')
+    expect(password('abcde12')).toBe('passwordTooShort')
+    expect(password('abcdefgh')).toBe('passwordCharacters')
+    expect(password('12345678')).toBe('passwordCharacters')
+    // Supabase counts only a–z and A–Z as letters.
+    expect(password('ğüşöçı12')).toBe('passwordCharacters')
+  })
+
+  it('rejects a password over 72 characters', () => {
+    const long = signUpSchema.safeParse({ ...valid, password: 'a1'.repeat(37) })
     expect(long.success ? null : fieldErrors(long.error)).toEqual({ password: 'passwordTooLong' })
   })
 })

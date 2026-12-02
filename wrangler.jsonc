@@ -1,0 +1,18 @@
+// Cloudflare Workers with static assets (ADR-0030, P1-14). An assets-only Worker: no Worker
+// script ("main"), Cloudflare serves the files of ./dist. Unknown paths (/courses after a
+// reload, /settings, …) get index.html with 200, so React Router handles them
+// ("single-page-application"). Requests to static assets are free and unlimited on the
+// Workers Free plan (developers.cloudflare.com/workers/platform/pricing, read 2026-12-02).
+// The URL is https://karamel-hub.<account subdomain>.workers.dev. Security headers come from
+// dist/_headers, generated at build time by securityHeaders.ts (task 031).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "karamel-hub",
+  "compatibility_date": "2026-12-02",
+  // No usage data to Cloudflare from this project (task 031).
+  "send_metrics": false,
+  "assets": {
+    "directory": "./dist/",
+    "not_found_handling": "single-page-application"
+  }
+}

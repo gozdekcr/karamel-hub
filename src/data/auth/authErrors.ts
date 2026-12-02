@@ -6,7 +6,12 @@ import type { AuthErrorCode } from './authSchemas'
 // A database error during sign-up (e.g. a username taken a moment ago, which the profiles
 // trigger rejects) reaches supabase-js as HTTP 500 without its database code, so the caller
 // checks the username again: 'recheckUsername'.
-export type AuthErrorLike = { code?: string | undefined; status?: number | undefined }
+export type AuthErrorLike = {
+  code?: string | undefined
+  status?: number | undefined
+  /** AuthWeakPasswordError: 'length', 'characters' or 'pwned'. */
+  reasons?: readonly string[] | undefined
+}
 
 export function mapSignUpError(error: AuthErrorLike): AuthErrorCode | 'recheckUsername' {
   switch (error.code) {
@@ -18,7 +23,8 @@ export function mapSignUpError(error: AuthErrorLike): AuthErrorCode | 'recheckUs
     case 'over_request_rate_limit':
       return 'rateLimited'
     case 'weak_password':
-      return 'passwordTooShort'
+      // Zod checks the same rules first; this covers a server rule that changed.
+      return error.reasons?.includes('characters') ? 'passwordCharacters' : 'passwordTooShort'
     case 'email_address_invalid':
     case 'validation_failed':
       return 'emailInvalid'

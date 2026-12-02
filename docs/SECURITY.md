@@ -1,6 +1,6 @@
 # Security design
 
-Last updated: 2026-11-22 · Phase 0 · **Status: draft for review (task 008)**
+Last updated: 2026-12-02 (task 031: fixes from the security review of task 030) · first written in Phase 0 · **Status: draft for review (task 008)**
 
 This document contains no code and no SQL. It is based on Accepted ADRs and
 [DATABASE.md](DATABASE.md). Mitigations that needed a new decision were accepted in task 008-v2 and recorded in
@@ -105,19 +105,21 @@ be done in Phase 1, or 🚀 before public launch) · **Accepted limitation** (kn
 | X1 | Script in a chat message, display name, room name or course name | Session token stolen from the browser, actions as the victim | React escapes values in JSX by default ("React DOM escapes any values embedded in JSX"). User text is always rendered as text; **`dangerouslySetInnerHTML` is never used for user content** (React: risk of XSS "if it's based on user data"). Links in chat are plain text | ADR-0019 | High | Open (Phase 1 rule) |
 | X2 | Oversized or malformed input | Broken layout, large rows, Realtime load | Zod validates input in `data/` before it is sent (ADR-0015); the database enforces length limits: display name 1–30, room name 1–50, message 1–1,000 characters (#53) | ADR-0015; DATABASE.md §3 | Medium | Covered |
 | X3 | Client-side validation bypassed (direct API calls) | Invalid data stored | Zod is a convenience; the database `CHECK` constraints and function checks are the real limits | DATABASE.md §3 | Medium | Covered |
-| X4 | Missing browser security headers (Content-Security-Policy, etc.) | XSS has more impact | 🚀 Set headers on Cloudflare in Phase 5 (P5-08) | ADR-0027; OPEN_QUESTIONS #9 | Low · 🚀 | Open (🚀) |
+| X4 | Missing browser security headers (Content-Security-Policy, etc.) | XSS has more impact (the session is in localStorage); clickjacking | Done before the first deploy (task 031, brought forward from P5-08): `dist/_headers` generated at build time by `securityHeaders.ts` — CSP (`'self'` only, plus the build's Supabase URL over https and wss, self-hosted fonts, `frame-ancestors 'none'`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`. The e2e suite runs on a production build with these headers (`npm run test:e2e:preview`, also in CI); `tools/check-bundle.mjs` checks the file | ADR-0027; OPEN_QUESTIONS #9 | Low | Covered (check on the deployed app: DEPLOYMENT.md §5) |
 
 ### 1.7 Spam, rate limits and accounts
 
 | # | Threat | Impact | Mitigation | Covered by | Priority | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | S1 | Chat or RPC spam. The Supabase rate-limit page covers only Auth endpoints; no default limit for database requests was found **[not verified]** | Annoyance, Realtime quota use, database load | Friend group: no limit. 🚀 Per-user limits in the database (e.g. messages per minute), which means chat inserts move into a function | ADR-0027 | Low · 🚀 | Open (🚀) |
-| S2 | Mass sign-ups or sign-in attempts | Fake accounts, password guessing | Supabase Auth limits per IP by default (e.g. sign-up/sign-in "30 requests per 5 minutes"; token endpoint 150 per 5 minutes). 🚀 Review password rules and bot protection before launch | ADR-0027; Supabase rate-limit docs | Low · 🚀 | Covered for friends; Open (🚀) |
+| S2 | Mass sign-ups or sign-in attempts | Fake accounts, password guessing | Supabase Auth limits per IP by default (e.g. sign-up/sign-in "30 requests per 5 minutes"; token endpoint 150 per 5 minutes). Passwords: at least 8 characters with a letter and a digit, "Secure password change" on (task 031; the same rules in Zod and `config.toml`). 🚀 Review bot protection and leaked-password protection (Pro plan) before launch | ADR-0027; Supabase rate-limit docs | Low · 🚀 | Covered for friends; Open (🚀) |
 | S3 | Room creation or join spam | Many rooms or channels per user | Upper bound for the member limit (#13) and a per-user room limit (#15) are still open | ADR-0012, ADR-0017 | Low · 🚀 | Open (#13, #15) |
 | S4 | Accounts with someone else's email (no verification) | Impersonation by email address | Friend group: email confirmation **off** (ADR-0027), because the built-in email service "will refuse to deliver messages to addresses that are not part of the project's team" and sends about 2 per hour; 🚀 before launch — custom SMTP and confirmation **on**. Supabase warns: "Do not disable email confirmations under pressure" | ADR-0027 | Low · 🚀 | Accepted for friends; Open (🚀) |
 | S5 | Display name impersonation (a friend picks another friend's name) | Confusion inside a room | Friends know each other; not handled | — | Low | Accepted (not listed in §2; social, not technical) |
 | S6 | A stranger finds the URL and signs up during the friend stage | An unknown account with an unconfirmed email (it sees only its own data; rooms need an invite link) | The URL is shared with friends only; once they have signed up, the user turns off new sign-ups on the hosted project (Supabase dashboard, Auth settings). The CLI's `config.toml` documents the switch (`enable_signup`): "Existing users can still sign in." Sign-ups reopen only in Phase 5, with email confirmation | ADR-0031 | Medium | Open (P1-03b, P1-14) |
 | S7 | Username enumeration through `is_username_available` (callable without signing in) | Someone learns whether a username exists | Returns only `true`/`false`; usernames are public to roommates and are not sign-in names; Supabase's default per-IP limits. 🚀 Review with the other rate limits before launch | ADR-0033 | Low · 🚀 | Accepted for friends |
+| S8 | Email enumeration through sign-up (security review F-2, task 030) | Someone learns whether an email has an account: a sign-up with a registered email answers `user_already_exists` | Known limitation (§2.4): accepted while email confirmation is off; with confirmation on (Phase 5) Supabase is expected to hide the case **[not verified]** | ADR-0031 | Low · 🚀 | Accepted for friends |
+| S9 | Storage exhaustion: a signed-up user inserts courses, tasks or sessions in a loop (security review F-8) | The free-plan database fills up and becomes read-only for everyone | Sign-ups closed after the friends (S6); 🚀 per-user row limits in P5-07 | ADR-0031 | Low · 🚀 | Open (P5-07) |
 
 ### 1.8 Other
 
@@ -170,6 +172,28 @@ appearing online in the room for that time.
 - Whether Postgres Changes re-checks RLS on every change was summarized in the technical
   research (TECH_RESEARCH §6) but not quoted from the page **[not verified]**.
 
+### 2.4 Whether an email is registered can be learned (S8)
+
+The sign-up API answers `user_already_exists` for an email that has an account (verified
+on the local stack in the security review, task 030). Anyone can test an address.
+
+- **Why accepted:** the friend group knows each other's emails; sign-ups are closed after
+  they join (S6), and the Auth API's per-IP limits slow bulk checks.
+- **Before public launch:** with email confirmation on (Phase 5), check what the sign-up
+  answers for a registered email. 🚀
+
+### 2.5 The sign-up API returns raw database errors (security review F-4)
+
+When the sign-up trigger refuses a username (format, reserved, taken), the Auth API's
+answer contains the database error: table and constraint names and the id that would have
+been created (verified on the local stack, task 030). No other user's data is in it.
+
+- **Why accepted:** the app never shows it — `src/data/auth/authErrors.ts` maps every Auth
+  error to an i18n key (UI_UX.md §5); only someone calling the API directly sees it, and
+  the schema is in this repository anyway.
+- **If it must be fixed later:** `private.handle_new_user` raises one generic error for any
+  invalid metadata.
+
 ---
 
 ## 3. Phase 1 security checklist (pgTAP)
@@ -181,14 +205,28 @@ signed-in user, as a second user, and as `anon`.
 
 - [x] Every table in the exposed schema has RLS enabled (R1). Test since P1-03
       (`supabase/tests/database_base_test.sql`); it covers every later table automatically.
-- [ ] `anon` has no table privileges and cannot execute any function (R11, F3). P1-03: default
+- [x] `anon` has no table privileges and cannot execute any function (R11, F3). P1-03: default
       privileges and tests for `public` and `private`; P1-03b: no default grants to `anon`,
       `authenticated` or `service_role` in `public` (explicit grants per table and function).
-- [ ] Every `security definer` function has `search_path = ''` (F2).
-- [ ] No function is executable by `PUBLIC`; only API functions are executable by
+      Tests (checked in task 031): functions — whole schema, `database_base_test.sql` (the
+      one exception, `is_username_available`, in `profiles_and_settings_test.sql`); tables —
+      per table: `courses_and_tasks_test.sql` and `sessions_test.sql` (select, insert,
+      update, delete), `profiles_and_settings_test.sql` (reading refused). A whole-schema
+      table test is still missing; each new table's test must add its `anon` check.
+- [ ] Every `security definer` function has `search_path = ''` (F2). **Partly tested:** the
+      four timer functions (`timer_functions_test.sql`). The P1-04 functions (sign-up
+      trigger, `is_username_available`, the `profiles`/`user_settings` triggers) have it in
+      the migration and were checked in the security review (task 030), but have no test. A
+      whole-schema test would close this item.
+- [x] No function is executable by `PUBLIC`; only API functions are executable by
       `authenticated` (F3, F4). P1-03: no `PUBLIC`/`anon` execute in `public` and `private`
-      (default privileges + test); the API-function list is checked when the functions exist.
+      (default privileges + test, `database_base_test.sql`). No function in `private` is
+      executable by `authenticated` (`profiles_and_settings_test.sql`,
+      `timer_functions_test.sql`); the API functions in `public` are granted one by one and
+      tested in their own files.
 - [ ] RLS helper functions and the reward check live in the non-exposed schema (F4, ADR-0027).
+      So far every helper is in `private` and not executable (tested); the reward check
+      comes in Phase 4.
 - [ ] The Realtime publication contains exactly the tables in DATABASE.md §6 (T4).
 
 ### 3.2 Table access (DATABASE.md §4)
@@ -244,19 +282,35 @@ signed-in user, as a second user, and as `anon`.
       (dashboard: Realtime → Settings → "Allow public access to channels"). The dashboard
       then warns that `realtime.messages` has no RLS policies: correct until Phase 3, whose
       migration adds them (ADR-0017); never add them with the dashboard's "Create policy".
-- [ ] The frontend bundle contains no secret key; only `VITE_SUPABASE_URL` and the
-      publishable key are `VITE_` variables (K1, K2).
-- [ ] `*.local` is in `.gitignore`; `.env.example` has no real values (K3).
-- [ ] The new key format is used: the frontend has only the publishable key
-      (`sb_publishable_…`); legacy `anon` / `service_role` keys are not used (K4, ADR-0027).
-- [ ] No `dangerouslySetInnerHTML` with user content (a lint rule or a code search) (X1).
+- [x] The frontend bundle contains no secret key; only `VITE_SUPABASE_URL` and the
+      publishable key are `VITE_` variables (K1, K2). Checked automatically since P1-14
+      (task 029): `src/security.test.ts` (only the two `VITE_` names in `src/`) and
+      `tools/check-bundle.mjs` on `dist/` (no `sb_secret_…`, no JWT) in CI and in
+      `npm run deploy`, which stops if the check fails. The hosted build is checked when
+      the user deploys.
+- [x] `*.local` is in `.gitignore`; `.env.example` has no real values (K3) —
+      `src/security.test.ts` (P1-14).
+- [x] The new key format is used: the frontend has only the publishable key
+      (`sb_publishable_…`); legacy `anon` / `service_role` keys are not used (K4, ADR-0027) —
+      exactly one `sb_publishable_…` and no JWT in `dist/` (`tools/check-bundle.mjs`, P1-14).
+- [x] No `dangerouslySetInnerHTML` with user content (a lint rule or a code search) (X1) —
+      a code search in `src/security.test.ts` (none at all, P1-14).
 - [x] `pgcrypto` (`gen_random_bytes`) is available on the local stack (verified in P1-01,
       task 013) and the hosted project (pgcrypto 1.3 in schema `extensions`, P1-03b, task
       017) (I1, ADR-0027).
 - [ ] New sign-ups are turned off on the hosted project once the friends have signed up,
       and a new sign-up is refused; the local stack keeps sign-ups on for tests (S6,
       ADR-0031, P1-14). Where (located in P1-03b): Authentication → Sign In / Providers →
-      "Allow new users to sign up" → off → Save. Still on until P1-14.
+      "Allow new users to sign up" → off → Save. Still on until the friends have signed up;
+      steps in DEPLOYMENT.md §6 (P1-14).
+- [ ] Hosted password rules (task 031, security review F-5): minimum password length **8**
+      and password requirements **"Letters and digits"** in the Email provider settings
+      (DEPLOYMENT.md §4; labels [not verified]). The same rules are in `config.toml` and the
+      sign-up form (`PASSWORD_MIN`, Zod). Done by the user before the first hosted sign-up.
+- [ ] Hosted "Secure password change" on (task 031, security review F-6), same place;
+      `secure_password_change = true` in `config.toml`. Done by the user.
+- [ ] The deployed app sends the security headers on `/` and on a deep link such as
+      `/courses` (X4; DEPLOYMENT.md §5). Checked by the user after the first deploy.
 - [x] Hosted Auth settings (P1-03b, ADR-0027): Email → "Confirm email" off; access token
       expiry 3600 s (Authentication → Sessions); Data API "Automatically expose new tables"
       off (Integrations → Data API → Settings).
