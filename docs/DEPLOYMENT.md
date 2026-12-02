@@ -99,8 +99,9 @@ future email link points to the app (Phase 5).
 6. Security headers: open the browser's developer tools → **Network** → reload `/` and
    `/courses` → select the document request → **Response Headers** show
    `content-security-policy` (with `frame-ancestors 'none'` and the `…supabase.co` URL),
-   `x-content-type-options: nosniff` and `referrer-policy: no-referrer`. **Console** shows no
-   "Content Security Policy" error. (Whether Cloudflare also sends them on the SPA fallback
+   `x-content-type-options: nosniff` and `referrer-policy: no-referrer`. **Console** and **Issues**
+   show no "Content Security Policy" entry (Chrome reports some violations only under
+   Issues, e.g. a blocked `eval`; task 032). (Whether Cloudflare also sends them on the SPA fallback
    for `/courses` is not stated in its documentation; this step checks it.)
 
 ## 6. Friends and closing sign-ups (user)

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures.ts'
 import { moveUserTimeBack, sql } from './db.ts'
 
 // P1-12: the timer card on Home and the timer strip on other pages (UI_UX.md §1, §2.2, §3.3).

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures.ts'
 
 // P1-08: Courses and tasks. One sign-up per run (local Auth rate limit, see auth.spec.ts).
 

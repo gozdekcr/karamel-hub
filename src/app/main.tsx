@@ -1,3 +1,5 @@
+// First: Zod's settings must be in place before any schema is created (task 032).
+import '@/data/zodConfig'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/nunito'

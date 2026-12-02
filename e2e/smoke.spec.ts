@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures.ts'
 
 // Signed out, every page except sign-in, sign-up and "not found" leads to sign-in (P1-05).
 test.describe('smoke', () => {

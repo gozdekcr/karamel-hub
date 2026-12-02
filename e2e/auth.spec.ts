@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures.ts'
 
 // P1-05: sign up, sign in, sign out and the route guard, against the local Supabase stack
 // (.env.local). Every test uses new users, so tests can run in parallel and repeatedly.

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures.ts'
 
 // Security headers (task 031, SECURITY.md X4). Runs only against the production build with
 // the deploy's headers (npm run test:e2e:preview); the dev server sends none. The rest of the

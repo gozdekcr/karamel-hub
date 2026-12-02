@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures.ts'
 import { sql } from './db.ts'
 
 // P1-13: Settings — username, display name, language, timezone (UI_UX.md §2.9). One sign-up
