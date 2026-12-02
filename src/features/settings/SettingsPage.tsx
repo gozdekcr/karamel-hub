@@ -11,12 +11,18 @@ import { useUsernameAvailability } from '@/data/auth/useUsernameAvailability'
 import { useMySettings } from '@/data/settings/useMySettings'
 import { settingsErrorCodeOf } from '@/data/settings/settingsErrors'
 import {
+  DAILY_GOAL_MAX,
   DISPLAY_NAME_MAX,
   displayNameErrorCode,
   displayNameSchema,
+  goalErrorCodes,
+  goalsFormSchema,
+  WEEKLY_GOAL_MAX,
+  type GoalFields,
   type MySettings,
   type SettingsErrorCode,
 } from '@/data/settings/settingsSchemas'
+import { fromMinutes } from '@/domain/goals/goalTime'
 import { SUPPORTED_LANGUAGES } from '@/domain/language/language'
 import { browserTimezones, timezoneOptions } from '@/domain/timezone/timezone'
 import { Button } from '@/shared/ui/Button'
@@ -27,8 +33,8 @@ import { TextField } from '@/shared/ui/TextField'
 import styles from './SettingsPage.module.css'
 import { useSettingsWrites } from './useSettings'
 
-// Settings, basic (P1-13, UI_UX.md §2.9): username, display name, language, timezone. Goals
-// come in P2-03. Each card saves on its own; the database checks every value again (P1-04).
+// Settings (P1-13, P2-03; UI_UX.md §2.9): username, display name, language, timezone, daily and
+// weekly goals. Each card saves on its own; the database checks every value again.
 export function SettingsPage() {
   const { t } = useTranslation(['settings', 'common'])
   const settings = useMySettings()
@@ -41,6 +47,7 @@ export function SettingsPage() {
           <ProfileCard saved={settings.data} />
           <LanguageCard saved={settings.data} />
           <TimezoneCard saved={settings.data} />
+          <GoalsCard saved={settings.data} />
         </div>
       )}
     </Page>
@@ -65,6 +72,10 @@ function useSettingsErrorText() {
       case 'displayNameTooLong':
       case 'usernameTaken':
       case 'timezoneInvalid':
+      case 'goalNotNumber':
+      case 'goalMinutesTooLarge':
+      case 'goalTooSmall':
+      case 'goalTooLarge': // the Goals card passes the hours itself (goalErrorText)
       case 'unknown':
         return t(`settings:errors.${code}`, { max: DISPLAY_NAME_MAX })
       default:
@@ -284,5 +295,154 @@ function TimezoneCard({ saved }: { saved: MySettings }) {
         </div>
       </form>
     </Card>
+  )
+}
+
+// Goals (P2-03) -------------------------------------------------------------------------------
+
+/** A stored goal in the form's fields; no goal = both empty. */
+function goalFields(minutes: number | null): GoalFields {
+  if (minutes === null) return { hours: '', minutes: '' }
+  const split = fromMinutes(minutes)
+  return { hours: String(split.hours), minutes: String(split.minutes) }
+}
+
+function GoalsCard({ saved }: { saved: MySettings }) {
+  const { t } = useTranslation('settings')
+  const errorText = useSettingsErrorText()
+  const { goals } = useSettingsWrites()
+  const [daily, setDaily] = useState(() => goalFields(saved.dailyGoalMinutes))
+  const [weekly, setWeekly] = useState(() => goalFields(saved.weeklyGoalMinutes))
+  const [errors, setErrors] = useState<{ daily: SettingsErrorCode | null; weekly: SettingsErrorCode | null }>({
+    daily: null,
+    weekly: null,
+  })
+  const [done, setDone] = useState(false)
+  const noteId = useId()
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setDone(false)
+    goals.reset()
+    const parsed = goalsFormSchema.safeParse({ daily, weekly })
+    if (!parsed.success) {
+      setErrors(goalErrorCodes(parsed.error))
+      return
+    }
+    setErrors({ daily: null, weekly: null })
+    goals.mutate([parsed.data], {
+      onSuccess: () => {
+        // The fields show what was stored (e.g. "2" and "" → 2 h 0 min; empty = no goal).
+        setDaily(goalFields(parsed.data.daily))
+        setWeekly(goalFields(parsed.data.weekly))
+        setDone(true)
+      },
+    })
+  }
+
+  return (
+    <Card title={t('goals.title')}>
+      <form noValidate className={styles.form} onSubmit={submit} aria-describedby={noteId}>
+        <GoalFieldset
+          id="settings-daily-goal"
+          legend={t('goals.daily')}
+          maxMinutes={DAILY_GOAL_MAX}
+          value={daily}
+          error={errors.daily}
+          onChange={(next) => {
+            setDaily(next)
+            setErrors((current) => ({ ...current, daily: null }))
+            setDone(false)
+          }}
+        />
+        <GoalFieldset
+          id="settings-weekly-goal"
+          legend={t('goals.weekly')}
+          maxMinutes={WEEKLY_GOAL_MAX}
+          value={weekly}
+          error={errors.weekly}
+          onChange={(next) => {
+            setWeekly(next)
+            setErrors((current) => ({ ...current, weekly: null }))
+            setDone(false)
+          }}
+        />
+        {/* UI_UX.md §2.9: changing a goal changes how past days look (ADR-0025). */}
+        <small id={noteId} className={styles.note}>
+          {t('goals.note')}
+        </small>
+        {goals.isError && <ErrorLine>{errorText(settingsErrorCodeOf(goals.error)) ?? ''}</ErrorLine>}
+        <div className={styles.buttons}>
+          <Button type="submit" disabled={goals.isPending}>
+            {t('goals.save')}
+          </Button>
+          <p role="status" className={styles.saved}>
+            {done ? t('goals.saved') : ''}
+          </p>
+        </div>
+      </form>
+    </Card>
+  )
+}
+
+/** One goal: a group with an hours and a minutes field, its limit and its error. */
+function GoalFieldset({
+  id,
+  legend,
+  maxMinutes,
+  value,
+  error,
+  onChange,
+}: {
+  id: string
+  legend: string
+  maxMinutes: number
+  value: GoalFields
+  error: SettingsErrorCode | null
+  onChange: (next: GoalFields) => void
+}) {
+  const { t } = useTranslation('settings')
+  const hours = maxMinutes / 60
+  const limitId = `${id}-limit`
+  const errorId = `${id}-error`
+  // The limit and the error describe both fields of the group.
+  const describedBy = error ? `${limitId} ${errorId}` : limitId
+  const invalid = error ? true : undefined
+
+  return (
+    <fieldset className={styles.goal}>
+      <legend className={styles.goalLegend}>{legend}</legend>
+      <div className={styles.goalFields}>
+        <TextField
+          id={`${id}-hours`}
+          label={t('goals.hours')}
+          inputMode="numeric"
+          autoComplete="off"
+          value={value.hours}
+          aria-invalid={invalid}
+          aria-describedby={describedBy}
+          onChange={(event) => onChange({ ...value, hours: event.target.value })}
+        />
+        <TextField
+          id={`${id}-minutes`}
+          label={t('goals.minutes')}
+          inputMode="numeric"
+          autoComplete="off"
+          value={value.minutes}
+          aria-invalid={invalid}
+          aria-describedby={describedBy}
+          onChange={(event) => onChange({ ...value, minutes: event.target.value })}
+        />
+      </div>
+      <small id={limitId} className={styles.note}>
+        {t('goals.limit', { hours })}
+      </small>
+      {error && (
+        <p id={errorId} className={styles.error} role="alert">
+          <ErrorIcon />
+          {t(`errors.${error}`, { hours, max: DISPLAY_NAME_MAX })}
+        </p>
+      )}
+    </fieldset>
   )
 }

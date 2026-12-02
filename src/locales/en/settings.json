@@ -26,12 +26,27 @@
     "save": "Save timezone",
     "saved": "Timezone saved."
   },
+  "goals": {
+    "title": "Goals",
+    "daily": "Daily goal",
+    "weekly": "Weekly goal",
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "limit": "At most {{hours}} hours. Leave both fields empty for no goal.",
+    "note": "Past days and weeks are checked against your current goal, so changing it changes how they look.",
+    "save": "Save goals",
+    "saved": "Goals saved."
+  },
   "loadFailed": "Your settings could not be loaded. Please reload the page.",
   "errors": {
     "displayNameRequired": "Enter a display name.",
     "displayNameTooLong": "The display name can have at most {{max}} characters.",
     "usernameTaken": "This username is taken or reserved.",
     "timezoneInvalid": "This timezone is not known to the server. Choose another one.",
+    "goalNotNumber": "Enter whole numbers only.",
+    "goalMinutesTooLarge": "Minutes must be between 0 and 59.",
+    "goalTooSmall": "A goal must be at least 1 minute. Leave both fields empty for no goal.",
+    "goalTooLarge": "A goal can be at most {{hours}} hours.",
     "unknown": "Could not save. Please try again."
   }
 }

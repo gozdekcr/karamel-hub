@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
+  updateGoals,
   updateLanguage,
   updateProfile,
   updateTimezone,
@@ -26,6 +27,7 @@ export function useSettingsWrites() {
   return {
     profile: useSettingsWrite(updateProfile),
     timezone: useSettingsWrite(updateTimezone),
+    goals: useSettingsWrite(updateGoals),
     // The UI switches as soon as the database has the new language.
     language: useMutation({
       mutationFn: (language: Language) => updateLanguage(language),

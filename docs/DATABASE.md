@@ -82,8 +82,8 @@ Only the owner reads it.
 | Column | Type | Nullable | Notes |
 | --- | --- | --- | --- |
 | `user_id` | `uuid` | no | PK; FK → `auth.users.id`, on delete cascade |
-| `daily_goal_minutes` | `int` | yes | Optional, no default (ADR-0025); 1–1,440 when set (task 033-v2; the upper bound comes with P2-03) |
-| `weekly_goal_minutes` | `int` | yes | Optional, no default; 1–10,080 when set (task 033-v2; P2-03); week = ADR-0022 calendar week |
+| `daily_goal_minutes` | `int` | yes | Optional, no default (ADR-0025); 1–1,440 when set (task 033-v2; checked since P2-03, migration `goal_bounds`) |
+| `weekly_goal_minutes` | `int` | yes | Optional, no default; 1–10,080 when set (task 033-v2; checked since P2-03); may be smaller than the daily goal (task 036-v2); week = ADR-0022 calendar week |
 | `timezone` | `text` | no | IANA name, e.g. `Europe/Istanbul`. Initial value from the browser at sign-up (#56); `UTC` if missing or invalid (ADR-0033) |
 | `language` | `text` | no | `tr` or `en` (ADR-0010). Initial value from the browser at sign-up (#56); `tr` if missing or invalid (ADR-0033) |
 | `updated_at` | `timestamptz` | no | Set to `now()` by a trigger on every write |
@@ -520,7 +520,7 @@ message (ADR-0011, ADR-0016).
 
 | Rule | How | Protects |
 | --- | --- | --- |
-| Goals are in range when set | Today (P1-04): `CHECK (daily_goal_minutes IS NULL OR daily_goal_minutes > 0)`, same for weekly. **P2-03 adds the upper bounds** (task 033-v2): daily `BETWEEN 1 AND 1440` (a day), weekly `BETWEEN 1 AND 10080` (a week); a migration replaces the checks | ADR-0025 |
+| Goals are in range when set | `CHECK (daily_goal_minutes IS NULL OR daily_goal_minutes BETWEEN 1 AND 1440)` (a day) and `CHECK (weekly_goal_minutes IS NULL OR weekly_goal_minutes BETWEEN 1 AND 10080)` (a week), same constraint names as P1-04's `> 0` checks, replaced by migration `goal_bounds` (P2-03, task 036; task 033-v2, K4). Zod repeats the bounds (`DAILY_GOAL_MAX`, `WEEKLY_GOAL_MAX`). pgTAP: `goals_test.sql` | ADR-0025 |
 | Language is supported | `CHECK (language IN ('tr', 'en'))` | ADR-0010 |
 | Text lengths | `CHECK` on character length: display name 1–30, room name 1–50, chat message 1–1,000; course name 1–50, task title 1–200 (task 022; trimmed by a trigger) | #53 |
 | Course names unique per user | Unique index on `courses(user_id, lower(name))`, archived courses included. Known limitation: `lower()` is not Turkish-aware (`İ`, OPEN_QUESTIONS #84) | task 022 |

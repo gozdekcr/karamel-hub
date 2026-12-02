@@ -1,5 +1,5 @@
-/* Settings (UI_UX.md §2.9): three cards, profile on the left, language and timezone beside
-   it. Fields follow the form-field rules of UI_UX.md §6.2 (rule 7, task 021-v3). */
+/* Settings (UI_UX.md §2.9): profile on the left, language and timezone beside it, goals below
+   (P2-03). Fields follow the form-field rules of UI_UX.md §6.2 (rule 7, task 021-v3). */
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -54,6 +54,30 @@
 .note {
   font-size: var(--font-size-small);
   color: var(--color-text-secondary);
+}
+
+/* Goals (P2-03): a group per goal, the hours and minutes fields side by side. The fields are
+   TextFields, so they keep the 44 px height and the #7A5E4B border (contrast rule 7). */
+.goal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.goalLegend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-weight: var(--font-weight-bold);
+}
+
+.goalFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 8rem));
+  gap: var(--space-3);
 }
 
 .buttons {

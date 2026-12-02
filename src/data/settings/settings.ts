@@ -1,11 +1,11 @@
 import { supabase } from '@/data/supabase'
 import type { Language } from '@/domain/language/language'
 import { mapSettingsError, SettingsError, type DatabaseErrorLike } from './settingsErrors'
-import { mySettingsSchema, type MySettings } from './settingsSchemas'
+import { mySettingsSchema, type Goals, type MySettings } from './settingsSchemas'
 
 // The signed-in user's profile (username, display name) and private settings (language,
-// timezone). RLS limits both tables to the user's own row; the column grants of P1-04 allow
-// updating only these columns (and the goals, Phase 2). Rows exist from sign-up (trigger).
+// timezone, goals). RLS limits both tables to the user's own row; the column grants of P1-04
+// allow updating only these columns. Rows exist from sign-up (trigger).
 
 function fail(error: DatabaseErrorLike): never {
   throw new SettingsError(mapSettingsError(error))
@@ -14,7 +14,10 @@ function fail(error: DatabaseErrorLike): never {
 export async function getMySettings(): Promise<MySettings> {
   const [profile, settings] = await Promise.all([
     supabase.from('profiles').select('username, display_name').single(),
-    supabase.from('user_settings').select('language, timezone').single(),
+    supabase
+      .from('user_settings')
+      .select('language, timezone, daily_goal_minutes, weekly_goal_minutes')
+      .single(),
   ])
   if (profile.error) throw profile.error
   if (settings.error) throw settings.error
@@ -23,7 +26,18 @@ export async function getMySettings(): Promise<MySettings> {
     displayName: profile.data.display_name,
     language: settings.data.language,
     timezone: settings.data.timezone,
+    dailyGoalMinutes: settings.data.daily_goal_minutes,
+    weeklyGoalMinutes: settings.data.weekly_goal_minutes,
   })
+}
+
+/** Saves both goals in minutes; null clears a goal (P2-03). Already checked with Zod. */
+export async function updateGoals(goals: Goals): Promise<void> {
+  const { error } = await supabase
+    .from('user_settings')
+    .update({ daily_goal_minutes: goals.daily, weekly_goal_minutes: goals.weekly })
+    .eq('user_id', await currentUserId())
+  if (error) fail(error)
 }
 
 async function currentUserId(): Promise<string> {

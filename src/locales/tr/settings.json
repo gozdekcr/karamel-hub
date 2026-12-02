@@ -26,12 +26,27 @@
     "save": "Saat dilimini kaydet",
     "saved": "Saat dilimi kaydedildi."
   },
+  "goals": {
+    "title": "Hedefler",
+    "daily": "Günlük hedef",
+    "weekly": "Haftalık hedef",
+    "hours": "Saat",
+    "minutes": "Dakika",
+    "limit": "En fazla {{hours}} saat. Hedef istemiyorsan iki alanı da boş bırak.",
+    "note": "Geçmiş günler ve haftalar şu anki hedefine göre değerlendirilir; hedefi değiştirirsen onların görünümü de değişir.",
+    "save": "Hedefleri kaydet",
+    "saved": "Hedefler kaydedildi."
+  },
   "loadFailed": "Ayarların yüklenemedi. Lütfen sayfayı yenile.",
   "errors": {
     "displayNameRequired": "Bir görünen ad gir.",
     "displayNameTooLong": "Görünen ad en fazla {{max}} karakter olabilir.",
     "usernameTaken": "Bu kullanıcı adı alınmış ya da ayrılmış.",
     "timezoneInvalid": "Bu saat dilimi sunucuda tanınmıyor. Başka birini seç.",
+    "goalNotNumber": "Yalnızca tam sayı gir.",
+    "goalMinutesTooLarge": "Dakika 0 ile 59 arasında olmalı.",
+    "goalTooSmall": "Hedef en az 1 dakika olmalı. Hedef istemiyorsan iki alanı da boş bırak.",
+    "goalTooLarge": "Hedef en fazla {{hours}} saat olabilir.",
     "unknown": "Kaydedilemedi. Lütfen tekrar dene."
   }
 }

@@ -100,4 +100,65 @@ test('settings: profile, language and timezone are saved', async ({ page }) => {
   // The Home greeting uses the new display name (task 028-v2).
   await menu.getByRole('link', { name: 'Home' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hello, Çağla Şimşek!')
+
+  // Goals (P2-03): hours + minutes, stored as minutes; empty = no goal. Same user (one
+  // sign-up per run).
+  await menu.getByRole('link', { name: 'Settings' }).click()
+  const goals = page.getByRole('region', { name: 'Goals' })
+  const daily = goals.getByRole('group', { name: 'Daily goal' })
+  const weekly = goals.getByRole('group', { name: 'Weekly goal' })
+  const goalsInDb = () =>
+    sql(`select s.daily_goal_minutes, s.weekly_goal_minutes from public.user_settings s
+         join auth.users u on u.id = s.user_id where u.email = '${email}'`)
+  await expect(daily.getByLabel('Hours')).toHaveValue('')
+  await expect(daily.getByLabel('Minutes')).toHaveValue('')
+  await expect(weekly.getByLabel('Hours')).toHaveValue('')
+  expect(goalsInDb()).toBe('|')
+
+  // Refused before sending (Zod), each goal with its own message.
+  await daily.getByLabel('Hours').fill('1')
+  await daily.getByLabel('Minutes').fill('60')
+  await weekly.getByLabel('Hours').fill('abc')
+  await goals.getByRole('button', { name: 'Save goals' }).click()
+  await expect(daily.getByRole('alert')).toHaveText('Minutes must be between 0 and 59.')
+  await expect(weekly.getByRole('alert')).toHaveText('Enter whole numbers only.')
+  await expect(daily.getByLabel('Hours')).toHaveAttribute('aria-invalid', 'true')
+  await daily.getByLabel('Hours').fill('24')
+  await daily.getByLabel('Minutes').fill('1')
+  await weekly.getByLabel('Hours').fill('0')
+  await weekly.getByLabel('Minutes').fill('0')
+  await goals.getByRole('button', { name: 'Save goals' }).click()
+  await expect(daily.getByRole('alert')).toHaveText('A goal can be at most 24 hours.')
+  await expect(weekly.getByRole('alert')).toHaveText(
+    'A goal must be at least 1 minute. Leave both fields empty for no goal.',
+  )
+  expect(goalsInDb()).toBe('|')
+
+  // Saved: 1 h 30 min a day, 10 h a week (the empty minutes count as 0).
+  await daily.getByLabel('Hours').fill('1')
+  await daily.getByLabel('Minutes').fill('30')
+  await weekly.getByLabel('Hours').fill('10')
+  await weekly.getByLabel('Minutes').fill('')
+  await goals.getByRole('button', { name: 'Save goals' }).click()
+  await expect(goals.getByRole('status')).toHaveText('Goals saved.')
+  await expect(weekly.getByLabel('Minutes')).toHaveValue('0') // the stored value
+  expect(goalsInDb()).toBe('90|600')
+
+  // Still there after a reload.
+  await page.reload()
+  await expect(daily.getByLabel('Hours')).toHaveValue('1')
+  await expect(daily.getByLabel('Minutes')).toHaveValue('30')
+  await expect(weekly.getByLabel('Hours')).toHaveValue('10')
+  await expect(weekly.getByLabel('Minutes')).toHaveValue('0')
+
+  // Clearing the daily goal: both fields empty.
+  await daily.getByLabel('Hours').fill('')
+  await daily.getByLabel('Minutes').fill('')
+  await goals.getByRole('button', { name: 'Save goals' }).click()
+  await expect(goals.getByRole('status')).toHaveText('Goals saved.')
+  expect(goalsInDb()).toBe('|600')
+  await page.reload()
+  await expect(daily.getByLabel('Hours')).toHaveValue('')
+  await expect(daily.getByLabel('Minutes')).toHaveValue('')
+  await expect(weekly.getByLabel('Hours')).toHaveValue('10')
 })

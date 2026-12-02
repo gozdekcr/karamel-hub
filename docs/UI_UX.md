@@ -286,6 +286,13 @@ Each screen: purpose · components · data shown. Data sources refer to
 - **Goals (task 033-v2, K4; P2-03):** each goal is entered as **hours + minutes** and saved
   as minutes; daily at most 24 h (1,440 min), weekly at most 168 h (10,080 min), at least
   1 minute when set; clearing a goal removes it.
+- **Decided (task 036-v2; P2-03):** a fourth card **Goals** under the others: a group per
+  goal (Daily goal, Weekly goal) with an **Hours** and a **Minutes** field, the limit under
+  each group ("At most 24 hours. Leave both fields empty for no goal."), the note above and
+  one "Save goals" button. Both fields empty clears the goal; one empty field counts as 0.
+  Whole numbers only; minutes 0–59 (refused, not carried into hours); each goal shows its
+  own error under its group. After a save the fields show the stored value. No separate
+  Clear button. The weekly goal may be smaller than the daily one.
 - A note next to the goals: changing a goal changes how past days look (ADR-0025). A note
   next to the timezone: past days are re-evaluated with the new timezone (#56).
 - **Decided (tasks 028, 028-v2; P1-13), without the goals (P2-03):**
