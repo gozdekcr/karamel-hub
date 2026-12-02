@@ -1,9 +1,11 @@
 import { supabase } from '@/data/supabase'
 import type { DateRange } from '@/domain/stats/calendarDate'
 import {
+  courseMinutesSchema,
   dailyMinutesSchema,
   streakSchema,
   todaySchema,
+  type CourseMinutes,
   type DailyMinutes,
   type Streak,
   type Today,
@@ -22,6 +24,19 @@ export async function getDailyMinutes(range: DateRange): Promise<DailyMinutes[]>
   })
   if (error) throw error
   return dailyMinutesSchema.parse(data)
+}
+
+/**
+ * Study minutes per course for the range (at most 366 days; DATABASE.md §7): courses with at
+ * least one minute, largest first, "No course" (courseId null) last.
+ */
+export async function getCourseMinutes(range: DateRange): Promise<CourseMinutes[]> {
+  const { data, error } = await supabase.rpc('get_course_minutes', {
+    p_from: range.from,
+    p_to: range.to,
+  })
+  if (error) throw error
+  return courseMinutesSchema.parse(data)
 }
 
 /** Current and longest streak, counting finished sessions (K3). */

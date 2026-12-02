@@ -12,7 +12,7 @@ export type MenuItem = {
 export const MENU_ITEMS: readonly MenuItem[] = [
   { key: 'home', path: '/', comingSoon: false },
   { key: 'courses', path: '/courses', comingSoon: false }, // P1-08
-  { key: 'statistics', path: '/statistics', comingSoon: true }, // Phase 2
+  { key: 'statistics', path: '/statistics', comingSoon: false }, // P2-04
   { key: 'rooms', path: '/rooms', comingSoon: true }, // Phase 3
   { key: 'karamel', path: '/karamel', comingSoon: true }, // Phase 4
   { key: 'achievements', path: '/achievements', comingSoon: true }, // Phase 4

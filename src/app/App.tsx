@@ -23,6 +23,9 @@ const HomePage = lazy(() =>
 const CoursesPage = lazy(() =>
   import('@/features/courses/CoursesPage').then((m) => ({ default: m.CoursesPage })),
 )
+const StatisticsPage = lazy(() =>
+  import('@/features/statistics/StatisticsPage').then((m) => ({ default: m.StatisticsPage })),
+)
 const SettingsPage = lazy(() =>
   import('@/features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })),
 )
@@ -47,6 +50,7 @@ export function App() {
                   {/* Features do not import each other (ADR-0029), so Home gets the timer card here. */}
                   <Route path="/" element={<HomePage timerCard={<TimerCard />} />} />
                   <Route path="/courses" element={<CoursesPage />} />
+                  <Route path="/statistics" element={<StatisticsPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
                   {MENU_ITEMS.filter((item) => item.comingSoon).map((item) => (
                     <Route

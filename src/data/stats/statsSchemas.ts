@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { isIsoDate, type IsoDate } from '@/domain/stats/calendarDate'
+import type { CourseRow } from '@/domain/stats/live'
 import type { DayMinutes } from '@/domain/stats/totals'
 import type { TodayWindow } from '@/domain/stats/today'
 import { timestamp } from '@/data/timer/timerSchemas'
@@ -17,6 +18,41 @@ export const dailyMinutesSchema = z
   .transform((rows): DailyMinutes[] =>
     rows.map((row) => ({ day: row.day, studySeconds: row.study_seconds, minutes: row.minutes })),
   )
+
+/** One row of get_course_minutes (P2-04); courseId null = "No course" (always last). */
+export type CourseMinutes = CourseRow
+
+export const courseMinutesSchema = z
+  .array(
+    z.object({
+      course_id: z.string().nullable(),
+      course_name: z.string().nullable(),
+      archived: z.boolean(),
+      // bigint in SQL; PostgREST sends it as a JSON number (it fits easily).
+      study_seconds: count,
+      minutes: count,
+    }),
+  )
+  .transform((rows): CourseMinutes[] =>
+    rows.map((row) => ({
+      courseId: row.course_id,
+      name: row.course_name,
+      archived: row.archived,
+      studySeconds: row.study_seconds,
+      minutes: row.minutes,
+    })),
+  )
+
+/**
+ * The Statistics screen's URL (task 037-v2, D1): `?view=week|month&from=YYYY-MM-DD`. Route
+ * params are validated with Zod (ADR-0015); a bad or missing value falls back to the week
+ * view and today, instead of an error.
+ */
+export const statsRangeParamsSchema = z.object({
+  view: z.enum(['week', 'month']).catch('week'),
+  from: isoDate.nullable().catch(null),
+})
+export type StatsRangeParams = z.output<typeof statsRangeParamsSchema>
 
 export type Streak = { current: number; longest: number }
 

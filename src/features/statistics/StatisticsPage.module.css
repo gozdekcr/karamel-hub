@@ -1,0 +1,198 @@
+/* Statistics (UI_UX.md §2.4, task 037-v2): range bar, four tiles, the daily chart (two
+   columns) beside the per-course list. Colours from tokens only (UI_UX.md §6.2): bars in the
+   accent (graphics, 3.88:1 on the card), text in the text colours (contrast rules 3–5). */
+
+.rangeBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.views,
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.rangeLabel {
+  min-width: 12rem;
+  text-align: center;
+  font-weight: var(--font-weight-bold);
+}
+
+.arrow {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.tileValue {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-heading);
+}
+
+.tileNote {
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+/* The weekly tile's second line: normal text colour (it is information, not a hint). */
+.tileStatus {
+  font-weight: var(--font-weight-bold);
+}
+
+/* A link with a 44 px target (UI_UX.md §6.4); link colour of contrast rule 2. */
+.tileLink,
+.emptyLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  color: var(--color-accent-darker);
+  font-weight: var(--font-weight-bold);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.chartCard {
+  grid-column: span 2;
+}
+
+.chartBox {
+  position: relative;
+  min-width: 0;
+}
+
+.chart {
+  display: block;
+}
+
+.gridLine {
+  stroke: var(--color-inactive);
+  stroke-width: 1;
+}
+
+.baseLine {
+  stroke: var(--color-text-secondary);
+  stroke-width: 1;
+}
+
+.axisText {
+  fill: var(--color-text-muted);
+  font-size: var(--font-size-tiny);
+}
+
+.bar {
+  fill: var(--color-accent);
+}
+
+/* Today's bar: the darker caramel, so it differs in more than position. */
+.barToday {
+  fill: var(--color-accent-darker);
+}
+
+/* The goal line: dashed and labelled, in the text colour (not colour alone). */
+.goalLine {
+  stroke: var(--color-text);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.goalText {
+  fill: var(--color-text);
+  font-size: var(--font-size-tiny);
+  font-weight: var(--font-weight-bold);
+}
+
+.check {
+  fill: var(--color-text);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-heading);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-small);
+}
+
+.table caption {
+  margin-bottom: var(--space-2);
+  text-align: left;
+  font-weight: var(--font-weight-bold);
+}
+
+.table th,
+.table td {
+  padding: 6px var(--space-2);
+  border-bottom: 1px solid var(--color-inactive);
+  text-align: left;
+}
+
+.table thead th {
+  color: var(--color-text-muted);
+}
+
+.empty {
+  position: absolute;
+  inset: 0 0 48px 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+.emptyTitle {
+  font-weight: var(--font-weight-heading);
+}
+
+.courseList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.courseRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px var(--space-3);
+}
+
+.courseName {
+  overflow-wrap: anywhere;
+  font-weight: var(--font-weight-bold);
+}
+
+.archived {
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-body);
+}
+
+.courseTime {
+  font-variant-numeric: tabular-nums;
+}
+
+.courseBar {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 8px;
+}
+
+.courseBarTrack {
+  fill: var(--color-inactive);
+}

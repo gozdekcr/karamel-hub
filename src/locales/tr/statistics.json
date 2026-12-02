@@ -1,0 +1,68 @@
+{
+  "title": "İstatistikler",
+  "loading": "İstatistiklerin yükleniyor…",
+  "loadFailed": "İstatistiklerin yüklenemedi.",
+  "retry": "Tekrar dene",
+  "range": {
+    "label": "Aralık",
+    "view": "Göster",
+    "week": "Hafta",
+    "month": "Ay",
+    "previousWeek": "Önceki hafta",
+    "nextWeek": "Sonraki hafta",
+    "previousMonth": "Önceki ay",
+    "nextMonth": "Sonraki ay",
+    "thisWeek": "Bu hafta",
+    "thisMonth": "Bu ay"
+  },
+  "duration": {
+    "hoursMinutes": "{{hours}} sa {{minutes}} dk",
+    "hours": "{{hours}} sa",
+    "minutes": "{{minutes}} dk"
+  },
+  "tiles": {
+    "total": "Toplam",
+    "average": "Günlük ortalama",
+    "averageNote": "şimdiye kadarki {{count}} günde",
+    "averageNote_one": "şimdiye kadarki {{count}} günde",
+    "dailyGoal": "Günlük hedef",
+    "weeklyGoal": "Haftalık hedef",
+    "noGoal": "Hedef yok",
+    "setGoal": "Ayarlar'dan hedef belirle",
+    "daysMet": "{{met}}/{{counted}} günde tuttu",
+    "daysMet_one": "{{met}}/{{counted}} günde tuttu",
+    "weeksMet": "{{met}}/{{counted}} haftada tuttu",
+    "weeksMet_one": "{{met}}/{{counted}} haftada tuttu",
+    "weekLeft": "{{time}} kaldı",
+    "weekMet": "✓ tuttu",
+    "weekMissed": "tutmadı",
+    "goalOf": "{{done}} / {{goal}}",
+    "goalEach": "hedef {{goal}}",
+    "nothingCounted": "henüz sayılacak bir şey yok"
+  },
+  "chart": {
+    "title": "Günlük çalışma süresi",
+    "showTable": "Tablo olarak göster",
+    "showChart": "Grafik olarak göster",
+    "goalLine": "hedef {{goal}}",
+    "caption": "Günlük çalışma süresi, {{range}}",
+    "day": "Gün",
+    "time": "Süre",
+    "goalMet": "Günlük hedef tuttu mu",
+    "yes": "Evet",
+    "no": "Hayır",
+    "notYet": "Henüz bitmedi",
+    "future": "—"
+  },
+  "courses": {
+    "title": "Ders başına",
+    "noCourse": "Ders seçilmemiş",
+    "archived": "(arşivde)",
+    "empty": "Derslerin burada görünecek.",
+    "nothingInRange": "Bu aralıkta çalışma yok."
+  },
+  "empty": {
+    "title": "İlk oturumunu başlat",
+    "goHome": "Ana sayfaya git"
+  }
+}

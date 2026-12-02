@@ -1,6 +1,7 @@
 # ADR-0015: Frontend libraries — i18n, router, charts, validation
 
-- **Status:** Accepted
+- **Status:** Partially superseded by [ADR-0037](0037-hand-written-svg-charts.md) (charts:
+  hand-written SVG instead of Recharts; i18n, router and validation stay)
 - **Date:** 2026-11-22
 
 ## Context

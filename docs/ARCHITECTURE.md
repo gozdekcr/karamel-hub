@@ -85,8 +85,10 @@ ADR-0015.
 
 **Shared query hooks (ADR-0034, task 028-v2):** a TanStack Query hook that more than one
 feature needs lives in `data/`, next to its query (e.g. `data/auth/useUsernameAvailability.ts`,
-`data/settings/useMySettings.ts`, `data/stats/useStats.ts` for Home and Statistics, P2-02);
-`data/` still has no components.
+`data/settings/useMySettings.ts`, `data/stats/useStats.ts` for Home and Statistics, P2-02;
+`data/timer/useActiveSession.ts`: the active session, the clock offset, the server's "now"
+and "has any session", shared by the timer and Statistics, task 037-v4); `data/` still has
+no components.
 
 What is **not** in `domain/` any more: **streak** and **reward rules** (coin grants, cat
 unlocks, achievements). They exist only in SQL; the UI reads their results (ADR-0024).
@@ -339,7 +341,7 @@ folders. Other documents are named where an ADR mainly affects them.
 | [0012](decisions/0012-room-member-limit.md) | Accepted | Per-room member limit, checked in the database | §3.4 |
 | [0013](decisions/0013-room-model-multiple-owners.md) | Superseded by 0014 | Multiple owners | — |
 | [0014](decisions/0014-room-model-creator-role.md) | Accepted | Multiple owners, one transferable creator role; empty rooms deleted | §3.4; DATABASE.md §5.5 |
-| [0015](decisions/0015-frontend-libraries.md) | Accepted | i18next, React Router (declarative), Recharts, Zod | §2, §5 |
+| [0015](decisions/0015-frontend-libraries.md) | Partially superseded by 0037 (charts) | i18next, React Router (declarative), Zod; charts now ADR-0037 | §2, §5 |
 | [0016](decisions/0016-database-implementation-rules.md) | Accepted | Overlap via GiST; time-only room-readable tables; heartbeat table outside Realtime | §1, §3.2 |
 | [0017](decisions/0017-realtime-private-channels.md) | Accepted | Private Realtime channels with RLS on `realtime.messages` | §1, §3.2, §3.4 |
 | [0018](decisions/0018-local-development-and-testing.md) | Accepted | Supabase CLI + Docker; migrations in git; Vitest, Playwright, pgTAP, supabase-js tests | §5 |
@@ -348,7 +350,7 @@ folders. Other documents are named where an ADR mainly affects them.
 | [0021](decisions/0021-coin-economy-and-shop.md) | Partially superseded by 0028 | 30 coins/hour, corrections on edits, negative balance blocks buying; achievements | §3.1, §3.3, §4 |
 | [0022](decisions/0022-streak-definition.md) | Accepted | ≥ 25 min/day, user's midnight, 1 forgiven day per calendar week | §4 |
 | [0023](decisions/0023-invite-link-visible-to-members.md) | Accepted | All members see and share the invite link | §3.4 |
-| [0024](decisions/0024-gamification-catalog-in-database.md) | Accepted | Catalog in the database; reward calculations only in SQL (two shared exceptions) | §2, §4, §5 |
+| [0024](decisions/0024-gamification-catalog-in-database.md) | Partially superseded by 0036 | Catalog in the database; reward calculations only in SQL (two shared exceptions) | §2, §4, §5 |
 | [0025](decisions/0025-study-goals.md) | Partially superseded by 0033 | `profiles` = display name (and username, ADR-0033); private `user_settings`; optional goals | §1, §4 |
 | [0026](decisions/0026-account-deletion.md) | Accepted | Account deletion removes the user's data; creator role handed over (later phase) | DATABASE.md §5.5 |
 | [0027](decisions/0027-security-baseline.md) | Partially superseded by 0033 (one `anon` function) | Security baseline for the friend-group stage (functions, tokens, keys, JWT) | §1, §3; SECURITY.md |
@@ -356,3 +358,5 @@ folders. Other documents are named where an ADR mainly affects them.
 | [0029](decisions/0029-phase-1-folder-structure.md) | Accepted | Phase 1 folder structure; shared Vitest/pgTAP test cases | §2, §5 |
 | [0034](decisions/0034-query-hooks-in-data.md) | Accepted | Shared TanStack Query hooks live in `data/`, no components there | §2 |
 | [0035](decisions/0035-later-friends-sign-up-window.md) | Accepted | Later friends sign up in a short sign-up window, not through the dashboard | — |
+| [0036](decisions/0036-daily-minutes-from-sql.md) | Accepted | Day-grouped study minutes (and per-course totals of a range) come from SQL; TS adds today's live part | §4 |
+| [0037](decisions/0037-hand-written-svg-charts.md) | Accepted | Charts are hand-written SVG components (no chart library), each with a table equivalent | §2 |

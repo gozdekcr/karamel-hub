@@ -41,6 +41,25 @@ export function addDays(day: IsoDate, days: number): IsoDate {
   return fromDayNumber(dayNumber(day) + days)
 }
 
+/** Number of days from `from` to `to`, both included; 0 when `to` is before `from`. */
+export function dayCount(from: IsoDate, to: IsoDate): number {
+  return Math.max(0, dayNumber(to) - dayNumber(from) + 1)
+}
+
+/** Every day from `from` to `to`, both included. */
+export function daysOf(range: DateRange): IsoDate[] {
+  const days: IsoDate[] = []
+  for (let n = dayNumber(range.from); n <= dayNumber(range.to); n += 1) days.push(fromDayNumber(n))
+  return days
+}
+
+/** The first day of the month `months` after (or before, when negative) the day's month. */
+export function addMonths(day: IsoDate, months: number): IsoDate {
+  const p = parts(day)
+  if (!p) throw new RangeError(`not a calendar date: ${day}`)
+  return fromDayNumber(Date.UTC(p[0], p[1] - 1 + months, 1) / DAY_MS)
+}
+
 /** The Monday of the day's calendar week. */
 export function weekStart(day: IsoDate): IsoDate {
   const n = dayNumber(day)

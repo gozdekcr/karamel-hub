@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import type { DateRange } from '@/domain/stats/calendarDate'
-import { getDailyMinutes, getStreak, getToday } from './stats'
+import { getCourseMinutes, getDailyMinutes, getStreak, getToday } from './stats'
 
 // Statistics queries shared by Home (P2-05) and the Statistics page (P2-04): TanStack Query
 // hooks in data/ (ADR-0034). Every key starts with STATS_KEY, so one
@@ -14,6 +14,14 @@ export function useDailyMinutes(range: DateRange | null) {
     queryKey: [...STATS_KEY, 'daily', range?.from ?? null, range?.to ?? null],
     queryFn: () => getDailyMinutes(range!),
     // The range usually comes from useToday(); wait for it.
+    enabled: range !== null,
+  })
+}
+
+export function useCourseMinutes(range: DateRange | null) {
+  return useQuery({
+    queryKey: [...STATS_KEY, 'courses', range?.from ?? null, range?.to ?? null],
+    queryFn: () => getCourseMinutes(range!),
     enabled: range !== null,
   })
 }

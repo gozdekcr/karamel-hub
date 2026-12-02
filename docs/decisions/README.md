@@ -20,7 +20,7 @@ been committed yet may be edited directly. Use [0000-template.md](0000-template.
 | [0012](0012-room-member-limit.md) | Room member limit | Accepted |
 | [0013](0013-room-model-multiple-owners.md) | Room model with multiple owners | Superseded by [0014](0014-room-model-creator-role.md) |
 | [0014](0014-room-model-creator-role.md) | Room model with multiple owners and a creator role | Accepted |
-| [0015](0015-frontend-libraries.md) | Frontend libraries: i18n, router, charts, validation | Accepted |
+| [0015](0015-frontend-libraries.md) | Frontend libraries: i18n, router, charts, validation | Partially superseded by [0037](0037-hand-written-svg-charts.md) (charts) |
 | [0016](0016-database-implementation-rules.md) | Database implementation rules: overlap constraint, room-visible data, heartbeat | Accepted |
 | [0017](0017-realtime-private-channels.md) | Realtime: private channels for room Presence | Accepted |
 | [0018](0018-local-development-and-testing.md) | Local development, migrations and testing | Accepted |
@@ -29,7 +29,7 @@ been committed yet may be edited directly. Use [0000-template.md](0000-template.
 | [0021](0021-coin-economy-and-shop.md) | Coin economy and shop | Partially superseded by [0028](0028-first-version-catalog.md) |
 | [0022](0022-streak-definition.md) | Streak definition | Accepted |
 | [0023](0023-invite-link-visible-to-members.md) | Invite link visible to all members | Accepted |
-| [0024](0024-gamification-catalog-in-database.md) | Gamification catalog and reward calculations in the database | Accepted |
+| [0024](0024-gamification-catalog-in-database.md) | Gamification catalog and reward calculations in the database | Partially superseded by [0036](0036-daily-minutes-from-sql.md) (day-grouped values, charts included, from SQL) |
 | [0025](0025-study-goals.md) | Profiles, user settings and study goals | Partially superseded by [0033](0033-usernames.md) (username in `profiles`) |
 | [0026](0026-account-deletion.md) | Account deletion | Accepted |
 | [0027](0027-security-baseline.md) | Security baseline for the friend-group stage | Partially superseded by [0033](0033-usernames.md) (one `anon` function) |
@@ -41,3 +41,5 @@ been committed yet may be edited directly. Use [0000-template.md](0000-template.
 | [0033](0033-usernames.md) | Usernames, separate from display names | Accepted |
 | [0034](0034-query-hooks-in-data.md) | Shared TanStack Query hooks live in `data/` | Accepted |
 | [0035](0035-later-friends-sign-up-window.md) | A friend who joins later signs up in a short sign-up window | Accepted |
+| [0036](0036-daily-minutes-from-sql.md) | Daily study minutes have one source, in SQL | Accepted |
+| [0037](0037-hand-written-svg-charts.md) | Hand-written SVG bar chart instead of Recharts | Accepted |

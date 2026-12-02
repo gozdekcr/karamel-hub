@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TimerMode } from '@/data/timer/timerSchemas'
+import { useHasAnySession } from '@/data/timer/useActiveSession'
 import { formatClock, stopPlan, type TimerDisplay } from '@/domain/timer/display'
 import { WORK_MS } from '@/domain/timer/pomodoro'
 import { wholeMinutes } from '@/domain/timer/elapsed'
@@ -13,7 +14,6 @@ import {
   useCoursePickers,
   useTimer,
   useTimerActions,
-  useHasAnySession,
   useTimerErrorText,
 } from './useTimer'
 

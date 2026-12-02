@@ -1,5 +1,49 @@
 import { describe, expect, it } from 'vitest'
-import { dailyMinutesSchema, streakSchema, todaySchema } from './statsSchemas'
+import {
+  courseMinutesSchema,
+  dailyMinutesSchema,
+  statsRangeParamsSchema,
+  streakSchema,
+  todaySchema,
+} from './statsSchemas'
+
+describe('statistics URL params (D1)', () => {
+  it('reads a valid view and date', () => {
+    expect(statsRangeParamsSchema.parse({ view: 'month', from: '2026-11-01' })).toEqual({
+      view: 'month',
+      from: '2026-11-01',
+    })
+  })
+
+  it('falls back to the week view and today for missing or bad values', () => {
+    expect(statsRangeParamsSchema.parse({ view: null, from: null })).toEqual({ view: 'week', from: null })
+    expect(statsRangeParamsSchema.parse({ view: 'year', from: '2026-02-30' })).toEqual({
+      view: 'week',
+      from: null,
+    })
+    expect(statsRangeParamsSchema.parse({ view: 'week', from: '<script>' })).toEqual({ view: 'week', from: null })
+  })
+})
+
+describe('get_course_minutes rows', () => {
+  it('turns rows into the domain shape, "No course" as a null id', () => {
+    expect(
+      courseMinutesSchema.parse([
+        { course_id: 'c1', course_name: 'Calculus', archived: false, study_seconds: 7200, minutes: 120 },
+        { course_id: null, course_name: null, archived: false, study_seconds: 61, minutes: 1 },
+      ]),
+    ).toEqual([
+      { courseId: 'c1', name: 'Calculus', archived: false, studySeconds: 7200, minutes: 120 },
+      { courseId: null, name: null, archived: false, studySeconds: 61, minutes: 1 },
+    ])
+  })
+
+  it('refuses negative or fractional minutes', () => {
+    const row = { course_id: 'c1', course_name: 'A', archived: false, study_seconds: 60 }
+    expect(courseMinutesSchema.safeParse([{ ...row, minutes: -1 }]).success).toBe(false)
+    expect(courseMinutesSchema.safeParse([{ ...row, minutes: 1.5 }]).success).toBe(false)
+  })
+})
 
 describe('get_daily_minutes rows', () => {
   it('turns rows into the domain shape', () => {

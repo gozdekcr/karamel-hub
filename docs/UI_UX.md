@@ -186,7 +186,7 @@ Each screen: purpose · components · data shown. Data sources refer to
 
 - **Purpose:** see progress; fix the session history.
 - **Components:**
-  - **Weekly / monthly charts** (Recharts, ADR-0015): study time per day; per course
+  - **Weekly / monthly charts** (hand-written SVG, ADR-0037): study time per day; per course
     (joins the private `session_details`, ADR-0016).
   - **Goal progress:** days and weeks that met the current goal (ADR-0025: past days use
     the current goal).
@@ -212,6 +212,48 @@ Each screen: purpose · components · data shown. Data sources refer to
     task too (same pickers as the timer card, archived courses not offered).
   - **Timezone (K9):** times in the form are entered and shown in the **saved timezone**
     (Settings); when the browser's timezone differs, the form says which timezone it uses.
+- **Decided in task 037-v2 (P2-04 round 1, report `reports/037-statistics-screen.md`):**
+  - **Layout** (three-column grid): range bar; four summary tiles; the daily chart (two
+    columns) beside the per-course list; the session history card under them, full width,
+    from P2-07 (not shown before, K5).
+  - **D1 Range:** Week / Month switch, ‹ › arrows, a "This week" / "This month" button.
+    Weeks Monday–Sunday (ADR-0022), months by calendar. "›" disabled on the current range;
+    "‹" not limited (an empty range shows zeros). The range is kept in the URL
+    (`/statistics?view=week&from=YYYY-MM-DD`), validated with Zod.
+  - **Summary tiles:** total; daily average (**D9**: the total ÷ the days of the range that
+    have started up to today, today included; a past range divides by all its days); daily
+    goal met on N of the days; weekly goal (week view: total / goal; month view: met in N
+    weeks, **D8**: the full Monday–Sunday weeks touching the month). No goal: "No goal" and
+    a link to Settings.
+  - **Daily chart** (ADR-0037): one bar per day, a dashed labelled goal line, a ✓ under the
+    days that met the daily goal; month view labels every Monday. The SVG is hidden from
+    screen readers; **"Show as table"** (44 px, `aria-expanded`) switches the card to a
+    table (day, time, daily goal met).
+  - **D2 Per course:** a plain HTML list of horizontal bars, one colour, largest first,
+    the time as text; the bar is decoration. **D3** "No course" is one row, always last.
+    **D4** archived courses stay in their place, labelled "(archived)". Not presented as
+    parts that add up exactly (rounded per course, ADR-0036).
+  - **D5 Running session:** today's bar and the session's course include its live part
+    (same calculation as the Home rings).
+  - **D11 Goal tiles and the current day/week (task 037-v4):** today and the current week
+    have not ended, so in "met on Y of X days" and "met in N of M weeks" they count only
+    once their goal is met (in both numbers); not met yet, they are left out entirely, like
+    "today is not missed until it ends" (streak). Future days and weeks never count. The
+    daily average stays as D9. In the table, today below the goal reads "Not over yet".
+  - **Built in task 037-v4:** the range text sits between ‹ and ›; a ghost "This week /
+    This month" button appears only off the current range. The chart's y axis ends at a
+    round step above the tallest bar and the goal (15/30-min steps for small values, hours
+    above, at most four steps); week view labels weekdays, month view the first day and
+    every Monday; today's bar is the darker caramel `#7E4818`. A bad URL falls back to the
+    current week.
+  - **Fixes of task 037-v5:** the y axis starts at a plain "0". The weekly goal tile has a
+    second line for the week shown (in the month view: the current week, only while the
+    month is the current one): "4 h 36 min left" / "4 sa 36 dk kaldı" while the current
+    week is below the goal, "✓ met" / "✓ tuttu" once met, "not met" / "tutmadı" for a past
+    week below it. Turkish counters read "1/3 günde tuttu" and "1/4 haftada tuttu";
+    English is unchanged ("met on 1 of 3 days").
+  - **Colour and contrast:** bars in the accent `#A8642A` (3.88:1 on the card, graphics
+    rule); axis and value text `#6B4F3C`; nothing depends on colour alone.
 
 ### 2.5 Rooms
 
@@ -433,7 +475,7 @@ flowchart TD
 | Home — My rooms | No rooms | "You are not in a room yet" with **Create room** and a note that friends can send an invite link |
 | Home — Today's tasks | No open tasks and none completed today (#67) | "No tasks for today" with a link to Courses and tasks |
 | Home — Achievements strip | None earned | The first achievement to aim for ("First step": a 25-minute session) |
-| Statistics | No sessions at all | Empty chart frames with "Start your first session" and **Add a session manually** |
+| Statistics | No sessions at all | Tiles at 0 min, the chart with empty axes, a small Karamel and "Start your first session" with **Go to Home**; the course list says "Your courses will appear here". **Add a session manually** joins in P2-07 (task 037-v2, D7). A range without study but with sessions elsewhere shows zeros only |
 | Rooms | No rooms | Same as Home — My rooms, larger |
 | Room page — chat | No messages | "Say hello to the room" |
 | Room page — time | Nobody studied in the range | Zeros with the range label; no empty chart |

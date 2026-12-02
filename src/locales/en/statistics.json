@@ -1,0 +1,68 @@
+{
+  "title": "Statistics",
+  "loading": "Loading your statistics…",
+  "loadFailed": "Your statistics could not be loaded.",
+  "retry": "Try again",
+  "range": {
+    "label": "Range",
+    "view": "Show",
+    "week": "Week",
+    "month": "Month",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "thisWeek": "This week",
+    "thisMonth": "This month"
+  },
+  "duration": {
+    "hoursMinutes": "{{hours}} h {{minutes}} min",
+    "hours": "{{hours}} h",
+    "minutes": "{{minutes}} min"
+  },
+  "tiles": {
+    "total": "Total",
+    "average": "Daily average",
+    "averageNote": "over {{count}} days so far",
+    "averageNote_one": "over {{count}} day so far",
+    "dailyGoal": "Daily goal",
+    "weeklyGoal": "Weekly goal",
+    "noGoal": "No goal",
+    "setGoal": "Set a goal in Settings",
+    "daysMet": "met on {{met}} of {{counted}} days",
+    "daysMet_one": "met on {{met}} of {{counted}} day",
+    "weeksMet": "met in {{met}} of {{counted}} weeks",
+    "weeksMet_one": "met in {{met}} of {{counted}} week",
+    "weekLeft": "{{time}} left",
+    "weekMet": "✓ met",
+    "weekMissed": "not met",
+    "goalOf": "{{done}} / {{goal}}",
+    "goalEach": "goal {{goal}}",
+    "nothingCounted": "nothing to count yet"
+  },
+  "chart": {
+    "title": "Study time per day",
+    "showTable": "Show as table",
+    "showChart": "Show as chart",
+    "goalLine": "goal {{goal}}",
+    "caption": "Study time per day, {{range}}",
+    "day": "Day",
+    "time": "Time",
+    "goalMet": "Daily goal met",
+    "yes": "Yes",
+    "no": "No",
+    "notYet": "Not over yet",
+    "future": "—"
+  },
+  "courses": {
+    "title": "Per course",
+    "noCourse": "No course",
+    "archived": "(archived)",
+    "empty": "Your courses will appear here.",
+    "nothingInRange": "No study in this range."
+  },
+  "empty": {
+    "title": "Start your first session",
+    "goHome": "Go to Home"
+  }
+}
