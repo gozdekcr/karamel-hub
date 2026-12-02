@@ -190,7 +190,9 @@ The bought item stays even while the balance is negative (items are permanent, A
 - **Only finished sessions count** (task 033-v2, K3): a running session adds to the streak
   when it ends. The Home streak ring still fills live and shows a ✓ once today passes
   25 minutes (UI_UX.md §2.2).
-- Calculated only in SQL (ADR-0024, ADR-0036 Proposed; DATABASE.md §5.7).
+- **Forgiveness only protects a running streak** (task 034-v2): a day missed while the
+  streak is 0 does not use the week's forgiveness (example below).
+- Calculated only in SQL (ADR-0024, ADR-0036; DATABASE.md §5.7).
 
 ### Midnight split examples
 
@@ -213,6 +215,7 @@ session earns `floor(70 ÷ 2)` = 35 coins once.
 | ✓ | ✓ | ✗ F | ✓ | ✓ | ✓ | ✓ | 6 (Wed kept it, did not add) |
 | ✓ | ✓ | ✗ F | ✓ | ✗ | ✓ | ✓ | 2 (Fri is the 2nd miss of the week → broken; Sat starts again) |
 | ✓ | ✗ F | ✓ | ✓ | ✓ | ✓ | ✓ | 6 |
+| ✗ | ✓ | ✓ | ✗ F | ✓ | ✓ | ✓ | 5 (the streak was 0 on Mon, so Mon used no forgiveness; Thu is forgiven; task 034-v2) |
 
 Across a week boundary: ✓ Fri, ✓ Sat, ✗ Sun (forgiven, week 1),
 ✗ Mon (forgiven, week 2), ✓ Tue → streak 3. Two consecutive missed days can both be

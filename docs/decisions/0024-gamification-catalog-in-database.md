@@ -1,6 +1,7 @@
 # ADR-0024: Gamification catalog and reward calculations in the database
 
-- **Status:** Accepted
+- **Status:** Partially superseded by [ADR-0036](0036-daily-minutes-from-sql.md) (values
+  grouped by the user's day, charts included, come from SQL)
 - **Date:** 2026-11-22
 - **Supersedes the streak/reward part of ADR-0002**
 

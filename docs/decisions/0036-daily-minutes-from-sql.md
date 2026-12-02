@@ -1,10 +1,9 @@
 # ADR-0036: Daily study minutes have one source, in SQL
 
-- **Status:** Proposed
+- **Status:** Accepted (by the user in task 034-v2, 2026-12-02)
 - **Date:** 2026-12-02
-- **Would partially supersede ADR-0024** (its "charts are display-only, done in TypeScript"
-  item, for values grouped by day). When this ADR is accepted, ADR-0024's status becomes
-  "Partially superseded by ADR-0036".
+- **Partially supersedes ADR-0024** (its "charts are display-only, done in TypeScript"
+  item, for values grouped by day).
 
 ## Context
 
@@ -34,7 +33,8 @@ Raised in the Phase 2 planning (task 033, K1); the user chose one source in SQL 
   display (rings, today's calendar cell). SQL also gives today's date and the instant
   today started in the user's timezone, and today's study seconds, so TypeScript computes
   `floor((today's seconds + live seconds since max(started_at, today's start) − pauses) ÷ 60)`
-  without its own timezone arithmetic.
+  without its own timezone arithmetic. The live seconds use the clock corrected by the
+  `server_time()` offset, as the timer does since Phase 1 (task 034-v2; P2-05).
 - **Functions** (accepted in task 033-v2): the core functions live in the non-exposed
   schema **`private`** and take a `user_id` (Phase 4's reward check and roommate checks
   need them for other users). `EXECUTE` on them is revoked from `PUBLIC`, `anon` and
@@ -69,5 +69,6 @@ Raised in the Phase 2 planning (task 033, K1); the user chose one source in SQL 
 
 ## Open points
 
-- None. Function names, the range limit and the per-course function shape are
-  implementation details of P2-01 and P2-04.
+- None. P2-01 (task 034) fixed the names and the range limit: `get_daily_minutes` (at most
+  366 days), `get_streak`, `get_today`, core functions `private.daily_study_seconds` and
+  `private.streak` (DATABASE.md §5.7). The per-course function's shape is decided in P2-04.

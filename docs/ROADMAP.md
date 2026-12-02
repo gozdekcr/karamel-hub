@@ -38,7 +38,7 @@ flowchart LR
 | Phase | In one line | Tasks |
 | --- | --- | --- |
 | 1 Core | Setup and checks, hosted project, auth, layout, courses and tasks, sessions and the timer, deployment for the friend group | 15 |
-| 2 Tracking | Daily minutes and streak in SQL, statistics, goals, Home cards, session history and editing | 7 |
+| 2 Tracking | Daily minutes and streak in SQL, statistics, goals, Home cards, session history and editing; general error helper | 8 |
 | 3 Rooms | Rooms, roles, invite links, Realtime, room statistics, chat, room settings | 9 |
 | 4 Karamel | Catalog, ledger and rewards, one-time backfill, shop and dressing, placement, achievements | 9 |
 | 5 Polish + public launch | First login, notifications, heartbeat, accessibility; SMTP and email confirmation, 🚀 security items, privacy review, public launch | 10 |
@@ -147,18 +147,20 @@ DATABASE.md §5.2, §7; UI_UX.md §2.2, §2.4, §6.2; GAMIFICATION.md §4.
 
 **Dependencies:** Phase 1 (complete, task 033-v2; the friends' sign-up window stays an
 open step, DEPLOYMENT.md §6). Planned in task 033: decisions K1–K9 accepted in task
-033-v2 (K1 as ADR-0036, **Proposed** until the user accepts it). Two independent tracks:
-P2-01 → P2-02 → P2-03 → P2-04 → P2-05, and P2-06 → P2-07.
+033-v2 (K1 as ADR-0036, accepted in task 034-v2). Two independent tracks:
+P2-01 → P2-02 → P2-03 → P2-04 → P2-05, and P2-06 → P2-07. P2-08 (small, task 034-v3)
+is best done before P2-06.
 
 | Task | What | Tests |
 | --- | --- | --- |
-| **P2-01** Daily minutes and streak (SQL) | Functions: daily minutes in the user's timezone with midnight split, finished sessions only, seconds of a day summed then rounded down (K2, K3); current and longest streak (≥ 25 min, 1 forgiven day per Monday–Sunday week, today not missed until it ends); today's date, start instant and seconds for the live part (ADR-0036). Core functions in `private` with a `user_id` argument, `public` wrappers with `auth.uid()` (DATABASE.md §5.7). **Migration** | pgTAP with every streak example in GAMIFICATION.md §4 and the K2 rounding example; DST and timezone cases; `EXECUTE` on the `private` functions refused for `PUBLIC`, `anon` and `authenticated`; wrappers refused without `auth.uid()` and granted to `authenticated` only |
+| **P2-01** Daily minutes and streak (SQL) | Functions: daily minutes in the user's timezone with midnight split, finished sessions only, seconds of a day summed then rounded down (K2, K3); current and longest streak (≥ 25 min, 1 forgiven day per Monday–Sunday week only while a streak is running, today not missed until it ends); today's date, start instant and seconds for the live part (ADR-0036). Core functions in `private` with a `user_id` argument, `public` wrappers with `auth.uid()` (DATABASE.md §5.7). **Migration** | pgTAP with every streak example in GAMIFICATION.md §4 and the K2 rounding example; DST and timezone cases; `EXECUTE` on the `private` functions refused for `PUBLIC`, `anon` and `authenticated`; wrappers refused without `auth.uid()` and granted to `authenticated` only |
 | **P2-02** Statistics logic | `domain/stats`: week/month totals summed from SQL daily minutes, today's live part (ADR-0036: no midnight split in TS), goal met, calendar tone mapping | Vitest |
 | **P2-03** Goals | Daily and weekly goals in Settings (optional, clearable), entered as hours + minutes and stored as minutes; upper bounds daily ≤ 1,440, weekly ≤ 10,080 (K4). **Migration** (replaces the goal checks) | pgTAP: bounds; Vitest/Zod for the limits; Playwright: set and clear a goal |
 | **P2-04** Statistics screen | **Two rounds** (K6): round 1 is a screen proposal (ranges and navigation, chart types, sessions without a course, archived courses) for the user to accept; round 2 builds it. Weekly and monthly charts (Recharts, installed in this task), per course, goal progress. Per-course totals from a SQL function shaped in round 1 (**migration** in round 2, ADR-0036) | Playwright: charts render with seeded sessions |
-| **P2-05** Home cards | Goal rings (streak ring = today's progress to 25 min, #70; fills live, shows a ✓ once today passes 25 min, while the streak number changes when the session ends, K3), monthly study calendar (4 tones, today framed, tooltip), today's tasks (#67), streak badge. Cards of later phases (My rooms, coin badge, achievements strip) are not shown (K5) | Vitest for tone mapping; Playwright: Home with seeded data, ✓ after 25 min |
+| **P2-05** Home cards | Goal rings (streak ring = today's progress to 25 min, #70; fills live, shows a ✓ once today passes 25 min, while the streak number changes when the session ends, K3; today's live seconds are computed with the clock corrected by the `server_time()` offset, as in Phase 1, on top of `get_today`, task 034-v2), monthly study calendar (4 tones, today framed, tooltip), today's tasks (#67), streak badge. Cards of later phases (My rooms, coin badge, achievements strip) are not shown (K5) | Vitest for tone mapping; Playwright: Home with seeded data, ✓ after 25 min |
 | **P2-06** Edit functions | `edit_session` (pause clipping #51, no future #57), `add_manual_session` (the UI sends mode `free`, K7), `delete_session` (#52), without coins. **Migration** | pgTAP: ownership, finished only, overlap, future, clipping |
 | **P2-07** Session history UI | List, edit, manual add (no mode choice, K7), delete; change a session's course and task (K8, direct update of `session_details`); times in the saved timezone with a note when the browser's differs (K9); error states (overlap, future, start after end) | Playwright: edit, manual add, change course, overlap error |
+| **P2-08** General error helper (small) | Rename `private.raise_timer_error` to a general name (e.g. `private.raise_api_error`), since P2-01 already uses it for non-timer codes (task 034-v3). **New migration only; the old migrations stay unchanged:** create the new helper, `create or replace` every function that calls the old one (P1-10 timer functions and `private.require_user`, `private.lock_active_session`; P2-01 `get_daily_minutes`), then drop the old helper. A plain `alter function … rename` is not enough: PL/pgSQL bodies call it by name at run time. Best before P2-06, which adds new error codes. **Migration** | pgTAP: every existing error code unchanged (the current tests pass as they are); the old helper is gone; the new one is not executable by `PUBLIC`, `anon` or `authenticated` |
 
 **Acceptance criteria:**
 

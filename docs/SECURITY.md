@@ -214,7 +214,9 @@ signed-in user, as a second user, and as `anon`.
       update, delete), `profiles_and_settings_test.sql` (reading refused). A whole-schema
       table test is still missing; each new table's test must add its `anon` check.
 - [ ] Every `security definer` function has `search_path = ''` (F2). **Partly tested:** the
-      four timer functions (`timer_functions_test.sql`). The P1-04 functions (sign-up
+      four timer functions (`timer_functions_test.sql`) and the P2-01 wrappers
+      `get_daily_minutes`, `get_streak`, `get_today` and their `private` core functions
+      (`daily_minutes_and_streak_test.sql`, task 034). The P1-04 functions (sign-up
       trigger, `is_username_available`, the `profiles`/`user_settings` triggers) have it in
       the migration and were checked in the security review (task 030), but have no test. A
       whole-schema test would close this item.
@@ -222,8 +224,10 @@ signed-in user, as a second user, and as `anon`.
       `authenticated` (F3, F4). P1-03: no `PUBLIC`/`anon` execute in `public` and `private`
       (default privileges + test, `database_base_test.sql`). No function in `private` is
       executable by `authenticated` (`profiles_and_settings_test.sql`,
-      `timer_functions_test.sql`); the API functions in `public` are granted one by one and
-      tested in their own files.
+      `timer_functions_test.sql`, `daily_minutes_and_streak_test.sql`: P2-01's
+      `user_timezone`, `daily_study_seconds`, `streak` not executable by `PUBLIC`, `anon`
+      or `authenticated`, and a call as `authenticated` fails with `42501`); the API
+      functions in `public` are granted one by one and tested in their own files.
 - [ ] RLS helper functions and the reward check live in the non-exposed schema (F4, ADR-0027).
       So far every helper is in `private` and not executable (tested); the reward check
       comes in Phase 4.
@@ -271,7 +275,9 @@ signed-in user, as a second user, and as `anon`.
       the last "Continue", not the session start; `at` is required in Pomodoro
       (`pause_time_required`) and refused in free mode (`pause_time_not_allowed`); the
       function takes no session id and acts only on the caller's own active session
-      (another user's calls leave no pause). Checked by reading the tests in task 033-v2.
+      (another user's calls leave no pause). Checked by reading the tests in task 033-v2 and
+      by running them on the local stack in task 034 (`npm run test:db`: all 7 files and 356
+      tests passed, `timer_functions_test.sql` included).
 - [ ] `join_room`: wrong token and deleted room give the same error (F7); a full room is
       refused; two parallel joins cannot exceed the limit (F5).
 - [ ] `regenerate_invite_link`, `set_member_limit`, `remove_member`, `set_owner_role`:

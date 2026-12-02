@@ -660,22 +660,47 @@ course and task are changed by a direct update of `session_details` (`course_id`
 `task_id`, allowed for the owner in §4), not by `edit_session` (K8). Errors follow the
 P1-10 rule (SQLSTATE `P0001` with a fixed code; overlap stays `23P01`).
 
-### 5.7 Daily minutes and streak (ADR-0022, ADR-0036 Proposed; P2-01)
+### 5.7 Daily minutes and streak (ADR-0022, ADR-0036; P2-01)
 
-Decided in task 033-v2; ADR-0036 is **Proposed** until the user accepts it.
+Decided in tasks 033-v2 and 034-v2; **built in task 034 (P2-01)**, migration
+`…_daily_minutes_and_streak.sql`, tests `supabase/tests/daily_minutes_and_streak_test.sql`.
 
-- **Core functions** in `private`, with a `user_id` argument (the reward check and the
-  roommate checks of Phase 4 call them for other users): per-day study seconds and minutes
-  for a date range, split at midnight in the user's `user_settings.timezone`; current and
-  longest streak. `EXECUTE` is revoked from `PUBLIC`, `anon` and `authenticated` (pgTAP).
-- **`public` wrappers** use `auth.uid()` (`not_signed_in` without it), are granted to
-  `authenticated` only, and return the caller's values: daily minutes for a bounded range,
-  the streak, and today's date and start instant in the user's timezone with today's
-  study seconds (for the live part, ADR-0036). Names, signatures and the range limit are
-  fixed in P2-01.
 - **Finished sessions only** (K3). Within a day, seconds are summed and then rounded down
   (K2): two sessions of 12 min 54 s on one day give `floor(1548 ÷ 60)` = 25 minutes, so the
   day counts.
+- Day boundaries are midnights in the user's `user_settings.timezone`, computed by
+  PostgreSQL (`date::timestamp at time zone tz`), so a daylight-saving day has 23 or 25
+  hours.
+
+**Core functions** (schema `private`; `EXECUTE` revoked from `PUBLIC`, `anon` and
+`authenticated`, tested; the reward check and roommate checks of Phase 4 call them with
+other users' ids):
+
+| Function | Input | Output | What it does |
+| --- | --- | --- | --- |
+| `private.daily_study_seconds` | `p_user_id`, `p_from date`, `p_to date` | `(day, study_seconds, minutes)`, one row per day of the range (0 when nothing) | For each day: the finished sessions' part inside the day minus their pauses' part inside the day; seconds rounded down; `minutes = study_seconds ÷ 60` rounded down |
+| `private.streak` | `p_user_id`, `p_today date` | `(current_streak, longest_streak)` | Walks the days from the first study day to `p_today` (rules below). `p_today` is a parameter so tests can choose "today" |
+
+**Streak walk** (ADR-0022, GAMIFICATION.md §4): a day with ≥ 25 minutes adds 1. `p_today`
+below 25 minutes changes nothing (today is not missed until it ends). Another day below
+25 minutes, **while the streak is above 0**: the first such day of its Monday–Sunday week
+is forgiven (keeps the streak), a second one breaks it (0). **While the streak is 0**, a
+missed day changes nothing and does not use the week's forgiveness (task 034-v2). The
+longest streak is the highest value seen.
+
+**API wrappers** (schema `public`; `security definer`, `search_path = ''`; `EXECUTE` for
+`authenticated` only; the caller is always `auth.uid()`, there is no user argument; errors
+`P0001` with the codes below):
+
+| Function | Input | Output | Errors |
+| --- | --- | --- | --- |
+| `get_daily_minutes` | `p_from date`, `p_to date` | `(day, study_seconds, minutes)` for the caller | `not_signed_in`; `invalid_date_range` (a date missing, or `p_from > p_to`); `date_range_too_long` (more than **366 days**, task 034-v2) |
+| `get_streak` | — | `(current_streak, longest_streak)` for the caller, today in their timezone | `not_signed_in` |
+| `get_today` | — | `(day, day_started_at, day_ends_at, study_seconds, timezone)`: today in the caller's timezone, its start and end instants and the finished study seconds so far | `not_signed_in` |
+
+The client adds the running session's part since `max(started_at, day_started_at)` minus
+its pauses, using the clock corrected by `server_time()` (ADR-0036), and fetches again at
+`day_ends_at`.
 
 ### 5.3 Reward check (ADR-0020, ADR-0021, ADR-0022, ADR-0024)
 
@@ -765,7 +790,7 @@ Nothing below is stored as a counter (ADR-0003, ADR-0005, ADR-0022). The rule fr
 ADR-0024: values that **affect rewards are calculated only in SQL**; **display-only**
 values are calculated in TypeScript (`domain/`). Exceptions that exist in both, with the
 same test cases in Vitest and pgTAP: `minutes ÷ 2` for the live coin display and room
-shared time. **Proposed in ADR-0036** (task 033-v2): every value grouped by the user's day
+shared time. **ADR-0036** (accepted in task 034-v2): every value grouped by the user's day
 comes from SQL, charts included; TypeScript only adds the live part of today.
 
 | Value | Where | How |
@@ -776,12 +801,12 @@ comes from SQL, charts included; TypeScript only adds the live part of today.
 | **Live coins** of the active session | TS | `floor(minutes ÷ 2)` on the running timer (exception, ADR-0024) |
 | **Balance** | SQL | Sum of `coin_transactions.amount` for the user (a function or a `security_invoker` view, ADR-0016) |
 | **Total study minutes** (hour cats) | SQL | Sum of study minutes of all finished sessions |
-| **Daily minutes** per day | SQL only (streak, achievements, charts, study calendar, goal rings; ADR-0036 Proposed, task 033-v2) | Finished sessions; sessions and pauses split at midnight in the user's timezone (ADR-0022, ADR-0010); the study **seconds** of a day are summed, then rounded down (K2). §5.7 |
-| **Today, live** (rings, today's calendar cell) | TS | Today's seconds from SQL + the active session's part since max(`started_at`, today's start from SQL) − pauses, then rounded down (ADR-0036). No midnight arithmetic in TS |
-| **Streak** (current and longest) | SQL | From daily minutes of finished sessions (K3): a day counts with ≥ 25 min; 1 missed day per calendar week (Monday–Sunday) is forgiven and does not add; today is not missed until it ends (ADR-0022). The UI reads the result (ADR-0024) |
+| **Daily minutes** per day | SQL only (streak, achievements, charts, study calendar, goal rings; ADR-0036) | Finished sessions; sessions and pauses split at midnight in the user's timezone (ADR-0022, ADR-0010); the study **seconds** of a day are summed, then rounded down (K2). §5.7 |
+| **Today, live** (rings, today's calendar cell) | TS | Today's seconds from SQL + the active session's part since max(`started_at`, today's start from SQL) − pauses, then rounded down (ADR-0036); the live part uses the clock corrected by `server_time()` (task 034-v2). No midnight arithmetic in TS |
+| **Streak** (current and longest) | SQL | From daily minutes of finished sessions (K3): a day counts with ≥ 25 min; 1 missed day per calendar week (Monday–Sunday) is forgiven and does not add, only while a streak is running (task 034-v2); today is not missed until it ends (ADR-0022). The UI reads the result (ADR-0024). §5.7 |
 | **Week minutes** (Star of the week) | SQL | Daily minutes summed over Monday–Sunday in the user's timezone |
 | **Item placement** on a cat | TS | Display-only (ADR-0024): position and size from the cat's landmarks and the item's placement columns, by the rules in the [assets README](assets/README.md#automatic-placement) (ADR-0028) |
-| **Personal statistics** (day/week/month, charts, per course) | SQL values, drawn in TS | Week and month totals = sums of SQL daily minutes. Per-course totals of a range also need day boundaries, so they come from a SQL function (joins `session_details`, ADR-0016) whose shape is decided in P2-04 round 1 (ADR-0036 Proposed) |
+| **Personal statistics** (day/week/month, charts, per course) | SQL values, drawn in TS | Week and month totals = sums of SQL daily minutes. Per-course totals of a range also need day boundaries, so they come from a SQL function (joins `session_details`, ADR-0016) whose shape is decided in P2-04 round 1 (ADR-0036) |
 | **Goal met** | TS | SQL daily minutes (or their weekly sum) ≥ the current goal; past days use the current goal (ADR-0025); no goal set → nothing to evaluate |
 | **Member's time in a room** | TS | Member's sessions clipped to their membership intervals (ADR-0005) |
 | **Room total time** | TS | Sum of all members' and former members' clipped time; never summed across rooms (ADR-0005) |

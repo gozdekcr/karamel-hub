@@ -194,14 +194,14 @@ Each screen: purpose · components · data shown. Data sources refer to
     Actions: **edit** start/end, **add a session manually**, **delete** a session
     (ADR-0007, #52).
 - **Data:** the user's own sessions, pauses and details. Values grouped by day (and
-  per-course totals of a range) come from SQL functions (ADR-0036 Proposed, task 033-v2);
+  per-course totals of a range) come from SQL functions (ADR-0036, DATABASE.md §5.7);
   the session list reads the sessions; drawing and "goal met" are TypeScript.
 - Editing rules shown in the form: end not in the future (#57), no overlap with another
   session (ADR-0011), pauses clipped to the new range (#51). Coins are recalculated; the
   form shows the coin difference after saving (from the function result) — from Phase 4;
   Phase 2 edits have no coins.
 - **Decided in task 033-v2:**
-  - **Day values come from the database** (ADR-0036 Proposed): per-day minutes for charts
+  - **Day values come from the database** (ADR-0036): per-day minutes for charts
     and goal progress are read from SQL; the screen only draws them.
   - **Two rounds for the screen (P2-04, K6):** round 1 proposes the screen (ranges and
     navigation, chart types, sessions without a course, archived courses); code follows
