@@ -16,5 +16,5 @@ export const MENU_ITEMS: readonly MenuItem[] = [
   { key: 'rooms', path: '/rooms', comingSoon: true }, // Phase 3
   { key: 'karamel', path: '/karamel', comingSoon: true }, // Phase 4
   { key: 'achievements', path: '/achievements', comingSoon: true }, // Phase 4
-  { key: 'settings', path: '/settings', comingSoon: true }, // P1-13
+  { key: 'settings', path: '/settings', comingSoon: false }, // P1-13
 ]

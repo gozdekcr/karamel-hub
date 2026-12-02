@@ -1,0 +1,37 @@
+{
+  "profile": {
+    "title": "Profile",
+    "username": "Username",
+    "usernameHint": "{{min}}–{{max}} characters: lowercase letters, digits, _ and . (not at the start or end, not twice in a row). Your roommates will see it.",
+    "usernameStatus": {
+      "checking": "Checking…",
+      "available": "This username is available",
+      "taken": "This username is taken or reserved",
+      "current": "This is your current username"
+    },
+    "displayName": "Display name",
+    "displayNameHint": "{{count}}/{{max}} · shown to your roommates; any letters are fine",
+    "save": "Save profile",
+    "saved": "Profile saved."
+  },
+  "language": {
+    "title": "Language",
+    "label": "App language",
+    "saved": "Language saved."
+  },
+  "timezone": {
+    "title": "Timezone",
+    "label": "Your timezone",
+    "note": "Your days start at midnight in this timezone. If you change it, past days are counted again with the new timezone.",
+    "save": "Save timezone",
+    "saved": "Timezone saved."
+  },
+  "loadFailed": "Your settings could not be loaded. Please reload the page.",
+  "errors": {
+    "displayNameRequired": "Enter a display name.",
+    "displayNameTooLong": "The display name can have at most {{max}} characters.",
+    "usernameTaken": "This username is taken or reserved.",
+    "timezoneInvalid": "This timezone is not known to the server. Choose another one.",
+    "unknown": "Could not save. Please try again."
+  }
+}

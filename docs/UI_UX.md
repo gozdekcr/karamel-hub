@@ -1,6 +1,6 @@
 # UI/UX design
 
-Last updated: 2026-12-02 (tasks 027, 027-v2: timer card and strip; task 021: menu names, references, tokens) · **Status: decided (tasks 010 – 010-v3)**
+Last updated: 2026-12-02 (tasks 028, 028-v2: settings, Home greeting; tasks 027, 027-v2: timer card and strip; task 021: menu names, references, tokens) · **Status: decided (tasks 010 – 010-v3)**
 
 This is a design document; it contains no code. Layout, screens, flows and visual
 direction were **accepted by the user in tasks 010 – 010-v3** (former OPEN_QUESTIONS
@@ -110,7 +110,9 @@ Each screen: purpose · components · data shown. Data sources refer to
 - **Components:**
   - **Left menu** with the dressed Karamel card at the top (§1).
   - **Greeting** "Hello, <name>!" (display name from `profiles`) with **coin** and
-    **streak** badges.
+    **streak** badges. The greeting is built (task 028-v2): "Merhaba, <display name>!" /
+    "Hello, <display name>!", "Merhaba!" / "Hello!" until the profile is loaded; the badges
+    come with their tasks.
   - **Row 1:** the **timer card**, two columns wide, on a **dark caramel background `#8E5222`** (§6.2 rules): mode
     choice (Pomodoro / free), optional course and task, Start; while running: elapsed time,
     phase (Pomodoro work/break), Pause/Resume, Stop. Next to it, the **goal rings**: daily
@@ -261,6 +263,16 @@ Each screen: purpose · components · data shown. Data sources refer to
   phase (CURRENT_STATE).
 - A note next to the goals: changing a goal changes how past days look (ADR-0025). A note
   next to the timezone: past days are re-evaluated with the new timezone (#56).
+- **Decided (tasks 028, 028-v2; P1-13), without the goals (P2-03):**
+  - Three cards: **Profile** (username and display name, one "Save profile" button),
+    **Language** (Türkçe / English buttons, saved at once on click) and **Timezone** (a
+    picker of the browser's IANA names plus the saved one, "Save timezone", the note above).
+  - Username: the sign-up rules and texts, a live availability check; the user's own name
+    shows "This is your current username". Display name: counter "13/30" counted after
+    trimming. Errors under the field; "… saved." after a save.
+  - **Language after sign-in:** the language saved in `user_settings` wins over the
+    browser's (set at sign-up from the browser, CURRENT_STATE "Timezone and language"); the
+    whole app switches as soon as the database has the new value.
 
 ### 2.10 Invite confirmation
 

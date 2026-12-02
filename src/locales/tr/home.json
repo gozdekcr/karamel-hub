@@ -1,4 +1,5 @@
 {
-  "title": "Karamel-hub'a hoş geldin",
+  "greeting": "Merhaba, {{name}}!",
+  "greetingNoName": "Merhaba!",
   "subtitle": "Tek başına ya da birlikte çalış. Karamel seni bekliyor."
 }

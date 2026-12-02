@@ -39,3 +39,4 @@ been committed yet may be edited directly. Use [0000-template.md](0000-template.
 | [0031](0031-release-path.md) | Release path: friends only with sign-ups closed, public launch in Phase 5 | Accepted |
 | [0032](0032-lint-oxlint.md) | Lint with oxlint while the project uses TypeScript 7 | Accepted |
 | [0033](0033-usernames.md) | Usernames, separate from display names | Accepted |
+| [0034](0034-query-hooks-in-data.md) | Shared TanStack Query hooks live in `data/` | Accepted |

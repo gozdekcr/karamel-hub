@@ -10,6 +10,7 @@ import { SignInPage } from '@/features/auth/SignInPage'
 import { SignUpPage } from '@/features/auth/SignUpPage'
 import { CoursesPage } from '@/features/courses/CoursesPage'
 import { HomePage } from '@/features/home/HomePage'
+import { SettingsPage } from '@/features/settings/SettingsPage'
 import { TimerCard } from '@/features/timer/TimerCard'
 
 // Routing is React Router in declarative mode; data loading stays in TanStack Query (ADR-0015).
@@ -32,6 +33,7 @@ export function App() {
                   {/* Features do not import each other (ADR-0029), so Home gets the timer card here. */}
                   <Route path="/" element={<HomePage timerCard={<TimerCard />} />} />
                   <Route path="/courses" element={<CoursesPage />} />
+                  <Route path="/settings" element={<SettingsPage />} />
                   {MENU_ITEMS.filter((item) => item.comingSoon).map((item) => (
                     <Route
                       key={item.key}

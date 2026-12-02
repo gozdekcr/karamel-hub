@@ -1,6 +1,6 @@
 # Karamel-hub — current state (single source of truth)
 
-Last updated: 2026-12-02 · **Phase 1 in progress** ([ROADMAP.md](ROADMAP.md)); P1-01 … P1-04 done (start checks, scaffold, database base, hosted project, profiles and settings; every migration is on the hosted project); P1-05 (sign-in and sign-up) done locally, the first hosted sign-up is part of P1-14; P1-06 (app shell) done locally; P1-07 (courses and tasks tables) done and pushed to the hosted project; P1-08 (courses and tasks screen) done locally; P1-09 (sessions tables) done and pushed to the hosted project; P1-10 (timer functions) done and pushed to the hosted project; P1-11 (timer logic in `domain/timer`) done; P1-12 (timer UI: timer card on Home, timer strip with Stop and Continue, `server_time` function; screen decisions accepted in task 027-v2) done and pushed to the hosted project · Features: sign-up, sign-in, sign-out, app layout (menu, Karamel, coming-soon pages), courses and tasks page, study timer (Pomodoro with automatic break and Continue, free timer with pause)
+Last updated: 2026-12-02 · **Phase 1 in progress** ([ROADMAP.md](ROADMAP.md)); P1-01 … P1-04 done (start checks, scaffold, database base, hosted project, profiles and settings; every migration is on the hosted project); P1-05 (sign-in and sign-up) done locally, the first hosted sign-up is part of P1-14; P1-06 (app shell) done locally; P1-07 (courses and tasks tables) done and pushed to the hosted project; P1-08 (courses and tasks screen) done locally; P1-09 (sessions tables) done and pushed to the hosted project; P1-10 (timer functions) done and pushed to the hosted project; P1-11 (timer logic in `domain/timer`) done; P1-12 (timer UI: timer card on Home, timer strip with Stop and Continue, `server_time` function; screen decisions accepted in task 027-v2) done and pushed to the hosted project; P1-13 (basic settings: username, display name, language, timezone; Home greeting with the display name; no new migration) done locally · Features: sign-up, sign-in, sign-out, app layout (menu, Karamel, coming-soon pages), courses and tasks page, study timer (Pomodoro with automatic break and Continue, free timer with pause), settings page
 
 If this document conflicts with another document, this document and the code win.
 Undecided items live in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).
@@ -44,7 +44,7 @@ people see each other's study time in realtime. A cat-collection system rewards 
 | Session editing | Pauses are clipped to the new range. Times cannot be in the future. A user can delete a finished session; its coins are corrected to 0, rewards already granted stay. |
 | Room chat | Members see the whole history; messages cannot be edited or deleted. Rooms have a required name. Limits: display name 30, room name 50, message 1,000 characters. |
 | Gamification visibility | Cats, items and coins are visible only to their owner. |
-| Timezone and language | Taken from the browser at sign-up; past days use the current timezone. |
+| Timezone and language | Taken from the browser at sign-up; past days use the current timezone. Both can be changed in Settings; after sign-in the saved language replaces the browser's (P1-13, task 028). |
 | Email verification | Off for the friend-group stage; turned on with custom SMTP in Phase 5, before the public launch (ADR-0031). |
 | Layout | Fixed left menu with the user's dressed Karamel above it; a timer strip (elapsed time + stop) at the top of pages while a session runs. Screens and flows in [UI_UX.md](UI_UX.md). |
 | Pomodoro | Fixed 25 minutes of work and 5 minutes of break; no manual pause (only the automatic break, task 025-v2). The break starts automatically (stored as a pause from the exact phase end); the next work phase starts when the user clicks "Continue". Browser notification at phase ends; permission asked at the first Pomodoro. |
@@ -92,6 +92,7 @@ people see each other's study time in realtime. A cat-collection system rewards 
 | [0031](decisions/0031-release-path.md) | Phases 1–4 friends only with sign-ups closed; public launch in Phase 5 with custom SMTP, email confirmation and the 🚀 security items | Accepted |
 | [0032](decisions/0032-lint-oxlint.md) | Lint with oxlint while on TypeScript 7 (`@/` imports, one lint block per feature); ESLint revisited later (#82) | Accepted |
 | [0033](decisions/0033-usernames.md) | Unique username (3–20, `a-z 0-9 _ .`, reserved names) separate from the display name; visible to roommates; email sign-in; `is_username_available` is the only `anon` function; rows created by an `auth.users` trigger | Accepted |
+| [0034](decisions/0034-query-hooks-in-data.md) | TanStack Query hooks that several features need live in `data/` next to their query; still no components in `data/` | Accepted |
 
 ## Tech under consideration (not final unless in an Accepted ADR)
 

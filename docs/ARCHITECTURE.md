@@ -83,6 +83,10 @@ ADR-0015.
 | `data/` | Supabase queries and RPC calls; Realtime subscriptions that update or invalidate TanStack Query caches (ADR-0009); **Zod validation** of everything that comes from the network and of route params, before it reaches `domain/` (ADR-0002, ADR-0015); mapping database error codes (e.g. `23P01`) to i18n keys | `domain/` (types) | React components, `features/` |
 | `features/` | UI per feature (timer, courses, statistics, rooms, chat, Karamel, achievements, settings): screens, components, hooks; all text through i18n keys (ADR-0010) | `domain/`, `data/`, `shared/ui/` | Another feature's internals (ADR-0029) |
 
+**Shared query hooks (ADR-0034, task 028-v2):** a TanStack Query hook that more than one
+feature needs lives in `data/`, next to its query (e.g. `data/auth/useUsernameAvailability.ts`,
+`data/settings/useMySettings.ts`); `data/` still has no components.
+
 What is **not** in `domain/` any more: **streak** and **reward rules** (coin grants, cat
 unlocks, achievements). They exist only in SQL; the UI reads their results (ADR-0024).
 
@@ -348,3 +352,4 @@ folders. Other documents are named where an ADR mainly affects them.
 | [0027](decisions/0027-security-baseline.md) | Partially superseded by 0033 (one `anon` function) | Security baseline for the friend-group stage (functions, tokens, keys, JWT) | §1, §3; SECURITY.md |
 | [0028](decisions/0028-first-version-catalog.md) | Accepted | One cat (Karamel), 13 items; placement data in the catalog | §2, §3.3, §4, §5 |
 | [0029](decisions/0029-phase-1-folder-structure.md) | Accepted | Phase 1 folder structure; shared Vitest/pgTAP test cases | §2, §5 |
+| [0034](decisions/0034-query-hooks-in-data.md) | Accepted | Shared TanStack Query hooks live in `data/`, no components there | §2 |

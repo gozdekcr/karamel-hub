@@ -40,6 +40,9 @@ user's prompt.
   themselves. You may only suggest a commit message.
 - Do not create repositories or external resources (Supabase projects, deployments)
   without the user's explicit permission.
+- Screenshots for visual checks are saved in `.screenshots/` at the repo root (git-ignored),
+  never in a temp folder outside the project. Temporary scripts that take them are deleted
+  afterwards.
 - Commit messages use Conventional Commits: `docs: …`, `feat: …`, `fix: …`, `test: …`,
   `chore: …`.
 - Keep changes small and focused on the task in the prompt. Do not expand scope; list

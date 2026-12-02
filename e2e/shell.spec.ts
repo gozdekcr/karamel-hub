@@ -35,11 +35,11 @@ test('the app layout: menu, Karamel, coming-soon pages, sign-out', async ({ page
   expect(await karamel.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
 
   // A page that is not built yet.
-  await menu.getByRole('link', { name: 'Settings' }).click()
-  await expect(page).toHaveURL('/settings')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings')
+  await menu.getByRole('link', { name: 'Statistics' }).click()
+  await expect(page).toHaveURL('/statistics')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Statistics')
   await expect(page.getByText('This page is coming soon.')).toBeVisible()
-  await expect(menu.getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page')
+  await expect(menu.getByRole('link', { name: 'Statistics' })).toHaveAttribute('aria-current', 'page')
   await expect(menu.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
 
   // The Karamel card opens the Karamel page.

@@ -1,0 +1,37 @@
+{
+  "profile": {
+    "title": "Profil",
+    "username": "Kullanıcı adı",
+    "usernameHint": "{{min}}–{{max}} karakter: küçük harf, rakam, _ ve . (başta ya da sonda olamaz, art arda iki kez olamaz). Oda arkadaşların görür.",
+    "usernameStatus": {
+      "checking": "Kontrol ediliyor…",
+      "available": "Bu kullanıcı adı uygun",
+      "taken": "Bu kullanıcı adı alınmış ya da ayrılmış",
+      "current": "Bu senin şu anki kullanıcı adın"
+    },
+    "displayName": "Görünen ad",
+    "displayNameHint": "{{count}}/{{max}} · oda arkadaşların görür; her harf olur",
+    "save": "Profili kaydet",
+    "saved": "Profil kaydedildi."
+  },
+  "language": {
+    "title": "Dil",
+    "label": "Uygulama dili",
+    "saved": "Dil kaydedildi."
+  },
+  "timezone": {
+    "title": "Saat dilimi",
+    "label": "Saat dilimin",
+    "note": "Günlerin bu saat dilimine göre gece yarısı başlar. Değiştirirsen geçmiş günler yeni saat dilimine göre yeniden hesaplanır.",
+    "save": "Saat dilimini kaydet",
+    "saved": "Saat dilimi kaydedildi."
+  },
+  "loadFailed": "Ayarların yüklenemedi. Lütfen sayfayı yenile.",
+  "errors": {
+    "displayNameRequired": "Bir görünen ad gir.",
+    "displayNameTooLong": "Görünen ad en fazla {{max}} karakter olabilir.",
+    "usernameTaken": "Bu kullanıcı adı alınmış ya da ayrılmış.",
+    "timezoneInvalid": "Bu saat dilimi sunucuda tanınmıyor. Başka birini seç.",
+    "unknown": "Kaydedilemedi. Lütfen tekrar dene."
+  }
+}

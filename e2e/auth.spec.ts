@@ -34,7 +34,8 @@ test('sign up, sign out, sign in, stay signed in after a reload, sign out', asyn
   const user = newUser()
 
   await signUp(page, user)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome to Karamel-hub')
+  // The greeting uses the display name, which starts as the username (ADR-0033).
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Hello, ${user.username}!`)
 
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page).toHaveURL('/sign-in')
@@ -43,7 +44,7 @@ test('sign up, sign out, sign in, stay signed in after a reload, sign out', asyn
   await expect(page).toHaveURL('/')
 
   await page.reload()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome to Karamel-hub')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Hello, ${user.username}!`)
 
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page).toHaveURL('/sign-in')

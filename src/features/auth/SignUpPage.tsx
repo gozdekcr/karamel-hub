@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { browserTimezone, signUp } from '@/data/auth/auth'
+import { useUsernameAvailability } from '@/data/auth/useUsernameAvailability'
 import {
   fieldErrors,
   PASSWORD_MIN,
@@ -15,7 +16,6 @@ import styles from './AuthPage.module.css'
 import { AuthPage, FormError } from './AuthPage'
 import { TextField } from '@/shared/ui/TextField'
 import { useErrorText } from './useErrorText'
-import { useUsernameAvailability } from './useUsernameAvailability'
 
 type Field = 'email' | 'password' | 'username'
 
@@ -58,7 +58,9 @@ export function SignUpPage() {
   }
 
   const usernameStatus =
-    availability === 'idle' || errors.username ? undefined : t(`usernameStatus.${availability}`)
+    availability === 'idle' || availability === 'current' || errors.username
+      ? undefined
+      : t(`usernameStatus.${availability}`)
 
   return (
     <AuthPage title={t('signUp.title')}>

@@ -1,0 +1,79 @@
+/* Settings (UI_UX.md §2.9): three cards, profile on the left, language and timezone beside
+   it. Fields follow the form-field rules of UI_UX.md §6.2 (rule 7, task 021-v3). */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.grid > :first-child {
+  grid-row: span 2;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.selectField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.selectField label {
+  font-size: 14px;
+  font-weight: var(--font-weight-bold);
+}
+
+/* Same border rule as text fields (contrast rule 7). */
+.selectField select {
+  min-height: var(--target-min);
+  padding: 0 10px;
+  border: 2px solid var(--color-text-secondary);
+  border-radius: var(--radius-control);
+  background: var(--color-app-bg);
+}
+
+.selectField select:hover {
+  border-color: var(--color-text);
+}
+
+.selectField select:focus {
+  border-color: var(--color-accent);
+}
+
+.note {
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.saved {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-studying-text);
+}
+
+/* Errors: pink icon + text in the text colour (contrast rule 6). */
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
