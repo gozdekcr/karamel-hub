@@ -5,6 +5,7 @@ import type auth from '@/locales/en/auth.json'
 import type common from '@/locales/en/common.json'
 import type courses from '@/locales/en/courses.json'
 import type home from '@/locales/en/home.json'
+import type timer from '@/locales/en/timer.json'
 
 declare module 'i18next' {
   interface CustomTypeOptions {
@@ -14,6 +15,7 @@ declare module 'i18next' {
       common: typeof common
       courses: typeof courses
       home: typeof home
+      timer: typeof timer
     }
   }
 }

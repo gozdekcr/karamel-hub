@@ -1,0 +1,52 @@
+{
+  "title": "Çalışma oturumu",
+  "mode": {
+    "label": "Zamanlayıcı modu",
+    "pomodoro": "Pomodoro",
+    "free": "Serbest"
+  },
+  "idle": {
+    "pomodoro": "25 dakika odak, ardından 5 dakika mola.",
+    "free": "Sen bitirene kadar ileri sayar.",
+    "firstSession": "İlk oturumuna hazır mısın? Bir mod seç ve Başlat'a bas."
+  },
+  "picker": {
+    "course": "Ders",
+    "task": "Görev",
+    "noCourse": "Ders yok",
+    "noTask": "Görev yok"
+  },
+  "actions": {
+    "start": "Başlat",
+    "pause": "Duraklat",
+    "resume": "Sürdür",
+    "continue": "Devam et",
+    "stop": "Bitir"
+  },
+  "state": {
+    "studying": "Çalışıyor",
+    "paused": "Duraklatıldı",
+    "focus": "Odak · {{round}}. tur",
+    "focusPassed": "25 dakikanın {{passed}} kadarı geçti",
+    "break": "Mola · {{round}}. tur",
+    "breakLeft": "5 dakikalık moladan {{left}} kaldı",
+    "breakOver": "Mola bitti. Sonraki 25 dakikaya hazır mısın?",
+    "studied": "Bu oturumda çalışılan: {{minutes}} dk"
+  },
+  "clockLabel": {
+    "elapsed": "Çalışma süresi",
+    "focusLeft": "Kalan odak süresi",
+    "breakLeft": "Kalan mola süresi"
+  },
+  "strip": {
+    "label": "Süren oturum",
+    "breakLeft": "Mola · {{left}} kaldı",
+    "breakOver": "Mola bitti"
+  },
+  "saved": "Oturum kaydedildi: {{minutes}} dk çalışma.",
+  "loadFailed": "Zamanlayıcı yüklenemedi. Lütfen sayfayı yenile.",
+  "errors": {
+    "sessionAlreadyActive": "Zaten süren bir oturum var. Artık burada gösteriliyor.",
+    "unknown": "Bir şeyler ters gitti. Lütfen tekrar dene."
+  }
+}

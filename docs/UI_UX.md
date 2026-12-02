@@ -1,6 +1,6 @@
 # UI/UX design
 
-Last updated: 2026-12-01 (task 021: menu names, references, tokens) · **Status: decided (tasks 010 – 010-v3)**
+Last updated: 2026-12-02 (tasks 027, 027-v2: timer card and strip; task 021: menu names, references, tokens) · **Status: decided (tasks 010 – 010-v3)**
 
 This is a design document; it contains no code. Layout, screens, flows and visual
 direction were **accepted by the user in tasks 010 – 010-v3** (former OPEN_QUESTIONS
@@ -61,6 +61,10 @@ Decided (task 010):
   is the same in every tab. While paused or on a Pomodoro break, the strip shows
   "Paused" or "Break" with the remaining break time (#68). The strip is **not shown on
   Home**, where the timer card already shows the same thing (#74).
+  - **Decided (tasks 027, 027-v2; P1-12):** the strip shows the mode, the state (Studying /
+    Paused / "Break · 4:35 left" / "Break over"), the study time so far and **Stop**; a green
+    dot while studying. **On a Pomodoro break it also has Continue**, so the next work phase
+    can start from any page.
 - Minimum supported window width: **1024 px** (#74).
 
 ---
@@ -122,6 +126,26 @@ Each screen: purpose · components · data shown. Data sources refer to
       framed** (a small custom grid, ADR-0015). Personal only. Tones and ranges: §6.2.
   - **Row 3:** a full-width **achievements strip** — earned achievements, latest first,
     and the next ones to earn.
+- **Timer card, decided (tasks 027, 027-v2; P1-12)** (minimal Home: only this card for now, two
+  columns wide in the three-column grid):
+  - **Before a session:** Pomodoro / Free toggle (Pomodoro chosen first), the clock at
+    25:00 or 0:00 with one explaining line (plus "Ready for your first session?" for a user
+    who has never had a session, §4), **Course** and **Task** pickers (active courses;
+    open tasks of active courses and tasks without a course; with a course chosen only its
+    tasks; choosing a task of a course chooses that course too), **Start**. After Stop the
+    next session is prepared like the one that just ended (mode, course, task).
+  - **Free:** the clock counts study time up; "Studying" / "Paused"; **Pause** / **Resume**,
+    **Stop**.
+  - **Pomodoro, work:** the clock counts the 25 minutes down; "Focus · round N", how much of
+    the 25 minutes has passed and "Studied this session: X min"; only **Stop** (no manual
+    pause).
+  - **Pomodoro, break:** the clock counts the 5 minutes down; "Break · round N"; after
+    5 minutes "The break is over. Ready for the next 25 minutes?"; **Continue** (possible
+    before the 5 minutes are over too) and **Stop**.
+  - **Stop** during a break that is due but not stored yet (the moment the 25 minutes end)
+    ends the session at the phase end, so the time after it is not study time.
+  - After Stop: "Session saved: X min of study." (the summary card with coins is P4-09).
+  - The phase name is announced to screen readers when it changes, not every second.
 - **Data:** active session and pauses; today's and this week's study minutes; goals from
   `user_settings`; streak and balance from database functions (ADR-0024); rooms,
   memberships, Presence; tasks; `user_achievements`.
@@ -323,6 +347,12 @@ flowchart TD
   pause starting at that exact time, even if the page was closed. The next work phase
   starts **only when the user clicks "Continue"**, so an absent user is not credited with
   study time; the pause simply lasts until then.
+- **Decided (tasks 027, 027-v2; P1-12):** the break is stored by the app layout on every page (not
+  only on Home): when the work phase is over and no break is stored, the client calls
+  `pause_session` with the exact phase end; if the page was closed, this happens as soon as
+  the app is open again. Phase changes are in the page only (timer card and strip);
+  notifications and the tab title are P5-02. **Continue** (on the timer card and the strip)
+  can be pressed before the 5 minutes are over.
 - **Notifications (#69):** permission is asked when the user starts their **first
   Pomodoro**. If it is denied, phase changes are shown only in the page (tab title and
   timer card). Notifications work only while the app is open in a tab (no PWA)
@@ -353,7 +383,7 @@ flowchart TD
 
 | Where | When | What is shown |
 | --- | --- | --- |
-| Home — timer card | No session yet | The normal Start card; a short line inviting the first session |
+| Home — timer card | No session yet (never had one) | The normal Start card; a short line inviting the first session: "Ready for your first session? Choose a mode and press Start." (task 027-v2) |
 | Home — study calendar | No sessions at all | The empty grid with a line like "Your study days will appear here" |
 | Home — rings | No goal set | Daily/weekly rings show "No goal" and a link to Settings (goals are optional, ADR-0025) |
 | Home — My rooms | No rooms | "You are not in a room yet" with **Create room** and a note that friends can send an invite link |

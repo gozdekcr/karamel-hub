@@ -1,0 +1,7 @@
+/* The Home grid of docs/design/home-mockup.dc.html: three equal columns; the timer card spans
+   two (UI_UX.md §2.2). */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}

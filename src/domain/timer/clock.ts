@@ -4,8 +4,8 @@
 //
 // A sample is one request that returned a server timestamp, with the local times when it
 // was sent and when the answer arrived. Like NTP, the server time is assumed to belong to
-// the middle of the round trip, so the error is at most half the round trip. Which request
-// supplies the timestamp is decided in data/ (P1-12).
+// the middle of the round trip, so the error is at most half the round trip. The samples come
+// from the server_time() function (data/timer/timer.ts, P1-12).
 
 export type ClockSample = {
   /** Local Date.now() when the request was sent. */

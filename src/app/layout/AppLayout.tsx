@@ -1,15 +1,16 @@
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { signOut } from '@/data/auth/auth'
+import { PomodoroAutoBreak } from '@/features/timer/PomodoroAutoBreak'
+import { TimerStrip } from '@/features/timer/TimerStrip'
 import { Button } from '@/shared/ui/Button'
 import styles from './AppLayout.module.css'
 import { MenuIcon } from './MenuIcon'
 import { MENU_ITEMS } from './menu'
-import { TimerStrip } from './TimerStrip'
 
 // The signed-in layout (UI_UX.md §1): a fixed left menu with Karamel above it, and the
 // page content with the timer strip on top. Karamel is a static image until dressing
-// comes in Phase 4.
+// comes in Phase 4. PomodoroAutoBreak stores the Pomodoro break on every page (P1-12).
 export function AppLayout() {
   const { t } = useTranslation('common')
   const { pathname } = useLocation()
@@ -46,6 +47,7 @@ export function AppLayout() {
           </Button>
         </nav>
 
+        <PomodoroAutoBreak />
         <div className={styles.content}>
           {/* Not on Home: the timer card there shows the same thing (UI_UX.md §1, #74). */}
           {pathname !== '/' && <TimerStrip />}

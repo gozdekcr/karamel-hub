@@ -1,0 +1,52 @@
+{
+  "title": "Study session",
+  "mode": {
+    "label": "Timer mode",
+    "pomodoro": "Pomodoro",
+    "free": "Free"
+  },
+  "idle": {
+    "pomodoro": "25 minutes of focus, then a 5-minute break.",
+    "free": "Counts up until you stop.",
+    "firstSession": "Ready for your first session? Choose a mode and press Start."
+  },
+  "picker": {
+    "course": "Course",
+    "task": "Task",
+    "noCourse": "No course",
+    "noTask": "No task"
+  },
+  "actions": {
+    "start": "Start",
+    "pause": "Pause",
+    "resume": "Resume",
+    "continue": "Continue",
+    "stop": "Stop"
+  },
+  "state": {
+    "studying": "Studying",
+    "paused": "Paused",
+    "focus": "Focus · round {{round}}",
+    "focusPassed": "{{passed}} of 25 minutes passed",
+    "break": "Break · round {{round}}",
+    "breakLeft": "{{left}} left of the 5-minute break",
+    "breakOver": "The break is over. Ready for the next 25 minutes?",
+    "studied": "Studied this session: {{minutes}} min"
+  },
+  "clockLabel": {
+    "elapsed": "Study time",
+    "focusLeft": "Focus time left",
+    "breakLeft": "Break time left"
+  },
+  "strip": {
+    "label": "Current session",
+    "breakLeft": "Break · {{left}} left",
+    "breakOver": "Break over"
+  },
+  "saved": "Session saved: {{minutes}} min of study.",
+  "loadFailed": "The timer could not be loaded. Please reload the page.",
+  "errors": {
+    "sessionAlreadyActive": "A session is already running. It is shown here now.",
+    "unknown": "Something went wrong. Please try again."
+  }
+}

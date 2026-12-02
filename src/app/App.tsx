@@ -10,6 +10,7 @@ import { SignInPage } from '@/features/auth/SignInPage'
 import { SignUpPage } from '@/features/auth/SignUpPage'
 import { CoursesPage } from '@/features/courses/CoursesPage'
 import { HomePage } from '@/features/home/HomePage'
+import { TimerCard } from '@/features/timer/TimerCard'
 
 // Routing is React Router in declarative mode; data loading stays in TanStack Query (ADR-0015).
 // Every page needs a signed-in user except sign-in, sign-up and "not found" (P1-05).
@@ -28,7 +29,8 @@ export function App() {
               </Route>
               <Route element={<RequireAuth />}>
                 <Route element={<AppLayout />}>
-                  <Route path="/" element={<HomePage />} />
+                  {/* Features do not import each other (ADR-0029), so Home gets the timer card here. */}
+                  <Route path="/" element={<HomePage timerCard={<TimerCard />} />} />
                   <Route path="/courses" element={<CoursesPage />} />
                   {MENU_ITEMS.filter((item) => item.comingSoon).map((item) => (
                     <Route

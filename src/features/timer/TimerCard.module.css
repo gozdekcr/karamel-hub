@@ -1,0 +1,157 @@
+/* The timer card (UI_UX.md §2.2; docs/design/home-mockup.dc.html). The card is the dark
+   caramel #8E5222 with #FFF8F0 text (contrast rule 1: 5.90:1). Light buttons and fields are
+   #FFF8F0 with the dark caramel #7E4818 or the text colour on them (7.05:1, 10+:1). */
+.card {
+  grid-column: span 2;
+  gap: 18px;
+  padding: 26px 30px;
+}
+
+/* The page's focus ring (#7E4818) would vanish on this card; a light ring instead (§6.5). */
+.card :focus-visible {
+  outline-color: var(--color-text-on-accent);
+}
+
+.modeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Pomodoro / Free: one pressed button; each at least 44 px high (§6.4). */
+.modes {
+  display: flex;
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-darker);
+}
+
+.mode {
+  min-height: var(--target-min);
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-on-accent);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.mode[aria-pressed='true'] {
+  background: var(--color-text-on-accent);
+  color: var(--color-accent-darker);
+  font-weight: var(--font-weight-heading);
+}
+
+.badge {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-darker);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-heading);
+}
+
+.phase {
+  font-weight: var(--font-weight-heading);
+}
+
+.clockRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 22px;
+}
+
+/* Nunito digits all have the same width, so the clock does not jump (§6.3). */
+.clock {
+  font-size: var(--font-size-display);
+  font-weight: var(--font-weight-bold);
+  line-height: 0.9;
+  letter-spacing: 1px;
+}
+
+.side {
+  padding-bottom: var(--space-2);
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 14px;
+  font-weight: var(--font-weight-bold);
+}
+
+/* A light field on the dark card: its own background (5.90:1 against the card) marks it,
+   so it needs no border (contrast rule 7 asks 3:1 for what identifies the field). */
+.field select {
+  min-width: 180px;
+  max-width: 260px;
+  min-height: var(--target-min);
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-text-on-accent);
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+
+.linked {
+  font-weight: var(--font-weight-bold);
+}
+
+/* Buttons on the card. The selectors include .card so they win over Button.module.css. */
+.card .light {
+  background: var(--color-text-on-accent);
+  color: var(--color-accent-darker);
+}
+
+.card .light:hover:not(:disabled) {
+  background: var(--color-card);
+}
+
+.card .outline {
+  border-color: var(--color-text-on-accent);
+  background: transparent;
+  color: var(--color-text-on-accent);
+}
+
+.card .outline:hover:not(:disabled) {
+  background: var(--color-accent-darker);
+}
+
+/* An error on the card: the pink icon on a light disc (the pink alone is too dark on the
+   card) and the message in the card's text colour (contrast rule 6). */
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-weight: var(--font-weight-bold);
+}
+
+.messageIcon {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--color-text-on-accent);
+}
+
+/* Stays in the page while empty, so screen readers announce what appears in it. */
+.status {
+  font-weight: var(--font-weight-bold);
+}

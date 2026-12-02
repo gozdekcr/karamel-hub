@@ -1,0 +1,53 @@
+/* The timer strip at the top of a page (UI_UX.md §1): a card-coloured bar. Text in the text
+   colour; "Studying" in the green text colour (5.25:1 on the card); the dot is a graphic
+   (#4F7A4B passes 3:1) and the state is also written out. */
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) 18px;
+  border-radius: var(--radius-inner);
+  background: var(--color-card);
+}
+
+.dotOn,
+.dotOff {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+}
+
+.dotOn {
+  background: var(--color-studying-dot);
+}
+
+.dotOff {
+  background: var(--color-text-secondary);
+}
+
+.mode {
+  font-weight: var(--font-weight-heading);
+}
+
+.studying {
+  color: var(--color-studying-text);
+  font-weight: var(--font-weight-bold);
+}
+
+.clock {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-heading);
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.error {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+}

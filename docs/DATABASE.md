@@ -1,6 +1,6 @@
 # Database design
 
-Last updated: 2026-12-01 (task 025: timer functions; task 024: sessions; task 022: courses and tasks limits; task 019: usernames, ADR-0033) · Phase 0 · **Status: draft for review (task 007)**
+Last updated: 2026-12-02 (task 027: `server_time`; task 025: timer functions; task 024: sessions; task 022: courses and tasks limits; task 019: usernames, ADR-0033) · Phase 0 · **Status: draft for review (task 007)**
 
 This is a design document. It contains no SQL and no migrations; those are written in
 Phase 1 (ADR-0018). It is based only on Accepted ADRs and [CURRENT_STATE.md](CURRENT_STATE.md).
@@ -590,7 +590,17 @@ that the UI maps to i18n keys (ADR-0010).
 | `pause_session` | `at?` (Pomodoro only) | Inserts a pause for the caller's active session, with `started_at = now()`, or, for a Pomodoro break, at the exact end of the 25-minute work phase (UI_UX.md #68) | An active session exists; it is not already paused; `at`, if given, is a work-phase end computed from the session's own data and not later than `now()` |
 | `resume_session` | — | Sets `ended_at = now()` on the open pause | An open pause exists |
 | `heartbeat` | — | Upserts `heartbeats.last_seen_at = now()` | — |
+| `server_time` | — | Returns `clock_timestamp()`: the client measures its clock offset with it (task 027, P1-12) | None (returns no data); security invoker, `authenticated` only |
 | `end_session` | `ended_at?` (optional: the "end at last heartbeat" suggestion, ADR-0007) | See below | An active session exists; `ended_at`, if given, lies between `started_at` and `now()` |
+
+**Built in task 027 (P1-12)** — `server_time` (migration `…_server_time.sql`). The
+browser's clock can be off, while `started_at` and the pauses are server times. The client
+calls `server_time()` three times, notes the local send and receive times and keeps the
+sample with the shortest round trip, the server time taken as the middle of it
+(`domain/timer/clock.ts`); measured again every 10 minutes and when the window gets focus.
+The HTTP `Date` header was not used: it has whole seconds only and is not readable by the
+browser on a cross-origin response unless the API exposes it. `clock_timestamp()` rather
+than `now()`, because `now()` is the start of the transaction.
 
 **Built in task 025 (P1-10)** — `start_session`, `pause_session`, `resume_session`,
 `end_session` (migration `…_timer_functions.sql`). Details of the implementation:
@@ -729,7 +739,7 @@ shared time.
 
 | Value | Where | How |
 | --- | --- | --- |
-| **Elapsed time** of the active session | TS | Server now − `started_at` − pauses (ADR-0003); the client corrects its clock with the server time; never counts ticks |
+| **Elapsed time** of the active session | TS | Server now − `started_at` − pauses (ADR-0003); the client corrects its clock with the server time (`server_time()`, §5.1); never counts ticks |
 | **Study minutes** of a session | SQL (rewards); TS (display) | Whole minutes of (`ended_at − started_at − pauses`) |
 | **Coins** of a session | SQL | `floor(minutes ÷ 2)` in `end_session`, `edit_session`, `add_manual_session` |
 | **Live coins** of the active session | TS | `floor(minutes ÷ 2)` on the running timer (exception, ADR-0024) |
