@@ -286,8 +286,8 @@ signed-in user, as a second user, and as `anon`.
       publishable key are `VITE_` variables (K1, K2). Checked automatically since P1-14
       (task 029): `src/security.test.ts` (only the two `VITE_` names in `src/`) and
       `tools/check-bundle.mjs` on `dist/` (no `sb_secret_…`, no JWT) in CI and in
-      `npm run deploy`, which stops if the check fails. The hosted build is checked when
-      the user deploys.
+      `npm run deploy`, which stops if the check fails. The hosted build passed it in the
+      first deploy (reported by the user, task 029-v2, 2026-12-02).
 - [x] `*.local` is in `.gitignore`; `.env.example` has no real values (K3) —
       `src/security.test.ts` (P1-14).
 - [x] The new key format is used: the frontend has only the publishable key
@@ -301,16 +301,21 @@ signed-in user, as a second user, and as `anon`.
 - [ ] New sign-ups are turned off on the hosted project once the friends have signed up,
       and a new sign-up is refused; the local stack keeps sign-ups on for tests (S6,
       ADR-0031, P1-14). Where (located in P1-03b): Authentication → Sign In / Providers →
-      "Allow new users to sign up" → off → Save. Still on until the friends have signed up;
-      steps in DEPLOYMENT.md §6 (P1-14).
-- [ ] Hosted password rules (task 031, security review F-5): minimum password length **8**
+      "Allow new users to sign up" → off → Save. **State on 2026-12-02:** sign-ups are
+      **closed** after the user's own first sign-up (reported by the user, task 029-v2, 2026-12-02); with sign-ups closed, a new
+      sign-up in a private window was refused and the user's own sign-in worked (reported by
+      the user, task 029-v3). The friends have not signed up yet. **Open step:** when they are ready, sign-ups are opened for a short time and
+      closed again (ADR-0035, DEPLOYMENT.md §6), then a new sign-up is checked to be refused.
+      This item is ticked after that.
+- [x] Hosted password rules (task 031, security review F-5): minimum password length **8**
       and password requirements **"Letters and digits"** in the Email provider settings
       (DEPLOYMENT.md §4; labels [not verified]). The same rules are in `config.toml` and the
-      sign-up form (`PASSWORD_MIN`, Zod). Done by the user before the first hosted sign-up.
-- [ ] Hosted "Secure password change" on (task 031, security review F-6), same place;
-      `secure_password_change = true` in `config.toml`. Done by the user.
-- [ ] The deployed app sends the security headers on `/` and on a deep link such as
-      `/courses` (X4; DEPLOYMENT.md §5). Checked by the user after the first deploy.
+      sign-up form (`PASSWORD_MIN`, Zod). Done by the user before the first hosted sign-up (reported by the user, task 029-v2, 2026-12-02).
+- [x] Hosted "Secure password change" on (task 031, security review F-6), same place;
+      `secure_password_change = true` in `config.toml`. Done by the user (reported by the user, task 029-v2, 2026-12-02).
+- [x] The deployed app sends the security headers on `/` and on a deep link such as
+      `/courses` (X4; DEPLOYMENT.md §5), and DevTools shows no CSP entry in Console or Issues
+      after the Zod fix (task 032) (reported by the user, task 029-v2, 2026-12-02).
 - [x] Hosted Auth settings (P1-03b, ADR-0027): Email → "Confirm email" off; access token
       expiry 3600 s (Authentication → Sessions); Data API "Automatically expose new tables"
       off (Integrations → Data API → Settings).

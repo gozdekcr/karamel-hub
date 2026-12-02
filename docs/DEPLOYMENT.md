@@ -2,6 +2,17 @@
 
 Last updated: 2026-12-02 (task 031: password settings, security headers; task 029, P1-14)
 
+## Current state (2026-12-02, tasks 029-v2 and 029-v3, reported by the user)
+
+| Item | State |
+| --- | --- |
+| First deploy | Done. The URL is `https://karamel-hub.<account subdomain>.workers.dev`; it is shared with the friends only and **not written in this repository** (ADR-0031) |
+| Supabase password settings (§4) | Done: minimum 8, "Letters and digits", "Secure password change" on |
+| Supabase URL configuration (§4b) | Done: Site URL and Redirect URL set to the deployed address (task 029-v3) |
+| Smoke test (§5) | Done: sign-up, weak password refused, session, reload on `/courses`, sign-out and sign-in, security headers on `/` and `/courses`, no CSP entry in Console or Issues after task 032 |
+| Sign-ups | **Closed** after the user's own sign-up. Checked (task 029-v3): a new sign-up in a private window was refused; the user's own sign-in still works |
+| **Open step** | The friends' sign-up window (§6, ADR-0035): open sign-ups, friends sign up, close, check again that a new sign-up is refused; then tick the sign-up item in SECURITY.md §3.4 |
+
 How the frontend goes to **Cloudflare Workers with static assets** (ADR-0030) with the
 hosted Supabase project, and how sign-ups are closed after the friends have joined
 (ADR-0031). The user does every step that needs an account; Claude Code never deploys.
