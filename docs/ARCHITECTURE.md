@@ -255,7 +255,8 @@ test cases in Vitest and pgTAP.
 | Balance (sum of the ledger) | ✅ | — | ADR-0008 |
 | Streak (current and longest) | ✅ | — (reads the result) | ADR-0022, ADR-0024 |
 | Daily and weekly minutes for rewards (streak, "Star of the week") | ✅ | — | ADR-0022, ADR-0024 |
-| Personal statistics, charts, goal met, study calendar | — | ✅ | ADR-0024, ADR-0025, UI_UX.md |
+| Daily minutes for charts, the study calendar and goal rings; per-course totals of a range | ✅ (ADR-0036 Proposed, task 033-v2) | — (draws them; adds today's live part) | ADR-0036, ADR-0022 |
+| Week and month totals (sums of daily minutes), goal met, calendar tones | — | ✅ | ADR-0024, ADR-0025, UI_UX.md |
 | Member's time in a room, room total time | — | ✅ | ADR-0005 |
 | Room shared time | ✅ for "Better together" | ✅ for display (exception) | ADR-0005, ADR-0024 |
 | Cat unlocks and achievements | ✅ reward check | — | ADR-0020, ADR-0021, ADR-0024 |

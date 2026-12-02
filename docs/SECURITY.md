@@ -264,8 +264,14 @@ signed-in user, as a second user, and as `anon`.
       parallel purchases cannot both pass (F5).
 - [ ] `get_invite_room_name`: returns only the name; wrong token and deleted room give the
       same error (F7).
-- [ ] `pause_session` with `at`: refused unless `at` is a work-phase end of the caller's
-      Pomodoro session and not in the future (#68).
+- [x] `pause_session` with `at`: refused unless `at` is a work-phase end of the caller's
+      Pomodoro session and not in the future (#68). Covered by `timer_functions_test.sql`
+      (P1-10): a future phase end, a time 1 minute before and 2 seconds after the phase end
+      and the click time are refused (`invalid_pause_time`); the phase end is counted from
+      the last "Continue", not the session start; `at` is required in Pomodoro
+      (`pause_time_required`) and refused in free mode (`pause_time_not_allowed`); the
+      function takes no session id and acts only on the caller's own active session
+      (another user's calls leave no pause). Checked by reading the tests in task 033-v2.
 - [ ] `join_room`: wrong token and deleted room give the same error (F7); a full room is
       refused; two parallel joins cannot exceed the limit (F5).
 - [ ] `regenerate_invite_link`, `set_member_limit`, `remove_member`, `set_owner_role`:

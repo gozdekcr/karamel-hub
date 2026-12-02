@@ -1,6 +1,6 @@
 # Roadmap (Phase 1+)
 
-Last updated: 2026-11-24 · **Status: approved by the user (task 012-v2); changed in task 013-v2 (hosted from Phase 1, public launch in Phase 5)**
+Last updated: 2026-12-02 · **Status: approved by the user (task 012-v2); changed in task 013-v2 (hosted from Phase 1, public launch in Phase 5); Phase 2 decisions of task 033-v2 added (2026-12-02)**
 
 The **phase order** was decided by the user in task 012 (it resolves OPEN_QUESTIONS #12),
 and the roadmap was approved in task 012-v2. The tasks inside each phase are Claude's
@@ -125,6 +125,10 @@ deployment needs the user's explicit permission; the user creates the accounts.
   friends have signed up.
 - The definition of done holds for every task.
 
+**Status (task 033-v2, 2026-12-02):** Phase 1 is complete. One step remains open, by the
+user's decision: the friends' sign-up window (ADR-0035, DEPLOYMENT.md §6); sign-ups are
+closed now and a new sign-up was checked to be refused.
+
 ---
 
 ## Phase 2 — Tracking
@@ -141,17 +145,20 @@ achievements (Phase 4).
 **Relies on:** ADR-0003, 0005 (personal parts), 0007, 0010, 0011, 0015, 0022, 0024, 0025;
 DATABASE.md §5.2, §7; UI_UX.md §2.2, §2.4, §6.2; GAMIFICATION.md §4.
 
-**Dependencies:** Phase 1.
+**Dependencies:** Phase 1 (complete, task 033-v2; the friends' sign-up window stays an
+open step, DEPLOYMENT.md §6). Planned in task 033: decisions K1–K9 accepted in task
+033-v2 (K1 as ADR-0036, **Proposed** until the user accepts it). Two independent tracks:
+P2-01 → P2-02 → P2-03 → P2-04 → P2-05, and P2-06 → P2-07.
 
 | Task | What | Tests |
 | --- | --- | --- |
-| **P2-01** Daily minutes and streak (SQL) | Functions: daily minutes in the user's timezone with midnight split; current and longest streak (≥ 25 min, 1 forgiven day per Monday–Sunday week, today not missed until it ends) | pgTAP with every streak example in GAMIFICATION.md §4 |
-| **P2-02** Statistics logic | `domain/stats`: day/week/month totals with midnight split (display), per-course totals, goal met | Vitest |
-| **P2-03** Goals | Daily and weekly goals in Settings (optional, clearable) | Playwright: set and clear a goal |
-| **P2-04** Statistics screen | Weekly and monthly charts (Recharts), per course, goal progress | Playwright: charts render with seeded sessions |
-| **P2-05** Home cards | Goal rings (streak ring = today's progress to 25 min, #70), monthly study calendar (4 tones, today framed, tooltip), today's tasks (#67), streak badge | Vitest for tone mapping; Playwright: Home with seeded data |
-| **P2-06** Edit functions | `edit_session` (pause clipping #51, no future #57), `add_manual_session`, `delete_session` (#52), without coins | pgTAP: ownership, finished only, overlap, future, clipping |
-| **P2-07** Session history UI | List, edit, manual add, delete; error states (overlap, future, start after end) | Playwright: edit, manual add, overlap error |
+| **P2-01** Daily minutes and streak (SQL) | Functions: daily minutes in the user's timezone with midnight split, finished sessions only, seconds of a day summed then rounded down (K2, K3); current and longest streak (≥ 25 min, 1 forgiven day per Monday–Sunday week, today not missed until it ends); today's date, start instant and seconds for the live part (ADR-0036). Core functions in `private` with a `user_id` argument, `public` wrappers with `auth.uid()` (DATABASE.md §5.7). **Migration** | pgTAP with every streak example in GAMIFICATION.md §4 and the K2 rounding example; DST and timezone cases; `EXECUTE` on the `private` functions refused for `PUBLIC`, `anon` and `authenticated`; wrappers refused without `auth.uid()` and granted to `authenticated` only |
+| **P2-02** Statistics logic | `domain/stats`: week/month totals summed from SQL daily minutes, today's live part (ADR-0036: no midnight split in TS), goal met, calendar tone mapping | Vitest |
+| **P2-03** Goals | Daily and weekly goals in Settings (optional, clearable), entered as hours + minutes and stored as minutes; upper bounds daily ≤ 1,440, weekly ≤ 10,080 (K4). **Migration** (replaces the goal checks) | pgTAP: bounds; Vitest/Zod for the limits; Playwright: set and clear a goal |
+| **P2-04** Statistics screen | **Two rounds** (K6): round 1 is a screen proposal (ranges and navigation, chart types, sessions without a course, archived courses) for the user to accept; round 2 builds it. Weekly and monthly charts (Recharts, installed in this task), per course, goal progress. Per-course totals from a SQL function shaped in round 1 (**migration** in round 2, ADR-0036) | Playwright: charts render with seeded sessions |
+| **P2-05** Home cards | Goal rings (streak ring = today's progress to 25 min, #70; fills live, shows a ✓ once today passes 25 min, while the streak number changes when the session ends, K3), monthly study calendar (4 tones, today framed, tooltip), today's tasks (#67), streak badge. Cards of later phases (My rooms, coin badge, achievements strip) are not shown (K5) | Vitest for tone mapping; Playwright: Home with seeded data, ✓ after 25 min |
+| **P2-06** Edit functions | `edit_session` (pause clipping #51, no future #57), `add_manual_session` (the UI sends mode `free`, K7), `delete_session` (#52), without coins. **Migration** | pgTAP: ownership, finished only, overlap, future, clipping |
+| **P2-07** Session history UI | List, edit, manual add (no mode choice, K7), delete; change a session's course and task (K8, direct update of `session_details`); times in the saved timezone with a note when the browser's differs (K9); error states (overlap, future, start after end) | Playwright: edit, manual add, change course, overlap error |
 
 **Acceptance criteria:**
 

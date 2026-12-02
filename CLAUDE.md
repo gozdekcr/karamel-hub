@@ -17,7 +17,9 @@ each other's study time in realtime. A cat-collection system rewards studying.
 
 ## Current phase
 
-**Phase 1 — Core** (started 2026-11-24). Tasks and their order are in `docs/ROADMAP.md`.
+**Phase 2 — Tracking** (started 2026-12-02). Tasks and their order are in `docs/ROADMAP.md`.
+Phase 1 is complete; its one open step (the friends' sign-up window) is in
+`docs/CURRENT_STATE.md`.
 Code, project setup and package installs are allowed, within the scope of the task in the
 user's prompt.
 

@@ -184,6 +184,13 @@ The bought item stays even while the balance is negative (items are permanent, A
   midnight.
 - An unused forgiveness does not carry over to the next week.
 - **The calendar week starts on Monday**, in every language.
+- **A day's minutes** (task 033-v2, K2): the study seconds of the day are summed, then
+  rounded down. Two sessions of 12 min 54 s on one day give 25 minutes, so the day counts.
+  Coins are still calculated per session (§3).
+- **Only finished sessions count** (task 033-v2, K3): a running session adds to the streak
+  when it ends. The Home streak ring still fills live and shows a ✓ once today passes
+  25 minutes (UI_UX.md §2.2).
+- Calculated only in SQL (ADR-0024, ADR-0036 Proposed; DATABASE.md §5.7).
 
 ### Midnight split examples
 

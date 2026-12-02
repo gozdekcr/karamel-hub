@@ -118,7 +118,10 @@ Each screen: purpose · components · data shown. Data sources refer to
     phase (Pomodoro work/break), Pause/Resume, Stop. Next to it, the **goal rings**: daily
     goal, weekly goal and streak.
     - **Streak ring:** fills with today's study time toward the 25 minutes that count the
-      day; the number in the middle is the current streak (#70).
+      day; the number in the middle is the current streak (#70). The ring fills live
+      (running session included), but the number comes from the database and counts
+      finished sessions only, so it changes when the session ends; once today passes
+      25 minutes the ring shows a **✓** (task 033-v2, K3; P2-05).
   - **Row 2:**
     - **My rooms** — each room with who is online (Presence) and who is studying (active
       session, ADR-0006). No time totals here, so no sum across rooms is shown.
@@ -128,6 +131,11 @@ Each screen: purpose · components · data shown. Data sources refer to
       framed** (a small custom grid, ADR-0015). Personal only. Tones and ranges: §6.2.
   - **Row 3:** a full-width **achievements strip** — earned achievements, latest first,
     and the next ones to earn.
+  - **Cards of later phases are not shown** until their phase (task 033-v2, K5): no "coming
+    soon" placeholders. In Phase 2 Home has the greeting with the streak badge, the timer
+    card, the goal rings, Today's tasks and the study calendar; My rooms comes in Phase 3,
+    the coin badge and the achievements strip in Phase 4. The grid is arranged for the
+    cards that exist.
 - **Timer card, decided (tasks 027, 027-v2; P1-12)** (minimal Home: only this card for now, two
   columns wide in the three-column grid):
   - **Before a session:** Pomodoro / Free toggle (Pomodoro chosen first), the clock at
@@ -185,11 +193,25 @@ Each screen: purpose · components · data shown. Data sources refer to
   - **Session history:** list of sessions with start, end, study time, mode, course/task.
     Actions: **edit** start/end, **add a session manually**, **delete** a session
     (ADR-0007, #52).
-- **Data:** the user's own sessions, pauses and details. Calculated in TypeScript
-  (display-only, ADR-0024).
+- **Data:** the user's own sessions, pauses and details. Values grouped by day (and
+  per-course totals of a range) come from SQL functions (ADR-0036 Proposed, task 033-v2);
+  the session list reads the sessions; drawing and "goal met" are TypeScript.
 - Editing rules shown in the form: end not in the future (#57), no overlap with another
   session (ADR-0011), pauses clipped to the new range (#51). Coins are recalculated; the
-  form shows the coin difference after saving (from the function result).
+  form shows the coin difference after saving (from the function result) — from Phase 4;
+  Phase 2 edits have no coins.
+- **Decided in task 033-v2:**
+  - **Day values come from the database** (ADR-0036 Proposed): per-day minutes for charts
+    and goal progress are read from SQL; the screen only draws them.
+  - **Two rounds for the screen (P2-04, K6):** round 1 proposes the screen (ranges and
+    navigation, chart types, sessions without a course, archived courses); code follows
+    in round 2 after the user accepts it.
+  - **Manual session (K7):** no mode choice; the session is saved as `free` and marked
+    manual.
+  - **Course and task (K8):** the history form can change a finished session's course and
+    task too (same pickers as the timer card, archived courses not offered).
+  - **Timezone (K9):** times in the form are entered and shown in the **saved timezone**
+    (Settings); when the browser's timezone differs, the form says which timezone it uses.
 
 ### 2.5 Rooms
 
@@ -261,6 +283,9 @@ Each screen: purpose · components · data shown. Data sources refer to
   minutes, each optional and clearable (ADR-0025); language (TR/EN); timezone.
 - **Data:** `profiles`, `user_settings`. Account deletion is not shown: it is a later
   phase (CURRENT_STATE).
+- **Goals (task 033-v2, K4; P2-03):** each goal is entered as **hours + minutes** and saved
+  as minutes; daily at most 24 h (1,440 min), weekly at most 168 h (10,080 min), at least
+  1 minute when set; clearing a goal removes it.
 - A note next to the goals: changing a goal changes how past days look (ADR-0025). A note
   next to the timezone: past days are re-evaluated with the new timezone (#56).
 - **Decided (tasks 028, 028-v2; P1-13), without the goals (P2-03):**

@@ -82,8 +82,8 @@ Only the owner reads it.
 | Column | Type | Nullable | Notes |
 | --- | --- | --- | --- |
 | `user_id` | `uuid` | no | PK; FK → `auth.users.id`, on delete cascade |
-| `daily_goal_minutes` | `int` | yes | Optional, no default (ADR-0025); `> 0` when set |
-| `weekly_goal_minutes` | `int` | yes | Optional, no default; `> 0` when set; week = ADR-0022 calendar week |
+| `daily_goal_minutes` | `int` | yes | Optional, no default (ADR-0025); 1–1,440 when set (task 033-v2; the upper bound comes with P2-03) |
+| `weekly_goal_minutes` | `int` | yes | Optional, no default; 1–10,080 when set (task 033-v2; P2-03); week = ADR-0022 calendar week |
 | `timezone` | `text` | no | IANA name, e.g. `Europe/Istanbul`. Initial value from the browser at sign-up (#56); `UTC` if missing or invalid (ADR-0033) |
 | `language` | `text` | no | `tr` or `en` (ADR-0010). Initial value from the browser at sign-up (#56); `tr` if missing or invalid (ADR-0033) |
 | `updated_at` | `timestamptz` | no | Set to `now()` by a trigger on every write |
@@ -520,7 +520,7 @@ message (ADR-0011, ADR-0016).
 
 | Rule | How | Protects |
 | --- | --- | --- |
-| Goals are positive when set | `CHECK (daily_goal_minutes IS NULL OR daily_goal_minutes > 0)`, same for weekly | ADR-0025 |
+| Goals are in range when set | Today (P1-04): `CHECK (daily_goal_minutes IS NULL OR daily_goal_minutes > 0)`, same for weekly. **P2-03 adds the upper bounds** (task 033-v2): daily `BETWEEN 1 AND 1440` (a day), weekly `BETWEEN 1 AND 10080` (a week); a migration replaces the checks | ADR-0025 |
 | Language is supported | `CHECK (language IN ('tr', 'en'))` | ADR-0010 |
 | Text lengths | `CHECK` on character length: display name 1–30, room name 1–50, chat message 1–1,000; course name 1–50, task title 1–200 (task 022; trimmed by a trigger) | #53 |
 | Course names unique per user | Unique index on `courses(user_id, lower(name))`, archived courses included. Known limitation: `lower()` is not Turkish-aware (`İ`, OPEN_QUESTIONS #84) | task 022 |
@@ -653,6 +653,30 @@ than `now()`, because `now()` is the start of the transaction.
 
 Achievement coins are never taken back (ADR-0021); edits only write session corrections.
 
+**Phase 2 (P2-06), decided in task 033-v2:** the functions are built **without coins**
+(ledger steps come in P4-04). The UI does not ask for a mode when adding a session by hand
+and sends **`free`** (K7; `is_manual = true` marks the session). A finished session's
+course and task are changed by a direct update of `session_details` (`course_id`,
+`task_id`, allowed for the owner in §4), not by `edit_session` (K8). Errors follow the
+P1-10 rule (SQLSTATE `P0001` with a fixed code; overlap stays `23P01`).
+
+### 5.7 Daily minutes and streak (ADR-0022, ADR-0036 Proposed; P2-01)
+
+Decided in task 033-v2; ADR-0036 is **Proposed** until the user accepts it.
+
+- **Core functions** in `private`, with a `user_id` argument (the reward check and the
+  roommate checks of Phase 4 call them for other users): per-day study seconds and minutes
+  for a date range, split at midnight in the user's `user_settings.timezone`; current and
+  longest streak. `EXECUTE` is revoked from `PUBLIC`, `anon` and `authenticated` (pgTAP).
+- **`public` wrappers** use `auth.uid()` (`not_signed_in` without it), are granted to
+  `authenticated` only, and return the caller's values: daily minutes for a bounded range,
+  the streak, and today's date and start instant in the user's timezone with today's
+  study seconds (for the live part, ADR-0036). Names, signatures and the range limit are
+  fixed in P2-01.
+- **Finished sessions only** (K3). Within a day, seconds are summed and then rounded down
+  (K2): two sessions of 12 min 54 s on one day give `floor(1548 ÷ 60)` = 25 minutes, so the
+  day counts.
+
 ### 5.3 Reward check (ADR-0020, ADR-0021, ADR-0022, ADR-0024)
 
 An internal function, called by the timer, edit and room functions. It reads the catalog
@@ -741,7 +765,8 @@ Nothing below is stored as a counter (ADR-0003, ADR-0005, ADR-0022). The rule fr
 ADR-0024: values that **affect rewards are calculated only in SQL**; **display-only**
 values are calculated in TypeScript (`domain/`). Exceptions that exist in both, with the
 same test cases in Vitest and pgTAP: `minutes ÷ 2` for the live coin display and room
-shared time.
+shared time. **Proposed in ADR-0036** (task 033-v2): every value grouped by the user's day
+comes from SQL, charts included; TypeScript only adds the live part of today.
 
 | Value | Where | How |
 | --- | --- | --- |
@@ -751,12 +776,13 @@ shared time.
 | **Live coins** of the active session | TS | `floor(minutes ÷ 2)` on the running timer (exception, ADR-0024) |
 | **Balance** | SQL | Sum of `coin_transactions.amount` for the user (a function or a `security_invoker` view, ADR-0016) |
 | **Total study minutes** (hour cats) | SQL | Sum of study minutes of all finished sessions |
-| **Daily minutes** per day | SQL (streak, achievements); TS (charts) | Sessions and pauses split at midnight in the user's timezone (ADR-0022, ADR-0010) |
-| **Streak** (current and longest) | SQL | From daily minutes: a day counts with ≥ 25 min; 1 missed day per calendar week (Monday–Sunday) is forgiven and does not add; today is not missed until it ends (ADR-0022). The UI reads the result (ADR-0024) |
+| **Daily minutes** per day | SQL only (streak, achievements, charts, study calendar, goal rings; ADR-0036 Proposed, task 033-v2) | Finished sessions; sessions and pauses split at midnight in the user's timezone (ADR-0022, ADR-0010); the study **seconds** of a day are summed, then rounded down (K2). §5.7 |
+| **Today, live** (rings, today's calendar cell) | TS | Today's seconds from SQL + the active session's part since max(`started_at`, today's start from SQL) − pauses, then rounded down (ADR-0036). No midnight arithmetic in TS |
+| **Streak** (current and longest) | SQL | From daily minutes of finished sessions (K3): a day counts with ≥ 25 min; 1 missed day per calendar week (Monday–Sunday) is forgiven and does not add; today is not missed until it ends (ADR-0022). The UI reads the result (ADR-0024) |
 | **Week minutes** (Star of the week) | SQL | Daily minutes summed over Monday–Sunday in the user's timezone |
 | **Item placement** on a cat | TS | Display-only (ADR-0024): position and size from the cat's landmarks and the item's placement columns, by the rules in the [assets README](assets/README.md#automatic-placement) (ADR-0028) |
-| **Personal statistics** (day/week/month, charts, per course) | TS | From the user's own sessions; per-course stats join `session_details` (ADR-0016) |
-| **Goal met** | TS | Daily or weekly minutes ≥ the current goal; past days use the current goal (ADR-0025); no goal set → nothing to evaluate |
+| **Personal statistics** (day/week/month, charts, per course) | SQL values, drawn in TS | Week and month totals = sums of SQL daily minutes. Per-course totals of a range also need day boundaries, so they come from a SQL function (joins `session_details`, ADR-0016) whose shape is decided in P2-04 round 1 (ADR-0036 Proposed) |
+| **Goal met** | TS | SQL daily minutes (or their weekly sum) ≥ the current goal; past days use the current goal (ADR-0025); no goal set → nothing to evaluate |
 | **Member's time in a room** | TS | Member's sessions clipped to their membership intervals (ADR-0005) |
 | **Room total time** | TS | Sum of all members' and former members' clipped time; never summed across rooms (ADR-0005) |
 | **Room shared time** (display) | TS | Sweep-line over clipped intervals: time with ≥ 2 members studying (ADR-0005) |
