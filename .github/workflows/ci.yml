@@ -87,6 +87,12 @@ jobs:
       - name: Database tests
         run: npm run test:db
 
+      # supabase-js against the same stack: races on the room functions (task 050, P5). Users
+      # come from the local Auth admin API; the service role key is read from `supabase
+      # status` inside the test process (tests/localStack.ts), never stored.
+      - name: Integration tests
+        run: npm run test:integration
+
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 

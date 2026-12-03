@@ -24,6 +24,18 @@ export const API_ERROR_CODES = [
   'session_overlap',
   'task_course_mismatch',
   'invalid_local_time',
+  // Rooms (P3-01 creator rule, P3-02 room and invite functions, task 050). Their texts come
+  // with the rooms UI (P3-06); until then they read "Something went wrong".
+  'room_creator_not_owner',
+  'invalid_room_name',
+  'invalid_member_limit',
+  'room_limit_reached',
+  'invite_invalid',
+  'room_full',
+  'not_room_member',
+  'not_room_owner',
+  'new_creator_required',
+  'new_creator_invalid',
 ] as const
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number] | 'unknown'

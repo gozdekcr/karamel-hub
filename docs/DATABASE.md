@@ -839,18 +839,27 @@ the slot.
 
 | Function | Input | What it does | Checks |
 | --- | --- | --- | --- |
-| `create_room` | `name`, `member_limit` | Inserts the room with a new random token, `creator_id = caller`; inserts the caller's membership as `owner`; runs the `rooms_joined` check (creating counts, ADR-0021) — **from Phase 4** (K10) | Limit 1–20 (ADR-0038); the caller has fewer than 10 open memberships (`room_limit_reached`) |
-| `get_invite_room_name` | `invite_token` | Returns only the room's name for a valid token, for the invite confirmation screen (UI_UX.md #73) | Caller is signed in; a wrong token and a deleted room give the same error (SECURITY.md F7) |
-| `join_room` | `invite_token` | Locks the room; inserts a membership as `member`; runs the `rooms_joined` check — **from Phase 4** (K10) | Token matches an existing room; caller is not a current member; open memberships < `member_limit` (ADR-0012); the caller has fewer than 10 open memberships (`room_limit_reached`, per-user lock, ADR-0038). Rejoin after removal: #48 (deferred) |
-| `regenerate_invite_link` | `room_id` | Replaces `invite_token` with a new random value; the old link stops working at once | Caller is an owner |
+| `create_room` | `p_name`, `p_member_limit` → room id | Under the **user lock**: inserts the room with a new token (`private.new_invite_token`: 32 random bytes, base64url, 43 characters), `creator_id = caller`, and the caller's membership as `owner`. The `rooms_joined` check comes **in Phase 4** (K10) | `not_signed_in`; `invalid_room_name` (1–50 after trimming); `invalid_member_limit` (1–20, ADR-0038); `room_limit_reached` (10 open memberships; closed ones not counted) |
+| `get_invite_room_name` | `p_token` → `(name, room_id)` | The room's **name** for a valid token (visibility row R1); `room_id` only when the caller is already a current member, so the invite page can go to the room (task 050, P2); `null` for anyone else. No limit, count or member data | `not_signed_in`; `invite_invalid` for a malformed, unknown, regenerated or deleted room's token — one code, one code path (F7, task 050-v2) |
+| `join_room` | `p_token` → room id | A malformed token is refused first; then the **user lock**, then the room **locked by its token** (a regeneration or deletion that commits meanwhile makes the re-checked row not match → `invite_invalid`). Already a current member → the room id, no error, no new row (task 050, P3). Otherwise inserts a `member` row. `rooms_joined` **from Phase 4** (K10) | In order: `not_signed_in`; `invite_invalid`; `room_full` (open members ≥ `member_limit`, ADR-0012); `room_limit_reached` (task 050, P6: the room's limit first). A wrong token never reaches the limit checks. Rejoin after removal: #48 (deferred) |
+| `regenerate_invite_link` | `p_room_id` → new token | Under the **room lock**, replaces `invite_token` in one update; the old token is stored nowhere and stops matching at once (U3) | `not_signed_in`; `not_room_member` (also for a room that does not exist); `not_room_owner` |
 | `set_member_limit` | `room_id`, `member_limit` | Updates the limit | Caller is an owner; value 1–20; not below the current member count (`member_limit_below_count`) (ADR-0038) |
 | `set_owner_role` | `room_id`, `user_id`, `is_owner` | Makes a member an owner, or takes the role away | Caller is an owner; target is a current member; target is not the creator-role holder when demoting |
 | `step_down` | `room_id` | Caller's role becomes `member` | Caller is an owner and not the creator-role holder |
 | `remove_member` | `room_id`, `user_id` | Sets `left_at = now()` on the target's membership | Caller is an owner; target is not the creator-role holder; target is not the caller |
 | `transfer_creator_role` | `room_id`, `user_id` | Sets `creator_id` to the target; the target becomes an owner if needed; the caller stays an owner | Caller is the creator-role holder; target is a current member |
-| `leave_room` | `room_id`, `new_creator_id?` | Sets `left_at = now()`. If the caller holds the creator role, first transfers it to `new_creator_id`. If the caller is the last member, deletes the room | Caller is a member; `new_creator_id` required when the caller holds the role and others remain |
+| `leave_room` | `p_room_id`, `p_new_creator_id?` → `'left'` or `'room_deleted'` | Under the **room lock** (`private.leave_room_as`, shared with `delete_account`): the **last member** deletes the room (memberships and messages by cascade) and gets `room_deleted`; the **creator-role holder** with others left names a successor, who becomes an owner and the holder; then `left_at = now()` (task 050, P1, P7) | `not_signed_in`; `not_room_member`; `new_creator_required`; `new_creator_invalid` (the leaver, not a current member, named by someone who does not hold the role, or named by the last member) |
 | `delete_room` | `room_id` | Deletes the room; memberships and messages are removed by cascade. No confirmation, no notification (ADR-0014) | Caller is the creator-role holder |
 | `delete_account` | — | For each room where the caller holds the creator role: transfers it to the oldest owner, else the oldest member (who becomes an owner); "oldest" = earliest `joined_at` of the current membership. Deletes rooms where the caller is the last member. Then deletes the auth user; all user rows go by cascade (ADR-0026) | — |
+
+**Locks (task 050, P4):** the caller's `profiles` row (`for update`) serializes everything that
+adds a membership for that user (the 10-room limit); the `rooms` row (`for update`) serializes
+everything about one room (member limit, regeneration, leaving, and the role functions of
+P3-03). Always **user before room**, so no two functions wait on each other in a cycle.
+
+**Deferred creator check:** the creator rule of P3-01 runs at commit. `create_room` inserts the
+room before its first membership and `leave_room` moves the role in several statements, so
+they rely on the default deferred mode; the API cannot change it.
 
 Sessions are never written by room functions (ADR-0003).
 

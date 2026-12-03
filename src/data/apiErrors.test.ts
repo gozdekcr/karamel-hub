@@ -24,6 +24,23 @@ describe('mapApiError', () => {
     }
   })
 
+  it('maps the codes of the room functions (P3-01, P3-02)', () => {
+    for (const code of [
+      'room_creator_not_owner',
+      'invalid_room_name',
+      'invalid_member_limit',
+      'room_limit_reached',
+      'invite_invalid',
+      'room_full',
+      'not_room_member',
+      'not_room_owner',
+      'new_creator_required',
+      'new_creator_invalid',
+    ]) {
+      expect(mapApiError({ code: 'P0001', message: code })).toBe(code)
+    }
+  })
+
   it('treats an unknown message or another SQLSTATE as unknown', () => {
     expect(mapApiError({ code: 'P0001', message: 'something else' })).toBe('unknown')
     // A raw exclusion violation is not the mapped overlap code.

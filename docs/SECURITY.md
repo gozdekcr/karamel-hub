@@ -297,8 +297,9 @@ signed-in user, as a second user, and as `anon`.
       `delete_session` brings it to 0 (ADR-0021, #52).
 - [ ] `buy_item`: refused with a negative balance or a balance below the price; two
       parallel purchases cannot both pass (F5).
-- [ ] `get_invite_room_name`: returns only the name; wrong token and deleted room give the
-      same error (F7).
+- [x] `get_invite_room_name`: returns only the name; wrong token and deleted room give the
+      same error (F7). Task 050: also a malformed and a regenerated token; the room id only
+      for a current member (`room_functions_test.sql`).
 - [x] `pause_session` with `at`: refused unless `at` is a work-phase end of the caller's
       Pomodoro session and not in the future (#68). Covered by `timer_functions_test.sql`
       (P1-10): a future phase end, a time 1 minute before and 2 seconds after the phase end
@@ -309,14 +310,17 @@ signed-in user, as a second user, and as `anon`.
       (another user's calls leave no pause). Checked by reading the tests in task 033-v2 and
       by running them on the local stack in task 034 (`npm run test:db`: all 7 files and 356
       tests passed, `timer_functions_test.sql` included).
-- [ ] `join_room`: wrong token and deleted room give the same error (F7); a full room is
-      refused; two parallel joins cannot exceed the limit (F5).
+- [x] `join_room`: wrong token and deleted room give the same error (F7); a full room is
+      refused; two parallel joins cannot exceed the limit (F5). Task 050: the token is checked
+      before the room and user limits; parallel joins and the 10-room limit in
+      `tests/integration/roomRaces.test.ts`, with a mutation check that removes the locks.
 - [ ] `regenerate_invite_link`, `set_member_limit`, `remove_member`, `set_owner_role`:
-      refused for members; the creator-role holder cannot be removed or demoted (F6).
+      refused for members (`regenerate_invite_link`: done in task 050; the rest in P3-03); the creator-role holder cannot be removed or demoted (F6).
 - [ ] `transfer_creator_role`, `delete_room`: refused for everyone except the creator-role
       holder (F6).
-- [ ] `leave_room`: the creator-role holder cannot leave without naming a new holder while
-      others remain; the last member's leave deletes the room (ADR-0014).
+- [x] `leave_room`: the creator-role holder cannot leave without naming a new holder while
+      others remain; the last member's leave deletes the room (ADR-0014). Task 050, also
+      the last two members leaving at once (integration).
 - [ ] Reward check is not callable directly by `authenticated` (F3).
 
 ### 3.4 Setup checks (not pgTAP)

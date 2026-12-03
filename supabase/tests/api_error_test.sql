@@ -46,23 +46,29 @@ select results_eq(
     order by (n.nspname || '.' || p.proname) collate "C"$$,
   -- The eight callers of P2-08, five of P2-06 (task 042; delete_session raises through
   -- private.lock_finished_session only) and three of P2-07 (task 044;
-  -- add_manual_session_local raises through the functions it calls), one of P3-01 (task 048).
+  -- add_manual_session_local raises through the functions it calls), one of P3-01 (task 048) and six of P3-02 (task 050).
   $$values
     ('private.check_room_creator'::text, true, 'search_path=""'::text, false, false),
     ('private.check_session_task_course', true, 'search_path=""', false, false),
     ('private.check_session_times', false, 'search_path=""', false, false),
+    ('private.leave_room_as', false, 'search_path=""', false, false),
     ('private.local_range', false, 'search_path=""', false, false),
     ('private.lock_active_session', false, 'search_path=""', false, false),
     ('private.lock_finished_session', false, 'search_path=""', false, false),
+    ('private.lock_room_for_member', false, 'search_path=""', false, false),
     ('private.require_user', false, 'search_path=""', false, false),
+    ('private.room_by_token', false, 'search_path=""', false, false),
     ('public.add_manual_session', true, 'search_path=""', true, false),
+    ('public.create_room', true, 'search_path=""', true, false),
     ('public.edit_session', true, 'search_path=""', true, false),
     ('public.edit_session_local', true, 'search_path=""', true, false),
     ('public.end_session', true, 'search_path=""', true, false),
     ('public.get_course_minutes', true, 'search_path=""', true, false),
     ('public.get_daily_minutes', true, 'search_path=""', true, false),
     ('public.get_sessions', true, 'search_path=""', true, false),
+    ('public.join_room', true, 'search_path=""', true, false),
     ('public.pause_session', true, 'search_path=""', true, false),
+    ('public.regenerate_invite_link', true, 'search_path=""', true, false),
     ('public.resume_session', true, 'search_path=""', true, false),
     ('public.start_session', true, 'search_path=""', true, false)$$,
   'every caller uses the new helper with the expected security definer, search_path and grants');

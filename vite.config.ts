@@ -23,6 +23,8 @@ export default defineConfig({
   test: {
     // Unit tests live next to the files they test (ADR-0029); e2e/ is Playwright's.
     include: ['src/**/*.test.ts', 'tests/**/*.test.ts'],
+    // The integration suite needs the local stack: npm run test:integration (task 050).
+    exclude: ['tests/integration/**'],
     environment: 'node',
   },
 })
