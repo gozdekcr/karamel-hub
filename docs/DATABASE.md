@@ -477,9 +477,11 @@ constraint cannot express it.
 | A session's course and task are its owner's | Composite FKs `(course_id, user_id)` → `courses(id, user_id)` and `(task_id, user_id)` → `tasks(id, user_id)`, on delete set null (the link only) (task 024) | #49, ADR-0006 |
 | Only finished sessions can be edited | Function `edit_session` | ADR-0007 |
 | Edited or manual times are not in the future | Function: `ended_at` ≤ `now()` (#57) | data integrity |
+| A session's task belongs to its course | Trigger on `session_details` (`private.check_session_task_course`, task 042-v3): with a task, `course_id` must equal the task's current `course_id` (both null for a task without a course); otherwise `task_course_mismatch`. Checked on insert, and on update only when `course_id` or `task_id` changes, so a row whose task was moved to another course later is kept and not locked by other updates. Foreign-key actions (a deleted course or task clears the link) are not checked; another user's course or task is left to the composite foreign keys (23503). Same rule as the timer's pickers (UI_UX.md §3.3) | #49, statistics per course |
 
 An overlapping insert or edit fails with SQLSTATE `23P01`; the UI maps it to a translated
-message (ADR-0011, ADR-0016).
+message (ADR-0011, ADR-0016). The edit functions turn it into the code `session_overlap`
+(P0001, task 042-v2; §5.2).
 
 ### Rooms
 
@@ -617,7 +619,9 @@ than `now()`, because `now()` is the start of the transaction.
   (a missing and another user's course/task give the same code, SECURITY.md F7),
   `session_already_active`, `no_active_session`, `already_paused`, `not_paused`,
   `pause_time_required`, `pause_time_not_allowed`, `invalid_pause_time`,
-  `invalid_end_time`.
+  `invalid_end_time`. Since P2-06 (task 042-v3) `start_session` can also give
+  `task_course_mismatch` (the trigger of §3: a task of another course); the UI translation
+  comes in P2-07.
 - **Error helper (P2-08, task 039):** every API error is raised by
   **`private.raise_api_error(p_code text)`** (`raise exception using errcode = 'P0001',
   message = p_code`). It is not security definer, has `search_path = ''` and cannot be
@@ -671,7 +675,38 @@ Achievement coins are never taken back (ADR-0021); edits only write session corr
 and sends **`free`** (K7; `is_manual = true` marks the session). A finished session's
 course and task are changed by a direct update of `session_details` (`course_id`,
 `task_id`, allowed for the owner in §4), not by `edit_session` (K8). Errors follow the
-P1-10 rule (SQLSTATE `P0001` with a fixed code; overlap stays `23P01`).
+P1-10 rule (SQLSTATE `P0001` with a fixed code).
+
+**Built in task 042 (P2-06)** — migration `…_session_edits.sql`, tests
+`supabase/tests/session_edits_test.sql`. Changes to the table above, decided by the user:
+
+- **Overlap gives a code** (task 042-v2): the `23P01` of `sessions_no_overlap` is caught and
+  raised as `session_overlap` (P0001). Other `23P01` errors are raised unchanged. This
+  replaces "overlap stays `23P01`" of task 033-v2.
+- **`add_manual_session` has no `mode` input** (task 042-v2): it always writes `free`.
+- **No coins yet:** the ledger and reward steps of the table come with P4-04.
+
+| Function | Input → output | Notes |
+| --- | --- | --- |
+| `edit_session` | `p_session_id uuid, p_started_at timestamptz, p_ended_at timestamptz` → `sessions` row | Locks the session (`for update`). Pauses entirely outside `[start, end)` are removed (a pause ending exactly at the new start or starting exactly at the new end too); the others are clipped to the range. `is_manual` is kept |
+| `add_manual_session` | `p_started_at, p_ended_at, p_course_id uuid = null, p_task_id uuid = null` → `sessions` row | `is_manual = true`; details with `mode = 'free'`. Course and task are checked like `start_session` |
+| `delete_session` | `p_session_id uuid` → `void` | Pauses and details go by cascade |
+
+- **Security:** all three are `security definer`, `search_path = ''`, `EXECUTE` for
+  `authenticated` only. Helpers `private.lock_finished_session`,
+  `private.check_session_times` and the trigger function `private.check_session_task_course`
+  cannot be executed by `PUBLIC`, `anon` or `authenticated`. The trigger function is
+  `security definer` because a direct update (K8) runs it as the caller.
+- **Active session:** never edited or deleted by these functions (`session_active`). Its
+  times are server times that the live timer reads (ADR-0003), and ending it goes only
+  through `end_session`, where rewards will be granted (Phase 4). The user stops it first.
+  A manual or edited session that reaches past the active session's start overlaps it.
+- **Order of checks and codes:** `not_signed_in` → `session_not_found` (a missing session
+  and another user's, SECURITY.md F7) → `session_active` → `invalid_session_time` (a time
+  missing, or start ≥ end) → `session_in_future` (end > `now()`; exactly `now()` is
+  allowed) → `session_overlap` (touching sessions are allowed). `add_manual_session` checks
+  `course_not_found` and `task_not_found` first, and the trigger of §3 gives
+  `task_course_mismatch`.
 
 ### 5.7 Daily minutes and streak (ADR-0022, ADR-0036; P2-01)
 

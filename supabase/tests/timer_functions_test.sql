@@ -14,9 +14,11 @@ insert into auth.users (id, email, raw_user_meta_data) values
 insert into public.courses (id, user_id, name) values
   ('a0000000-0000-0000-0000-00000000c001', '11111111-1111-1111-1111-111111111111', 'Math'),
   ('b0000000-0000-0000-0000-00000000c001', '22222222-2222-2222-2222-222222222222', 'Physics');
-insert into public.tasks (id, user_id, title) values
-  ('a0000000-0000-0000-0000-00000000d001', '11111111-1111-1111-1111-111111111111', 'Chapter 1'),
-  ('b0000000-0000-0000-0000-00000000d001', '22222222-2222-2222-2222-222222222222', 'B task');
+-- "Chapter 1" is a Math task: a session's task must belong to its course (task 042-v3).
+insert into public.tasks (id, user_id, course_id, title) values
+  ('a0000000-0000-0000-0000-00000000d001', '11111111-1111-1111-1111-111111111111',
+   'a0000000-0000-0000-0000-00000000c001', 'Chapter 1'),
+  ('b0000000-0000-0000-0000-00000000d001', '22222222-2222-2222-2222-222222222222', null, 'B task');
 -- B is studying; nothing A does may touch it.
 insert into public.sessions (id, user_id, started_at) values
   ('b0000000-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222', now() - interval '1 hour');

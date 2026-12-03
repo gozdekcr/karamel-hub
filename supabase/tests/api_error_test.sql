@@ -44,16 +44,23 @@ select results_eq(
     where n.nspname in ('public', 'private') and p.prosrc ilike '%private.raise_api_error(%'
       and p.proname <> 'raise_api_error'
     order by (n.nspname || '.' || p.proname) collate "C"$$,
+  -- The eight callers of P2-08 and five of P2-06 (task 042; delete_session raises through
+  -- private.lock_finished_session only).
   $$values
-    ('private.lock_active_session'::text, false, 'search_path=""'::text, false, false),
+    ('private.check_session_task_course'::text, true, 'search_path=""'::text, false, false),
+    ('private.check_session_times', false, 'search_path=""', false, false),
+    ('private.lock_active_session', false, 'search_path=""', false, false),
+    ('private.lock_finished_session', false, 'search_path=""', false, false),
     ('private.require_user', false, 'search_path=""', false, false),
+    ('public.add_manual_session', true, 'search_path=""', true, false),
+    ('public.edit_session', true, 'search_path=""', true, false),
     ('public.end_session', true, 'search_path=""', true, false),
     ('public.get_course_minutes', true, 'search_path=""', true, false),
     ('public.get_daily_minutes', true, 'search_path=""', true, false),
     ('public.pause_session', true, 'search_path=""', true, false),
     ('public.resume_session', true, 'search_path=""', true, false),
     ('public.start_session', true, 'search_path=""', true, false)$$,
-  'the eight callers use the new helper and keep security definer, search_path and grants');
+  'every caller uses the new helper with the expected security definer, search_path and grants');
 
 -- The error contract through the API: the same codes with P0001 -----------------------------------
 insert into auth.users (id, email, raw_user_meta_data) values
