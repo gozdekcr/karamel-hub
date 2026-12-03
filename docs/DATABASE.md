@@ -620,8 +620,8 @@ than `now()`, because `now()` is the start of the transaction.
   `session_already_active`, `no_active_session`, `already_paused`, `not_paused`,
   `pause_time_required`, `pause_time_not_allowed`, `invalid_pause_time`,
   `invalid_end_time`. Since P2-06 (task 042-v3) `start_session` can also give
-  `task_course_mismatch` (the trigger of §3: a task of another course); the UI translation
-  comes in P2-07.
+  `task_course_mismatch` (the trigger of §3: a task of another course); the UI translates it since
+  P2-07 (task 044).
 - **Error helper (P2-08, task 039):** every API error is raised by
   **`private.raise_api_error(p_code text)`** (`raise exception using errcode = 'P0001',
   message = p_code`). It is not security definer, has `search_path = ''` and cannot be
@@ -707,6 +707,39 @@ P1-10 rule (SQLSTATE `P0001` with a fixed code).
   allowed) → `session_overlap` (touching sessions are allowed). `add_manual_session` checks
   `course_not_found` and `task_not_found` first, and the trigger of §3 gives
   `task_course_mismatch`.
+
+**Built in task 044 (P2-07, the session history)** — migration `…_session_history.sql`,
+tests `supabase/tests/session_history_test.sql`. Decided by the user in task 044-v2:
+
+- **K8, read as one save** (task 044-v2): the history form saves the times and the
+  course/task **together** through `edit_session_local`, in one transaction; if any check
+  fails, nothing changes. The direct update of `session_details` (§4) stays allowed, but
+  the UI does not use it for the history form.
+- **Local times are turned into instants in SQL** (ADR-0036): the form sends wall-clock
+  times of the saved timezone (K9); the `*_local` wrappers convert them and call the
+  functions of the table above.
+
+| Function | Input → output | Notes |
+| --- | --- | --- |
+| `get_sessions` | `p_from date, p_to date, p_before timestamptz = null, p_limit integer = 20` → rows `id, started_at, ended_at, start_local, end_local, study_seconds, is_manual, mode, course_id, task_id` | The caller's **finished** sessions that intersect `[p_from 00:00, p_to + 1 00:00)` in the saved timezone, newest first. Pages by keyset: `started_at < p_before`. `start_local`/`end_local` are wall-clock times in the saved timezone; `study_seconds` = duration − finished pauses. Codes: `invalid_date_range` (a date missing or `p_from > p_to`), `date_range_too_long` (more than 366 days), `invalid_limit` (outside 1–100) |
+| `add_manual_session_local` | `p_start_local timestamp, p_end_local timestamp, p_course_id uuid = null, p_task_id uuid = null` → `sessions` row | Converts the times, then `add_manual_session` |
+| `edit_session_local` | `p_session_id uuid, p_start_local timestamp, p_end_local timestamp, p_course_id uuid = null, p_task_id uuid = null` → `sessions` row | Order: lock the session (`session_not_found`, `session_active`) → `course_not_found` / `task_not_found` → convert the times → `edit_session` → set course and task (the trigger of §3 gives `task_course_mismatch`). `null` course/task clears the link |
+
+- **Daylight saving** (task 044-v2), in `private.local_range` using
+  `private.local_instants` (all offsets of the zone around the guess, kept only if they
+  give back the same wall-clock time):
+  - A local time that does not exist (clocks go forward) → **`invalid_local_time`**.
+    PostgreSQL would move it silently; this does not.
+  - A local time that exists twice (clocks go back): the start takes the **first**
+    occurrence. The end takes the first too; if that is not after the start but the
+    second is, the end takes the **second** (e.g. Berlin 02:50 → 02:20 on the day the
+    clocks go back is a 30-minute session).
+- **Security:** the three wrappers are `security definer`, `search_path = ''`, `EXECUTE`
+  for `authenticated` only. `private.local_instants` and `private.local_range` cannot be
+  executed by `PUBLIC`, `anon` or `authenticated`.
+- **Not needed for "finished only":** an active session has `ended_at = null`, so the range
+  test `ended_at > from` already excludes it; `ended_at is not null` is kept for reading
+  (the mutation check of task 044 shows it as an equivalent change).
 
 ### 5.7 Daily minutes and streak (ADR-0022, ADR-0036; P2-01)
 

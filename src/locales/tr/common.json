@@ -32,5 +32,16 @@
     "hoursMinutes": "{{hours}} sa {{minutes}} dk",
     "hours": "{{hours}} sa",
     "minutes": "{{minutes}} dk"
+  },
+  "apiErrors": {
+    "course_not_found": "Bu ders artık yok. Başka bir ders seç.",
+    "task_not_found": "Bu görev artık yok. Başka bir görev seç.",
+    "session_not_found": "Bu oturum artık yok. Liste yenilendi.",
+    "session_active": "Bu oturum hâlâ sürüyor. Önce durdur, sonra düzenle.",
+    "invalid_session_time": "Bitiş, başlangıçtan sonra olmalı.",
+    "session_in_future": "Bitiş saati gelecekte olamaz.",
+    "session_overlap": "Bu saatler başka bir oturumla çakışıyor.",
+    "task_course_mismatch": "Bu görev başka bir derse ait. Görevin dersini ya da başka bir görev seç.",
+    "invalid_local_time": "Saatler değiştiği için bu saat o gün yok. Başka bir saat seç."
   }
 }

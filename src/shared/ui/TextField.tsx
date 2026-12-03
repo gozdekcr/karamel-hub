@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, ReactNode } from 'react'
+import type { InputHTMLAttributes, ReactNode, Ref } from 'react'
 import { ErrorIcon } from '@/shared/ui/ErrorIcon'
 import styles from './TextField.module.css'
 
@@ -8,6 +8,8 @@ type Props = {
   hint?: ReactNode
   error?: string | undefined
   status?: ReactNode
+  /** The input element, e.g. to focus it when a dialog opens (React 19: ref is a prop). */
+  ref?: Ref<HTMLInputElement>
 } & InputHTMLAttributes<HTMLInputElement>
 
 // A labelled input with an optional hint, live status and error, linked for screen readers.

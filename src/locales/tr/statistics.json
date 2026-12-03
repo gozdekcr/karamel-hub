@@ -59,5 +59,58 @@
   "empty": {
     "title": "İlk oturumunu başlat",
     "goHome": "Ana sayfaya git"
+  },
+  "history": {
+    "title": "Oturumlar",
+    "add": "Elle oturum ekle",
+    "loading": "Oturumlar yükleniyor…",
+    "loadFailed": "Oturumlar yüklenemedi.",
+    "empty": "Bu aralıkta oturum yok.",
+    "showMore": "Daha fazla göster",
+    "loadingMore": "Yükleniyor…",
+    "manual": "Elle eklendi",
+    "mode": {
+      "pomodoro": "Pomodoro",
+      "free": "Serbest"
+    },
+    "dayLater_one": "(+{{count}} gün)",
+    "dayLater_other": "(+{{count}} gün)",
+    "noCourse": "Ders yok",
+    "studied": "{{time}} çalışma",
+    "edit": "Düzenle",
+    "delete": "Sil",
+    "editLabel": "{{when}} oturumunu düzenle",
+    "deleteLabel": "{{when}} oturumunu sil",
+    "when": "{{day}}, {{from}}–{{to}}",
+    "form": {
+      "addTitle": "Oturum ekle",
+      "editTitle": "Oturumu düzenle",
+      "start": "Başlangıç",
+      "end": "Bitiş",
+      "course": "Ders",
+      "task": "Görev",
+      "noCourse": "Ders yok",
+      "noTask": "Görev yok",
+      "timezone": "Saatler, Ayarlar'daki saat dilimine göre: {{zone}}.",
+      "browserZone": "Tarayıcın başka bir saat diliminde ({{zone}}).",
+      "pauses": "Yeni saatlerin dışında kalan molalar silinir.",
+      "save": "Kaydet",
+      "addSession": "Oturumu ekle",
+      "saving": "Kaydediliyor…",
+      "cancel": "Vazgeç",
+      "failed": "Bir şeyler ters gitti. Lütfen tekrar dene.",
+      "errors": {
+        "startRequired": "Başlangıcı gir.",
+        "endRequired": "Bitişi gir.",
+        "endNotAfterStart": "Bitiş, başlangıçtan sonra olmalı."
+      }
+    },
+    "remove": {
+      "title": "Bu oturum silinsin mi?",
+      "text": "{{when}} · {{time}}. Bu geri alınamaz.",
+      "confirm": "Sil",
+      "deleting": "Siliniyor…",
+      "cancel": "Vazgeç"
+    }
   }
 }

@@ -1,0 +1,21 @@
+/* A modal dialog (task 044): a card on the app background, text in the text colour
+   (UI_UX.md §6.2), a dimmed page behind it. */
+.dialog {
+  width: min(32rem, calc(100vw - 2 * var(--space-6)));
+  max-height: calc(100vh - 2 * var(--space-6));
+  padding: var(--space-6);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  color: var(--color-text);
+  box-shadow: 0 12px 40px rgb(74 52 38 / 0.25);
+}
+
+.dialog::backdrop {
+  background: rgb(74 52 38 / 0.45);
+}
+
+.title {
+  margin-bottom: var(--space-4);
+  font-size: var(--font-size-h2);
+}

@@ -32,5 +32,16 @@
     "hoursMinutes": "{{hours}} h {{minutes}} min",
     "hours": "{{hours}} h",
     "minutes": "{{minutes}} min"
+  },
+  "apiErrors": {
+    "course_not_found": "This course no longer exists. Choose another one.",
+    "task_not_found": "This task no longer exists. Choose another one.",
+    "session_not_found": "This session no longer exists. The list has been refreshed.",
+    "session_active": "This session is still running. Stop it first, then edit it.",
+    "invalid_session_time": "The end must be after the start.",
+    "session_in_future": "The end time cannot be in the future.",
+    "session_overlap": "This time overlaps another session.",
+    "task_course_mismatch": "This task belongs to another course. Choose its course, or another task.",
+    "invalid_local_time": "This time does not exist on that day because the clocks changed. Choose another time."
   }
 }

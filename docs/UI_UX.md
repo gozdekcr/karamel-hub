@@ -249,7 +249,35 @@ Each screen: purpose · components · data shown. Data sources refer to
 - **Decided in task 037-v2 (P2-04 round 1, report `reports/037-statistics-screen.md`):**
   - **Layout** (three-column grid): range bar; four summary tiles; the daily chart (two
     columns) beside the per-course list; the session history card under them, full width,
-    from P2-07 (not shown before, K5).
+    from P2-07 (not shown before, K5; built in task 044).
+- **Decided in task 044-v2 (P2-07, card E — session history; report `reports/044-session-history.md`):**
+  - **List:** the **finished** sessions that touch the selected range (a session crossing
+    midnight into the range is listed), newest first, **20 per page** with **Show more**.
+    The active session is never listed (it is edited by stopping it first). Each row: day,
+    start–end in the saved timezone ("(+1 day)" when the end is on a later day), study
+    time (duration − pauses), course · task ("No course"; archived courses labelled),
+    mode (Pomodoro / Free), an **Added manually** mark, **Edit** and **Delete** buttons
+    whose accessible names include the session's day and times.
+  - **Form** (one dialog for add and edit): start and end (`datetime-local`), course and task
+    pickers (active courses and open tasks, plus the session's current ones even if archived
+    or done; choosing a task sets its course; changing the course clears a task of another
+    course). The form checks only "both given" and "end after start" itself; the future,
+    overlaps and times that do not exist come back from the database as codes (§5). On an
+    error the form stays open with the message; on success it closes and the statistics
+    refresh. The edit form says that pauses outside the new times are removed (#51).
+  - **K8 is one save:** times and course/task are saved together (`edit_session_local`,
+    DATABASE.md §5.2); if one check fails, nothing changes.
+  - **K9:** the form names the saved timezone; when the browser's differs it says so in
+    bold with the browser's zone. Times are converted in SQL (ADR-0036).
+  - **Daylight saving:** a time that does not exist gives "invalid local time"; a time
+    that exists twice is read as its first occurrence, and an end that would then be at or
+    before the start as its second (DATABASE.md §5.2).
+  - **Delete:** a confirmation dialog with the session's day, times and study time; focus
+    starts on **Cancel**.
+  - **Dialogs** (`shared/ui/Dialog`): native modal `<dialog>`, title as its name, Esc closes,
+    focus goes back to the button that opened it.
+  - **Empty state:** the chart's empty state gets **Add a session manually** (D7).
+  - **Narrow card** (1024 px windows): Edit and Delete move under the row (container query).
   - **D1 Range:** Week / Month switch, ‹ › arrows, a "This week" / "This month" button.
     Weeks Monday–Sunday (ADR-0022), months by calendar. "›" disabled on the current range;
     "‹" not limited (an empty range shows zeros). The range is kept in the URL
@@ -510,7 +538,7 @@ flowchart TD
 | Home — My rooms | No rooms | "You are not in a room yet" with **Create room** and a note that friends can send an invite link |
 | Home — Today's tasks | No open tasks and none completed today (#67) | "No tasks for today" with a link to Courses and tasks |
 | Home — Achievements strip | None earned | The first achievement to aim for ("First step": a 25-minute session) |
-| Statistics | No sessions at all | Tiles at 0 min, the chart with empty axes, a small Karamel and "Start your first session" with **Go to Home**; the course list says "Your courses will appear here". **Add a session manually** joins in P2-07 (task 037-v2, D7). A range without study but with sessions elsewhere shows zeros only |
+| Statistics | No sessions at all | Tiles at 0 min, the chart with empty axes, a small Karamel and "Start your first session" with **Go to Home**; the course list says "Your courses will appear here". **Add a session manually** (opens the form, task 044). A range without study but with sessions elsewhere shows zeros only |
 | Rooms | No rooms | Same as Home — My rooms, larger |
 | Room page — chat | No messages | "Say hello to the room" |
 | Room page — time | Nobody studied in the range | Zeros with the range label; no empty chart |
@@ -529,9 +557,11 @@ Errors come from database functions as codes mapped to i18n keys (ADR-0010, DATA
 
 | Situation | Where | What is shown |
 | --- | --- | --- |
-| Overlapping session (SQLSTATE `23P01`, ADR-0011) | Edit / manual session form | "This time overlaps another session"; the form stays open |
+| Overlapping session (`session_overlap`, ADR-0011, task 042-v2) | Edit / manual session form | "This time overlaps another session"; the form stays open |
 | End time in the future (#57) | Edit / manual session form | "The end time cannot be in the future" |
-| Start after end | Edit / manual session form | Inline field error (Zod) before saving |
+| Start after end, or a time missing | Edit / manual session form | Inline field error before saving (`domain/sessions/history.ts` `checkTimes`) |
+| A local time that does not exist (clocks go forward, `invalid_local_time`) | Edit / manual session form | "This time does not exist on that day because the clocks changed"; the form stays open (task 044) |
+| Task of another course (`task_course_mismatch`); course or task gone (`course_not_found`, `task_not_found`); session gone or now active (`session_not_found`, `session_active`) | Edit / manual session form, delete dialog | A message per code (i18n `common:apiErrors`, task 044); other codes: "Something went wrong. Please try again." |
 | Session already active (another tab or device) | Start | "A session is already running"; the app shows that session |
 | Invalid or expired invite link | Invite flow | "This link is invalid or expired" (same for a deleted room, SECURITY.md F7) |
 | Room full (ADR-0012) | Invite flow | "This room is full" |

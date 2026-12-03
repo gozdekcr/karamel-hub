@@ -1,6 +1,6 @@
 import { bestOffset, type ClockSample } from '@/domain/timer/clock'
 import { supabase } from '@/data/supabase'
-import { mapTimerError, TimerError, type DatabaseErrorLike } from './timerErrors'
+import { ApiError, mapApiError, type DatabaseErrorLike } from '@/data/apiErrors'
 import {
   activeSessionRowSchema,
   toActiveSession,
@@ -13,7 +13,7 @@ import {
 // session (RLS: self only) and measures the clock offset with server_time() (P1-12).
 
 function fail(error: DatabaseErrorLike): never {
-  throw new TimerError(mapTimerError(error))
+  throw new ApiError(mapApiError(error))
 }
 
 const ACTIVE_SESSION_COLUMNS =

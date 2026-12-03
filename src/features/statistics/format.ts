@@ -55,5 +55,15 @@ export function useStatsFormat() {
     }).format(utc(day))
   }
 
-  return { duration, axisTick, rangeLabel, weekdayShort, dayOfMonth, dayLong }
+  /** A history row's day, e.g. "Mon, Nov 2" / "2 Kas Pzt" (task 044). */
+  function dayShort(day: IsoDate): string {
+    return new Intl.DateTimeFormat(locale, {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    }).format(utc(day))
+  }
+
+  return { duration, axisTick, rangeLabel, weekdayShort, dayOfMonth, dayLong, dayShort }
 }

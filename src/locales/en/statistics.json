@@ -59,5 +59,58 @@
   "empty": {
     "title": "Start your first session",
     "goHome": "Go to Home"
+  },
+  "history": {
+    "title": "Sessions",
+    "add": "Add a session manually",
+    "loading": "Loading sessions…",
+    "loadFailed": "The sessions could not be loaded.",
+    "empty": "No sessions in this range.",
+    "showMore": "Show more",
+    "loadingMore": "Loading…",
+    "manual": "Added manually",
+    "mode": {
+      "pomodoro": "Pomodoro",
+      "free": "Free"
+    },
+    "dayLater_one": "(+{{count}} day)",
+    "dayLater_other": "(+{{count}} days)",
+    "noCourse": "No course",
+    "studied": "studied {{time}}",
+    "edit": "Edit",
+    "delete": "Delete",
+    "editLabel": "Edit the session of {{when}}",
+    "deleteLabel": "Delete the session of {{when}}",
+    "when": "{{day}}, {{from}}–{{to}}",
+    "form": {
+      "addTitle": "Add a session",
+      "editTitle": "Edit session",
+      "start": "Start",
+      "end": "End",
+      "course": "Course",
+      "task": "Task",
+      "noCourse": "No course",
+      "noTask": "No task",
+      "timezone": "Times are in {{zone}}, the timezone in your Settings.",
+      "browserZone": "Your browser uses another timezone ({{zone}}).",
+      "pauses": "Pauses outside the new times are removed.",
+      "save": "Save",
+      "addSession": "Add session",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "failed": "Something went wrong. Please try again.",
+      "errors": {
+        "startRequired": "Enter the start.",
+        "endRequired": "Enter the end.",
+        "endNotAfterStart": "The end must be after the start."
+      }
+    },
+    "remove": {
+      "title": "Delete this session?",
+      "text": "{{when}} · {{time}}. This cannot be undone.",
+      "confirm": "Delete",
+      "deleting": "Deleting…",
+      "cancel": "Cancel"
+    }
   }
 }

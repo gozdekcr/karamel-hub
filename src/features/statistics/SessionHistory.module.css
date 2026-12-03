@@ -1,0 +1,170 @@
+/* Session history (task 044; UI_UX.md §2.4 card E). Rows are inner cards; text in the text
+   colours (contrast rules 3–5); the manual mark is text on the inactive colour (rule 4). */
+
+.card {
+  grid-column: 1 / -1;
+  /* The rows follow the card's width, not the window's (container query below). */
+  container-type: inline-size;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  /* Fixed day and duration columns, so the course column starts at the same place in every
+     row (each row is its own grid). */
+  grid-template-columns: 11rem minmax(0, 1fr) 6.5rem auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-radius: var(--radius-inner);
+  background: var(--color-app-bg);
+}
+
+.when,
+.what {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.day {
+  font-weight: var(--font-weight-bold);
+}
+
+.times,
+.duration {
+  font-variant-numeric: tabular-nums;
+}
+
+/* "23:30–00:40 (+1 day)" stays on one line. */
+.times {
+  white-space: nowrap;
+}
+
+.later,
+.meta {
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+.links {
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.manual {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-inactive);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-bold);
+}
+
+.duration {
+  font-weight: var(--font-weight-bold);
+  text-align: right;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* A narrow card (1024 px windows): Edit and Delete move under the row, so the course and task
+   keep their room. */
+@container (max-width: 680px) {
+  .row {
+    grid-template-columns: 11rem minmax(0, 1fr) 6.5rem;
+  }
+
+  .actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
+
+.note {
+  color: var(--color-text-secondary);
+}
+
+/* The form in the dialog. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.times2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.selectField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.selectField label {
+  font-size: 14px;
+  font-weight: var(--font-weight-bold);
+}
+
+/* Same border rule as text fields (contrast rule 7). */
+.selectField select {
+  min-height: var(--target-min);
+  padding: 0 10px;
+  border: 2px solid var(--color-text-secondary);
+  border-radius: var(--radius-control);
+  background: var(--color-app-bg);
+}
+
+.selectField select:hover {
+  border-color: var(--color-text);
+}
+
+.selectField select:focus {
+  border-color: var(--color-accent);
+}
+
+.zone {
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+.zoneWarning {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+/* Errors: pink icon + text in the text colour (contrast rule 6). */
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}

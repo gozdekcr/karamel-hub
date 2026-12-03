@@ -29,6 +29,8 @@ type Props = {
   goal: number | null
   /** No session ever: the empty state (UI_UX.md §4, D7). */
   neverStudied: boolean
+  /** The empty state's "Add a session manually" (D7, P2-07). */
+  onAddSession: () => void
 }
 
 /** The element's width in pixels, so text keeps its size at any window width. */
@@ -47,7 +49,7 @@ function useWidth() {
   return [ref, width] as const
 }
 
-export function DailyBarChart({ days, range, view, today, goal, neverStudied }: Props) {
+export function DailyBarChart({ days, range, view, today, goal, neverStudied, onAddSession }: Props) {
   const { t } = useTranslation('statistics')
   const format = useStatsFormat()
   const [asTable, setAsTable] = useState(false)
@@ -188,6 +190,9 @@ export function DailyBarChart({ days, range, view, today, goal, neverStudied }: 
             <Link to="/" className={styles.emptyLink}>
               {t('empty.goHome')}
             </Link>
+            <Button variant="secondary" onClick={onAddSession}>
+              {t('history.add')}
+            </Button>
           </div>
         )}
       </div>

@@ -10,7 +10,7 @@ import {
   useClockOffset,
   useServerNow,
 } from '@/data/timer/useActiveSession'
-import { timerErrorCodeOf, type TimerErrorCode } from '@/data/timer/timerErrors'
+import { apiErrorCodeOf, userErrorCodeOf, type ApiErrorCode } from '@/data/apiErrors'
 import type { TimerMode } from '@/data/timer/timerSchemas'
 import { timerDisplay } from '@/domain/timer/display'
 
@@ -41,14 +41,14 @@ export function useTimer() {
 }
 
 /** Codes that only mean "the session changed elsewhere": refetch, no message. */
-const STALE_STATE_CODES: readonly TimerErrorCode[] = [
+const STALE_STATE_CODES: readonly ApiErrorCode[] = [
   'no_active_session',
   'already_paused',
   'not_paused',
 ]
 
 export function isStaleStateError(error: unknown): boolean {
-  return STALE_STATE_CODES.includes(timerErrorCodeOf(error))
+  return STALE_STATE_CODES.includes(apiErrorCodeOf(error))
 }
 
 /**
@@ -90,11 +90,16 @@ export function useCoursePickers() {
   return { courses: courses.data ?? [], tasks: tasks.data ?? [] }
 }
 
-/** The translated message for a failed timer action (UI_UX.md §5). */
+/**
+ * The translated message for a failed timer action (UI_UX.md §5). Codes a user can act on
+ * (e.g. task_course_mismatch, course_not_found) use the shared texts in common.json (task 044).
+ */
 export function useTimerErrorText() {
   const { t } = useTranslation('timer')
-  return (error: unknown): string =>
-    timerErrorCodeOf(error) === 'session_already_active'
-      ? t('errors.sessionAlreadyActive')
-      : t('errors.unknown')
+  const { t: tCommon } = useTranslation('common')
+  return (error: unknown): string => {
+    if (apiErrorCodeOf(error) === 'session_already_active') return t('errors.sessionAlreadyActive')
+    const code = userErrorCodeOf(error)
+    return code ? tCommon(`apiErrors.${code}`) : t('errors.unknown')
+  }
 }
