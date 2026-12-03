@@ -39,10 +39,20 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      # This job has no Supabase stack and no .env file, but the build needs a URL for the
+      # CSP (securityHeaders.ts refuses to build without one, so a deploy can never lack it).
+      # Placeholder values, public and fake on purpose (task 043): the local stack's address
+      # and a key that is visibly not real. No GitHub secret. A build with them cannot be
+      # deployed: `npm run deploy` runs the --hosted bundle check, which refuses the local URL.
       - name: Build
+        env:
+          VITE_SUPABASE_URL: http://127.0.0.1:54321
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci-placeholder-not-a-real-key
         run: npm run build
 
       # SECURITY.md §3.4 (K1, K4): no secret key and one publishable key in dist/ (P1-14).
+      # With the placeholders above, that one key is the placeholder; a real key, a secret
+      # key or a JWT that slipped into the code would still be found.
       - name: Bundle check
         run: npm run check:bundle
 

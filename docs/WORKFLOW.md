@@ -70,6 +70,9 @@ blocks Phase 1, and the user approves the roadmap.
   `npx supabase db push --remote --dry-run`, `npx supabase db push --remote`,
   `npx supabase migration list --remote`. Supabase CLI 3.3 targets the local stack when
   `--remote` is left out (task 022-v2). `npm run db:backup` already passes it.
+- **After every push, check that GitHub Actions is green** (both jobs, `check` and
+  `e2e`). A red run is fixed before the next task (task 043: the `check` job had been red
+  at the Build step since P1-14 without anyone noticing).
 
 ## Conventions
 
