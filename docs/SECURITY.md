@@ -212,14 +212,17 @@ signed-in user, as a second user, and as `anon`.
       one exception, `is_username_available`, in `profiles_and_settings_test.sql`); tables —
       per table: `courses_and_tasks_test.sql` and `sessions_test.sql` (select, insert,
       update, delete), `profiles_and_settings_test.sql` (reading refused). A whole-schema
-      table test is still missing; each new table's test must add its `anon` check.
-- [ ] Every `security definer` function has `search_path = ''` (F2). **Partly tested:** the
+      table test was added in task 045 (`whole_schema_security_test.sql`: no table, view,
+      sequence or column privilege for `anon` in `public` and `private`, and
+      `is_username_available` is the only function it can execute).
+- [x] Every `security definer` function has `search_path = ''` (F2). **Tested for the whole
+      schema** in task 045 (`whole_schema_security_test.sql`: every `security definer`
+      function in `public` and `private`, 20 on 2026-12-03). Before that, partly tested: the
       four timer functions (`timer_functions_test.sql`) and the P2-01 wrappers
       `get_daily_minutes`, `get_streak`, `get_today` and their `private` core functions
       (`daily_minutes_and_streak_test.sql`, task 034). The P1-04 functions (sign-up
       trigger, `is_username_available`, the `profiles`/`user_settings` triggers) have it in
-      the migration and were checked in the security review (task 030), but have no test. A
-      whole-schema test would close this item.
+      the migration and were checked in the security review (task 030).
 - [x] No function is executable by `PUBLIC`; only API functions are executable by
       `authenticated` (F3, F4). P1-03: no `PUBLIC`/`anon` execute in `public` and `private`
       (default privileges + test, `database_base_test.sql`). No function in `private` is
@@ -316,9 +319,9 @@ signed-in user, as a second user, and as `anon`.
       "Allow new users to sign up" → off → Save. **State on 2026-12-02:** sign-ups are
       **closed** after the user's own first sign-up (reported by the user, task 029-v2, 2026-12-02); with sign-ups closed, a new
       sign-up in a private window was refused and the user's own sign-in worked (reported by
-      the user, task 029-v3). The friends have not signed up yet. **Open step:** when they are ready, sign-ups are opened for a short time and
-      closed again (ADR-0035, DEPLOYMENT.md §6), then a new sign-up is checked to be refused.
-      This item is ticked after that.
+      the user, task 029-v3). The friends have not signed up yet. **When needed** (not an open step since task 045):
+      sign-ups are opened for a short time and closed again (ADR-0035, DEPLOYMENT.md §6),
+      then a new sign-up is checked to be refused. This item is ticked after that.
 - [x] Hosted password rules (task 031, security review F-5): minimum password length **8**
       and password requirements **"Letters and digits"** in the Email provider settings
       (DEPLOYMENT.md §4; labels [not verified]). The same rules are in `config.toml` and the

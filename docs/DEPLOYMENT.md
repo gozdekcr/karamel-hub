@@ -1,17 +1,17 @@
 # Deployment (friend-group stage)
 
-Last updated: 2026-12-02 (task 031: password settings, security headers; task 029, P1-14)
+Last updated: 2026-12-03 (task 045: the URL is public, the sign-up window is opened when needed; task 031: password settings, security headers; task 029, P1-14)
 
 ## Current state (2026-12-02, tasks 029-v2 and 029-v3, reported by the user)
 
 | Item | State |
 | --- | --- |
-| First deploy | Done. The URL is `https://karamel-hub.<account subdomain>.workers.dev`; it is shared with the friends only and **not written in this repository** (ADR-0031) |
+| First deploy | Done. The URL is **public** since task 045: https://karamel-hub.gozdekcr.workers.dev (README "Try it"). While sign-ups are closed, knowing the URL lets nobody create an account (ADR-0031) |
 | Supabase password settings (§4) | Done: minimum 8, "Letters and digits", "Secure password change" on |
 | Supabase URL configuration (§4b) | Done: Site URL and Redirect URL set to the deployed address (task 029-v3) |
 | Smoke test (§5) | Done: sign-up, weak password refused, session, reload on `/courses`, sign-out and sign-in, security headers on `/` and `/courses`, no CSP entry in Console or Issues after task 032 |
 | Sign-ups | **Closed** after the user's own sign-up. Checked (task 029-v3): a new sign-up in a private window was refused; the user's own sign-in still works |
-| **Open step** | The friends' sign-up window (§6, ADR-0035): open sign-ups, friends sign up, close, check again that a new sign-up is refused; then tick the sign-up item in SECURITY.md §3.4 |
+| Sign-up window (when needed) | Not an open step since task 045: opened only when a friend wants to join (§6 step 5, ADR-0035): open sign-ups, the friend signs up, close, check again that a new sign-up is refused |
 
 How the frontend goes to **Cloudflare Workers with static assets** (ADR-0030) with the
 hosted Supabase project, and how sign-ups are closed after the friends have joined
@@ -117,12 +117,14 @@ future email link points to the app (Phase 5).
 
 ## 6. Friends and closing sign-ups (user)
 
-1. Send the URL **only** to the friends (sign-ups are open to anyone with it).
+1. While sign-ups are open, anyone with the URL can sign up. The URL is public since task
+   045, so keep a sign-up window as short as possible.
 2. Each friend signs up with email, password and a username; no confirmation email.
 3. When everyone is in: Supabase dashboard → **Authentication** → **Sign In / Providers** →
    **Allow new users to sign up** → off → **Save** (location found in P1-03b).
 4. Check: in a private window open the URL → **Sign up** with a new email → the form says
    **"New sign-ups are closed"**. Existing users still sign in.
 5. A friend who comes later (ADR-0035): turn **Allow new users to sign up** on, let them
-   sign up, turn it off again and repeat step 4. The dashboard's **Add user** does not work:
+   sign up, turn it off again and repeat step 4. Afterwards check in **Authentication** → **Users**
+   that only the expected people signed up (the URL is public, task 045). The dashboard's **Add user** does not work:
    it sends no username, and the sign-up trigger refuses a user without one (ADR-0033).

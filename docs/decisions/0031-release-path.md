@@ -1,6 +1,6 @@
 # ADR-0031: Release path — friends only with sign-ups closed, public launch in Phase 5
 
-- **Status:** Accepted; partially superseded by [ADR-0035](0035-later-friends-sign-up-window.md) (a friend who joins later signs up in a short sign-up window, not through the dashboard)
+- **Status:** Accepted; partially superseded by [ADR-0035](0035-later-friends-sign-up-window.md) (a friend who joins later signs up in a short sign-up window, not through the dashboard). Address now public in README (task 045); sign-up window guidance in DEPLOYMENT §6.
 - **Date:** 2026-11-24
 
 ## Context

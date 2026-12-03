@@ -4,6 +4,12 @@ Karamel-hub is a web app for studying, alone or together with friends. It tracks
 study time, shows your progress, and keeps you going with goals and a daily streak.
 For now it is open only to a small group of invited friends.
 
+## Try it
+
+https://karamel-hub.gozdekcr.workers.dev
+
+Sign-ups are currently closed; the app is used by invitation.
+
 ![Home: timer, goal rings, streak and study calendar](docs/screenshots/home.png)
 
 ![Statistics: weekly chart and time per course](docs/screenshots/statistics.png)

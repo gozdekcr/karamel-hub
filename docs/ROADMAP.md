@@ -125,9 +125,9 @@ deployment needs the user's explicit permission; the user creates the accounts.
   friends have signed up.
 - The definition of done holds for every task.
 
-**Status (task 033-v2, 2026-12-02):** Phase 1 is complete. One step remains open, by the
-user's decision: the friends' sign-up window (ADR-0035, DEPLOYMENT.md §6); sign-ups are
-closed now and a new sign-up was checked to be refused.
+**Status (task 033-v2, 2026-12-02):** Phase 1 is complete. Sign-ups are closed and a new
+sign-up was checked to be refused. The friends' sign-up window (ADR-0035, DEPLOYMENT.md §6)
+is opened when needed; it is not an open step (task 045).
 
 ---
 
@@ -145,8 +145,8 @@ achievements (Phase 4).
 **Relies on:** ADR-0003, 0005 (personal parts), 0007, 0010, 0011, 0015, 0022, 0024, 0025;
 DATABASE.md §5.2, §7; UI_UX.md §2.2, §2.4, §6.2; GAMIFICATION.md §4.
 
-**Dependencies:** Phase 1 (complete, task 033-v2; the friends' sign-up window stays an
-open step, DEPLOYMENT.md §6). Planned in task 033: decisions K1–K9 accepted in task
+**Dependencies:** Phase 1 (complete, task 033-v2; the friends' sign-up window is opened
+when needed, DEPLOYMENT.md §6, task 045). Planned in task 033: decisions K1–K9 accepted in task
 033-v2 (K1 as ADR-0036, accepted in task 034-v2). Two independent tracks:
 P2-01 → P2-02 → P2-03 → P2-04 → P2-05, and P2-06 → P2-07. P2-08 (small, task 034-v3)
 is best done before P2-06.
@@ -171,6 +171,12 @@ is best done before P2-06.
   translated messages.
 - The definition of done holds.
 
+**Status (task 045, 2026-12-03):** Phase 2 is **done locally**: P2-01 … P2-08 are built
+and tested. The P2-06 and P2-07 migrations (`session_edits`, `session_history`) are
+waiting to be pushed to the hosted project (the user's step, DEPLOYMENT.md). Closing
+check: the whole-schema security tests of SECURITY.md §3.1 (`search_path`, `anon`) were
+added and pass (`supabase/tests/whole_schema_security_test.sql`).
+
 ---
 
 ## Phase 3 — Rooms
@@ -193,6 +199,7 @@ before this phase:** #13 (member-limit upper bound), #14 (lowering below the mem
 
 | Task | What | Tests |
 | --- | --- | --- |
+| **P3-00** Supabase CLI update (small, task 045) | Update the Supabase CLI from 3.3.0 to the current version (3.5.0 was offered on 2026-12-03); read its changelog for changes to `config.toml`, `db push` and `test db`; keep `--remote` for hosted steps. No migration | The whole pgTAP suite, `npm run test:e2e` and the CI job pass with the new version |
 | **P3-01** Rooms: database and RLS | `rooms`, `room_memberships` (interval exclusion), `room_messages`; helper functions in the non-exposed schema; roommate policies on `profiles`, `sessions`, `session_pauses` | pgTAP: every row of SECURITY.md §3.2 for these tables |
 | **P3-02** Room and invite functions | `create_room` (32-byte token), `get_invite_room_name`, `join_room` (lock, limit), `regenerate_invite_link` | pgTAP: same error for wrong token and deleted room; full room; parallel joins |
 | **P3-03** Role functions | `set_owner_role`, `step_down`, `remove_member`, `transfer_creator_role`, `leave_room` (last member deletes), `delete_room`, `set_member_limit` | pgTAP: every role rule of ADR-0014 |
