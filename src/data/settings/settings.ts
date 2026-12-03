@@ -1,22 +1,26 @@
+import { requireUserId } from '@/data/currentUser'
 import { supabase } from '@/data/supabase'
 import type { Language } from '@/domain/language/language'
 import { mapSettingsError, SettingsError, type DatabaseErrorLike } from './settingsErrors'
 import { mySettingsSchema, type Goals, type MySettings } from './settingsSchemas'
 
 // The signed-in user's profile (username, display name) and private settings (language,
-// timezone, goals). RLS limits both tables to the user's own row; the column grants of P1-04
-// allow updating only these columns. Rows exist from sign-up (trigger).
+// timezone, goals). Both reads filter by the user's id: profiles are also readable by
+// roommates (P3-01), and RLS is for security, not a filter (task 049). The column grants of
+// P1-04 allow updating only these columns. Rows exist from sign-up (trigger).
 
 function fail(error: DatabaseErrorLike): never {
   throw new SettingsError(mapSettingsError(error))
 }
 
 export async function getMySettings(): Promise<MySettings> {
+  const userId = await requireUserId()
   const [profile, settings] = await Promise.all([
-    supabase.from('profiles').select('username, display_name').single(),
+    supabase.from('profiles').select('username, display_name').eq('user_id', userId).single(),
     supabase
       .from('user_settings')
       .select('language, timezone, daily_goal_minutes, weekly_goal_minutes')
+      .eq('user_id', userId)
       .single(),
   ])
   if (profile.error) throw profile.error

@@ -1,10 +1,11 @@
 import { z } from 'zod'
+import { requireUserId } from '@/data/currentUser'
 import { supabase } from '@/data/supabase'
 import { CourseWriteError, mapCourseWriteError, type DatabaseErrorLike } from './coursesErrors'
 import { courseSchema, taskSchema, type Course, type Task } from './coursesSchemas'
 
-// Reads and direct writes of the user's own courses and tasks (DATABASE.md §4: self only;
-// RLS limits every query to the signed-in user). Inputs are validated by the caller with the
+// Reads and direct writes of the user's own courses and tasks (DATABASE.md §4: self only).
+// Reads filter by the user's id explicitly: RLS is for security, not a filter (task 049). Inputs are validated by the caller with the
 // Zod schemas in coursesSchemas.ts.
 
 const COURSE_COLUMNS = 'id, name, archived_at, created_at'
@@ -23,9 +24,11 @@ async function currentUserId(): Promise<string> {
 
 /** All courses, archived ones included, oldest first. */
 export async function listCourses(): Promise<Course[]> {
+  const userId = await requireUserId()
   const { data, error } = await supabase
     .from('courses')
     .select(COURSE_COLUMNS)
+    .eq('user_id', userId)
     .order('created_at')
     .order('id')
   if (error) throw error
@@ -34,9 +37,11 @@ export async function listCourses(): Promise<Course[]> {
 
 /** All tasks, oldest first; the screen groups and orders them. */
 export async function listTasks(): Promise<Task[]> {
+  const userId = await requireUserId()
   const { data, error } = await supabase
     .from('tasks')
     .select(TASK_COLUMNS)
+    .eq('user_id', userId)
     .order('created_at')
     .order('id')
   if (error) throw error

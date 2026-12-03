@@ -10,7 +10,7 @@ been committed yet may be edited directly. Use [0000-template.md](0000-template.
 | [0002](0002-frontend-layering.md) | Frontend layering | Partially superseded by [0024](0024-gamification-catalog-in-database.md); extended by [0029](0029-phase-1-folder-structure.md) |
 | [0003](0003-timer-and-session-model.md) | Timer and session model | Accepted |
 | [0004](0004-room-model.md) | Room model | Superseded by [0013](0013-room-model-multiple-owners.md) |
-| [0005](0005-room-statistics.md) | Room statistics | Accepted |
+| [0005](0005-room-statistics.md) | Room statistics | Partially superseded by [0039](0039-room-statistics-from-sql.md) |
 | [0006](0006-realtime-and-privacy.md) | Realtime and privacy | Accepted |
 | [0007](0007-forgotten-timer-and-session-editing.md) | Forgotten timer and session editing | Accepted |
 | [0008](0008-coin-ledger.md) | Coin ledger and server-side rewards | Accepted |
@@ -43,3 +43,5 @@ been committed yet may be edited directly. Use [0000-template.md](0000-template.
 | [0035](0035-later-friends-sign-up-window.md) | A friend who joins later signs up in a short sign-up window | Accepted |
 | [0036](0036-daily-minutes-from-sql.md) | Daily study minutes have one source, in SQL | Accepted |
 | [0037](0037-hand-written-svg-charts.md) | Hand-written SVG bar chart instead of Recharts | Accepted |
+| [0038](0038-room-limits.md) | Room limits: member limit 1–20, no lowering below the count, 10 rooms per user | Accepted |
+| [0039](0039-room-statistics-from-sql.md) | Room statistics from SQL: minutes and shared time, not intervals; roommates read only the active session | Accepted |

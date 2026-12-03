@@ -90,6 +90,8 @@ user's prompt.
 - The hosted database is never reset; its data is dumped before each `db push`. (ADR-0030)
 - Extensions are always installed into the `extensions` schema, never `public`
   (DATABASE.md "Conventions", task 031).
+- RLS is for security, not a filter: every query that reads the user's own data carries an
+  explicit user filter, with a unit test for it (DATABASE.md "Conventions", task 049).
 
 ## Final report format
 

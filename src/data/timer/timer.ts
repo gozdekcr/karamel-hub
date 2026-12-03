@@ -1,6 +1,7 @@
 import { bestOffset, type ClockSample } from '@/domain/timer/clock'
 import { supabase } from '@/data/supabase'
 import { ApiError, mapApiError, type DatabaseErrorLike } from '@/data/apiErrors'
+import { requireUserId } from '@/data/currentUser'
 import {
   activeSessionRowSchema,
   toActiveSession,
@@ -10,7 +11,8 @@ import {
 
 // The timer's server calls (DATABASE.md §5.1). Sessions and pauses are written only by the
 // timer functions with the server's clock (ADR-0003); this file reads the caller's active
-// session (RLS: self only) and measures the clock offset with server_time() (P1-12).
+// session and measures the clock offset with server_time() (P1-12). Roommates' active
+// sessions are readable too (P3-01, K17), so every read filters by the caller's id.
 
 function fail(error: DatabaseErrorLike): never {
   throw new ApiError(mapApiError(error))
@@ -21,9 +23,11 @@ const ACTIVE_SESSION_COLUMNS =
 
 /** The caller's active session, or null when none is running. */
 export async function getActiveSession(): Promise<ActiveSession | null> {
+  const userId = await requireUserId()
   const { data, error } = await supabase
     .from('sessions')
     .select(ACTIVE_SESSION_COLUMNS)
+    .eq('user_id', userId)
     .is('ended_at', null)
     .maybeSingle()
   if (error) throw error
@@ -32,9 +36,11 @@ export async function getActiveSession(): Promise<ActiveSession | null> {
 
 /** Whether the caller has any session at all (Home's first-session line, UI_UX.md §4). */
 export async function hasAnySession(): Promise<boolean> {
+  const userId = await requireUserId()
   const { count, error } = await supabase
     .from('sessions')
     .select('id', { count: 'exact', head: true })
+    .eq('user_id', userId)
     .limit(1)
   if (error) throw error
   return (count ?? 0) > 0

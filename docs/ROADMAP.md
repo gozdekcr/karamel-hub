@@ -193,20 +193,40 @@ in TypeScript.
 **Relies on:** ADR-0005, 0006, 0012, 0014, 0016, 0017, 0023, 0027; DATABASE.md §1.4, §4,
 §5.5, §6; SECURITY.md §1.1–§1.4, §3; UI_UX.md §2.5, §2.6, §2.10, §3.2.
 
-**Dependencies:** Phase 1 (sessions), Phase 2 (statistics patterns). **Must be answered
-before this phase:** #13 (member-limit upper bound), #14 (lowering below the member count),
-#15 (per-user room limit), #27 (ranking; UI_UX.md already shows no ordered ranking).
+**Dependencies:** Phase 1 (sessions), Phase 2 (statistics patterns). Before the first
+Phase 3 migration, `session_edits` and `session_history` are pushed to the hosted project
+(K16, the user's step). Planned in task 046 (report `reports/046-phase-3-plan.md`);
+decisions K1–K16 taken in task 046-v2:
+
+- **Limits (ADR-0038, accepted in task 047):** member limit 1–20, default 10 (K1); lowering below the
+  member count refused (K2); at most 10 open memberships per user (K3). Answers #13–#15.
+- **No ordered ranking** (K4, #27); **no cooperative room goal** in this phase (K5, #26).
+- **Own membership rows readable** by their user, so a removed user learns of it (K6).
+- **Room statistics from SQL (ADR-0039, accepted in task 047):** per-member minutes per day and in
+  total and the room's shared time, no intervals (K7); days in the viewer's timezone
+  (K8); finished sessions in SQL, the live part in TS (K9).
+- **"Team player" stays in Phase 4** (K10). **Chat messages 1–500 characters** in the
+  database; rate limit in P5-07 (K11).
+- **Invite URL `/invite/<token>`**, token removed from the address bar after it is read
+  (K12). **Multi-user e2e users from the local Auth admin API, local stack only** (K13).
+  **CI starts Realtime** (K14). **RLS helpers executable by `authenticated`** on the
+  conditions of SECURITY §3.1 (K15). Presence identity spoofing is an accepted limitation.
+- **Decided in task 047:** roommates read only the active session (K17); live shared time
+  from the overlap of currently active sessions only (K18). UI round 1 proposed in task
+  047 and accepted in task 048 (report `reports/047-phase-3-ui-round-1.md`, UI_UX §2.5, §2.6,
+  §2.10). **P3-01 done locally** (task 048: plan accepted in 048-v2 with Q1–Q4; migration
+  `rooms` not pushed to the hosted project — after the pending Phase 2 migrations, K16).
 
 | Task | What | Tests |
 | --- | --- | --- |
 | **P3-00** Supabase CLI update (small, task 045) | Update the Supabase CLI from 3.3.0 to the current version (3.5.0 was offered on 2026-12-03); read its changelog for changes to `config.toml`, `db push` and `test db`; keep `--remote` for hosted steps. No migration | The whole pgTAP suite, `npm run test:e2e` and the CI job pass with the new version |
-| **P3-01** Rooms: database and RLS | `rooms`, `room_memberships` (interval exclusion), `room_messages`; helper functions in the non-exposed schema; roommate policies on `profiles`, `sessions`, `session_pauses` | pgTAP: every row of SECURITY.md §3.2 for these tables |
-| **P3-02** Room and invite functions | `create_room` (32-byte token), `get_invite_room_name`, `join_room` (lock, limit), `regenerate_invite_link` | pgTAP: same error for wrong token and deleted room; full room; parallel joins |
-| **P3-03** Role functions | `set_owner_role`, `step_down`, `remove_member`, `transfer_creator_role`, `leave_room` (last member deletes), `delete_room`, `set_member_limit` | pgTAP: every role rule of ADR-0014 |
-| **P3-04** Realtime | Private channels only; `realtime.messages` Presence policies; publication tables (DATABASE.md §6); `data/` subscriptions that update the query cache | pgTAP for policies; supabase-js integration test for time-only visibility (ADR-0018) |
-| **P3-05** Room statistics logic | `domain/rooms`: clipping to membership intervals, per-member and total time, sweep-line shared time; the shared test-case file for shared time (ADR-0029) | Vitest with the shared cases |
-| **P3-06** Rooms list and invite flow | Rooms screen, create room, invite route with token kept through sign-in, confirmation screen, error messages | Playwright: create a room, join it from a second user by link, full room |
-| **P3-07** Room page | Members and live status, time statistics, chat | Playwright: two users see each other studying and chat |
+| **P3-01** Rooms: database and RLS | `rooms` (`member_limit` 1–20), `room_memberships` (interval exclusion; readable by room members and by the row's own user, K6), `room_messages` (1–500 characters, K11; `created_at` forced); RLS helper functions in `private`, executable by `authenticated` only on the K15 conditions; roommate policies on `profiles`, and on `sessions`, `session_pauses` for the **active** session only (K17). Plan round first. **Migration** | pgTAP: every row of SECURITY.md §3.2 for these tables; the list of `private` functions executable by `authenticated` fixed by name |
+| **P3-02** Room and invite functions | `create_room` (32-byte token), `get_invite_room_name`, `join_room` (room lock, member limit, per-user room limit under a per-user lock, K3), `regenerate_invite_link`. No reward check (K10). **Migration** | pgTAP: same error for wrong token and deleted room; full room; room limit; parallel joins (integration test) |
+| **P3-03** Role functions | `set_owner_role`, `step_down`, `remove_member`, `transfer_creator_role`, `leave_room` (last member deletes), `delete_room`, `set_member_limit` (1–20, not below the member count, K2). **Migration** | pgTAP: every role rule of ADR-0014 |
+| **P3-04** Realtime | Private channels only; `realtime.messages` Presence policies; publication tables (DATABASE.md §6); `data/` subscriptions that update the query cache. **CI starts Realtime** (K14). New supabase-js integration suite (`tests/integration/`, local stack only). **Migration** | pgTAP for policies; integration tests: time-only visibility (ADR-0018), live delivery to a roommate and none to an outsider, parallel joins |
+| **P3-05** Room statistics | SQL function: per-member minutes per day and in total, room shared time, current members only, former members without identity, days in the viewer's timezone, finished sessions only (ADR-0039, K7–K9). `domain/rooms`: the live part (K9, K18). Shared test-case file for shared time (ADR-0029). **Migration** | pgTAP with the shared cases (clipping to intervals, midnight, pauses, former members); Vitest for the live part |
+| **P3-06** Rooms list and invite flow | Rooms screen, create room (limit 1–20, default 10), `/invite/<token>` route: token read into session storage and removed from the address bar (K12), kept through sign-in and first login; confirmation screen; error messages (invalid, full, room limit) | Playwright: create a room, join it from a second user by link, full room |
+| **P3-07** Room page | Members (online first, then by display name; no ranking, K4) and live status, time statistics (Week / Month, K8), chat | Playwright: two users see each other studying and chat |
 | **P3-08** Room settings panel | Owner and creator actions, leave warning for the last member | Playwright: promote, remove, hand over, delete |
 | **P3-09** Home "My rooms" | Card with who is online and studying | Playwright with two users |
 
@@ -215,6 +235,8 @@ before this phase:** #13 (member-limit upper bound), #14 (lowering below the mem
 - Two users in a room see each other online and studying within a few seconds; a third
   user outside the room sees nothing (pgTAP + integration test).
 - Room total and shared time match the shared test cases; nothing is summed across rooms.
+- Multi-user e2e tests run with two browser contexts; their users come from the local Auth
+  admin API, on the local stack only (K13).
 - Every rule of ADR-0014's permission table is covered by a pgTAP test.
 - The definition of done holds.
 

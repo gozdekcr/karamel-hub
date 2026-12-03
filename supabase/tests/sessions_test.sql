@@ -3,7 +3,7 @@
 -- RLS and grants. Rows are written as postgres: the client cannot write sessions directly
 -- (the timer functions come in P1-10). Runs in a transaction that is rolled back.
 begin;
-select plan(74);
+select plan(75);
 
 -- Structure --------------------------------------------------------------------------------
 select has_table('public', 'sessions', 'table sessions exists');
@@ -23,18 +23,27 @@ select ok((select bool_and(relrowsecurity) from pg_class
   where oid in ('public.sessions'::regclass, 'public.session_pauses'::regclass,
                 'public.session_details'::regclass)),
   'RLS is enabled on all three tables');
+-- The roommate read policies of P3-01 (task 048, K17) are tested in rooms_rls_test.sql.
 select is_empty($$
   select policyname from pg_policies
   where schemaname = 'public' and tablename in ('sessions', 'session_pauses', 'session_details')
+    and policyname not like '%: roommates can read%'
     and (roles <> '{authenticated}'
       or coalesce(qual, '') not in ('', '(user_id = ( SELECT auth.uid() AS uid))')
       or coalesce(with_check, '') not in ('', '(user_id = ( SELECT auth.uid() AS uid))'))
-$$, 'every policy is for authenticated and limited to the own user_id (no roommates yet)');
+$$, 'every self policy is for authenticated and limited to the own user_id');
 select is((
   select string_agg(tablename || ':' || cmd, ' ' order by tablename, cmd) from pg_policies
   where schemaname = 'public' and tablename in ('sessions', 'session_pauses', 'session_details')
+    and policyname not like '%: roommates can read%'
 ), 'session_details:SELECT session_details:UPDATE session_pauses:SELECT sessions:SELECT',
-  'policies: read on all three, update only on session_details');
+  'self policies: read on all three, update only on session_details');
+select is((
+  select string_agg(tablename, ' ' order by tablename) from pg_policies
+  where schemaname = 'public' and tablename in ('sessions', 'session_pauses', 'session_details')
+    and policyname like '%: roommates can read%'
+), 'session_pauses sessions',
+  'roommate policies exist on sessions and pauses only, never on session_details (ADR-0006)');
 -- DATABASE.md §4: sessions and pauses are written only by functions.
 select ok(not has_table_privilege('authenticated', 'public.sessions', 'insert, update, delete'),
   'authenticated cannot insert, update or delete sessions');

@@ -8,11 +8,7 @@ in ADRs stay valid.
 | --- | --- | --- | --- |
 | 1 | Heartbeat "large gap" threshold (the interval starts at 60 s, ADR-0016) | ADR-0007, ADR-0016 | Needs testing with real usage |
 | 8 | Client-only global state library (if ever needed) | ADR-0009 | None until needed |
-| 13 | Upper bound for a room's member limit | ADR-0012, 0006 | Owners choose the limit; what is the maximum allowed value? |
-| 14 | What happens if an owner lowers the limit below the current member count? | ADR-0012 | E.g. refuse the change, or allow it and only block new joins |
-| 15 | Per-user room limit (how many rooms one user can join or own) | ADR-0014, 0006, ADR-0017 | Each room is one Presence channel for the user. Supabase free plan allows 100 channels per connection — a hard ceiling |
-| 26 | Should rooms have a cooperative weekly goal (total or shared time target) with no penalty? | ADR-0005, PRODUCT_RESEARCH.md | **Proposed: yes, optional per room.** Builds on room total/shared time; avoids collective punishment (Forest group focus) |
-| 27 | Should rooms show a ranking of members by study time? | ADR-0005, PRODUCT_RESEARCH.md | **Proposed: no ordered ranking.** YPT ranks users; ranking adds pressure among friends. Per-member time is already shown |
+| 26 | Should rooms have a cooperative weekly goal (total or shared time target) with no penalty? | ADR-0005, PRODUCT_RESEARCH.md | **Proposed: yes, optional per room.** Builds on room total/shared time; avoids collective punishment (Forest group focus). **Not in Phase 3** (user decision, task 046-v2, K5); revisit later |
 | 28 | Ambient sounds and visual themes (as in Flocus)? | PRODUCT_RESEARCH.md | **Proposed: later, low priority** |
 | 32 | Before public release: review privacy and legal requirements, including the age policy | CURRENT_STATE, ADR-0031 | **Needed in Phase 5** (P5-09), before the public launch (ADR-0031) |
 | 48 | How does removing a member prevent rejoining: a ban record or a link rotation? | ADR-0014, ADR-0023, ADR-0031 | **Deferred (user decision); needed in Phase 5** (P5-07), before the public launch. No table is designed for it in `DATABASE.md`. Since all members see the link (ADR-0023), rotation alone does not keep a removed user out |
@@ -73,3 +69,8 @@ removed later (task 006).
 rooms, no deletion notification). Some answers changed during the discussion; ADR-0014
 holds the final rules: the creator role can be handed over at any time (and must be when
 leaving), empty rooms are deleted, and only the creator-role holder can delete a room.
+#13, #14, #15 → ADR-0038 (decided by the user in task 046-v2, accepted in task 047: member limit 1–20, lowering below the
+member count refused, at most 10 open memberships per user). #27 → UI_UX.md §2.6 (task 046-v2: no ordered
+ranking; online first, then by display name).
+#86, #87 → ADR-0039 (task 047: roommates read only the active session; live shared time from the overlap of
+currently active sessions only).

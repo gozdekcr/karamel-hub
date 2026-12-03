@@ -46,7 +46,7 @@ be done in Phase 1, or 🚀 before public launch) · **Accepted limitation** (kn
 | R2 | `session_details` readable by roommates | Courses, tasks and mode leak to the room (breaks ADR-0006) | Self-only read; no roommate policy. Private data lives only in this table (table split) | ADR-0006, ADR-0016; DATABASE.md §1.2, §4 | High | Covered |
 | R3 | `user_settings` readable by others | Goals, timezone, language leak | Self-only read and update | ADR-0025; DATABASE.md §4 | High | Covered |
 | R4 | `profiles` gains private columns later | RLS filters rows, not columns, so any new column is visible to roommates | `profiles` holds only the username and the display name; new private fields go to `user_settings`; a pgTAP test fixes its columns | ADR-0016, ADR-0025, ADR-0033 (invariant in CLAUDE.md) | Medium | Covered (P1-04 test) |
-| R5 | `sessions` / `session_pauses` readable outside shared rooms | Strangers or former roommates see when someone studies | Roommate read only for sessions overlapping a membership interval in a room the reader is currently in | ADR-0014; DATABASE.md §4 note 1 | High | Covered (partial-overlap limitation: §2.1) |
+| R5 | `sessions` / `session_pauses` readable outside shared rooms | Strangers or former roommates see when someone studies | Roommate read only for the **active** session (and its pauses) of a current roommate; statistics as minutes from SQL (task 047) | ADR-0014, ADR-0039; DATABASE.md §4 note 1 | High | Covered (P3-01 test) |
 | R6 | `rooms` (with `invite_token`) readable by non-members | Anyone gets the link and joins | Read only for current members; joining goes through `join_room` with the token | ADR-0014, ADR-0023; DATABASE.md §4 | High | Covered |
 | R7 | `room_messages` read or written by non-members, or written as another user | Chat leaks, or messages appear under someone else's name | Read and insert only for current members; insert must have `user_id = auth.uid()`; `created_at` is set by the database, not the client | ADR-0006; DATABASE.md §1.4, §4 | High | Covered (Phase 1: force `created_at`) |
 | R8 | Gamification rows (`user_cats`, `user_items`, `user_achievements`, `coin_transactions`) written directly | Free coins or items for **another** user; own coins are not a threat | Self-only read; no direct writes; only database functions write | ADR-0008, ADR-0024; DATABASE.md §4 | Medium | Covered |
@@ -76,6 +76,7 @@ be done in Phase 1, or 🚀 before public launch) · **Accepted limitation** (kn
 | T3 | Broadcast left open | Members (or others) send arbitrary messages on the channel | No Broadcast policies, so Broadcast is denied (ADR-0006: Broadcast is not used) | ADR-0006 | Medium | Covered |
 | T4 | Postgres Changes leak rows | Subscribers receive rows they cannot read | Supabase: records are "sent only to clients who are allowed to read them based on your RLS policies"; only tables in DATABASE.md §6 are published; `session_details`, `heartbeats` and other private tables are not | DATABASE.md §6 | High | Covered |
 | T5 | Removed member keeps Presence | Sees who is online until the token expires | Authorization is checked on connect and cached until the JWT expires (Supabase) | ADR-0017 | Low | Accepted limitation (§2.3) |
+| T7 | A member fakes Presence (a key or payload of another member; task 046-v2) | Another member of the same room looks online | Honest clients track only their own `auth.uid()` as the key; the UI ignores names in the payload; "studying" comes from session rows, not Presence | ADR-0017 | Low | Accepted limitation (§2.6) |
 | T6 | Realtime quota exhausted (free plan 2M messages/month) by spam | App stops updating live | Only a few tables published; heartbeats not published (ADR-0016) | ADR-0016, ADR-0017 | Low · 🚀 | Covered for friends; see S1 |
 
 ### 1.4 Invite links
@@ -85,7 +86,7 @@ be done in Phase 1, or 🚀 before public launch) · **Accepted limitation** (kn
 | I1 | Guessable token | Strangers join rooms | Token = **32 bytes** from `gen_random_bytes` (pgcrypto, "cryptographically strong random bytes"), URL-safe encoded (ADR-0027). Not a UUID: PostgreSQL documents `gen_random_uuid` as version 4 (random) but does not say "cryptographically" on the pages read | ADR-0014, ADR-0027; DATABASE.md §1.4 | Medium | Covered (pgcrypto checked in Phase 1) |
 | I2 | Link shared further by a member | Unwanted people join | Intended: all members may share (ADR-0023). Owners regenerate the link; the old link stops at once; owners remove members; member limit | ADR-0012, ADR-0014, ADR-0023 | Low | Covered |
 | I3 | Removed member rejoins with a re-shared link | Removal does not keep someone out | Deferred decision (#48) | ADR-0023 | Low · 🚀 | Accepted limitation (§2.2) |
-| I4 | Token leaks from the URL (browser history, `Referer` header, screenshots) | Someone outside the group finds the link | 🚀 Remove the token from the address bar after it is read and send no referrer from the join page, with hosting (#9) | ADR-0027 | Low · 🚀 | Open (🚀) |
+| I4 | Token leaks from the URL (browser history, `Referer` header, screenshots) | Someone outside the group finds the link | Remove the token from the address bar after it is read — **brought forward to P3-06** (`/invite/<token>`, task 046-v2 K12); no referrer: `Referrer-Policy: no-referrer` is already sent (task 031) | ADR-0027 | Low | Open (P3-06) |
 | I5 | Token brute force through `join_room` | Strangers find a room | 256-bit tokens make guessing impractical (I1); no rate limit needed for this | — | Low | Covered (ADR-0027) |
 
 ### 1.5 Keys and configuration
@@ -103,7 +104,7 @@ be done in Phase 1, or 🚀 before public launch) · **Accepted limitation** (kn
 | # | Threat | Impact | Mitigation | Covered by | Priority | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | X1 | Script in a chat message, display name, room name or course name | Session token stolen from the browser, actions as the victim | React escapes values in JSX by default ("React DOM escapes any values embedded in JSX"). User text is always rendered as text; **`dangerouslySetInnerHTML` is never used for user content** (React: risk of XSS "if it's based on user data"). Links in chat are plain text | ADR-0019 | High | Open (Phase 1 rule) |
-| X2 | Oversized or malformed input | Broken layout, large rows, Realtime load | Zod validates input in `data/` before it is sent (ADR-0015); the database enforces length limits: display name 1–30, room name 1–50, message 1–1,000 characters (#53) | ADR-0015; DATABASE.md §3 | Medium | Covered |
+| X2 | Oversized or malformed input | Broken layout, large rows, Realtime load | Zod validates input in `data/` before it is sent (ADR-0015); the database enforces length limits: display name 1–30, room name 1–50, message 1–500 characters (#53; 500 since task 046-v2) | ADR-0015; DATABASE.md §3 | Medium | Covered |
 | X3 | Client-side validation bypassed (direct API calls) | Invalid data stored | Zod is a convenience; the database `CHECK` constraints and function checks are the real limits | DATABASE.md §3 | Medium | Covered |
 | X4 | Missing browser security headers (Content-Security-Policy, etc.) | XSS has more impact (the session is in localStorage); clickjacking | Done before the first deploy (task 031, brought forward from P5-08): `dist/_headers` generated at build time by `securityHeaders.ts` — CSP (`'self'` only, plus the build's Supabase URL over https and wss, self-hosted fonts, `frame-ancestors 'none'`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`. The e2e suite runs on a production build with these headers (`npm run test:e2e:preview`, also in CI) and every test fails on a `securitypolicyviolation` event (`e2e/fixtures.ts`, task 032); `tools/check-bundle.mjs` checks the file. No `'unsafe-eval'`: Zod runs without its JIT (`z.config({ jitless: true })`, `src/data/zodConfig.ts`, task 032) | ADR-0027; OPEN_QUESTIONS #9 | Low | Covered (check on the deployed app: DEPLOYMENT.md §5) |
 
@@ -113,7 +114,7 @@ be done in Phase 1, or 🚀 before public launch) · **Accepted limitation** (kn
 | --- | --- | --- | --- | --- | --- | --- |
 | S1 | Chat or RPC spam. The Supabase rate-limit page covers only Auth endpoints; no default limit for database requests was found **[not verified]** | Annoyance, Realtime quota use, database load | Friend group: no limit. 🚀 Per-user limits in the database (e.g. messages per minute), which means chat inserts move into a function | ADR-0027 | Low · 🚀 | Open (🚀) |
 | S2 | Mass sign-ups or sign-in attempts | Fake accounts, password guessing | Supabase Auth limits per IP by default (e.g. sign-up/sign-in "30 requests per 5 minutes"; token endpoint 150 per 5 minutes). Passwords: at least 8 characters with a letter and a digit, "Secure password change" on (task 031; the same rules in Zod and `config.toml`). 🚀 Review bot protection and leaked-password protection (Pro plan) before launch | ADR-0027; Supabase rate-limit docs | Low · 🚀 | Covered for friends; Open (🚀) |
-| S3 | Room creation or join spam | Many rooms or channels per user | Upper bound for the member limit (#13) and a per-user room limit (#15) are still open | ADR-0012, ADR-0017 | Low · 🚀 | Open (#13, #15) |
+| S3 | Room creation or join spam | Many rooms or channels per user | Member limit 1–20 and at most 10 open memberships per user, checked in the database (task 046-v2) | ADR-0012, ADR-0017, ADR-0038 | Low · 🚀 | Open (P3-02, P3-03) |
 | S4 | Accounts with someone else's email (no verification) | Impersonation by email address | Friend group: email confirmation **off** (ADR-0027), because the built-in email service "will refuse to deliver messages to addresses that are not part of the project's team" and sends about 2 per hour; 🚀 before launch — custom SMTP and confirmation **on**. Supabase warns: "Do not disable email confirmations under pressure" | ADR-0027 | Low · 🚀 | Accepted for friends; Open (🚀) |
 | S5 | Display name impersonation (a friend picks another friend's name) | Confusion inside a room | Friends know each other; not handled | — | Low | Accepted (not listed in §2; social, not technical) |
 | S6 | A stranger finds the URL and signs up during the friend stage | An unknown account with an unconfirmed email (it sees only its own data; rooms need an invite link) | The URL is shared with friends only; once they have signed up, the user turns off new sign-ups on the hosted project (Supabase dashboard, Auth settings). The CLI's `config.toml` documents the switch (`enable_signup`): "Existing users can still sign in." Sign-ups reopen only in Phase 5, with email confirmation | ADR-0031 | Medium | Open (P1-03b, P1-14) |
@@ -135,7 +136,10 @@ be done in Phase 1, or 🚀 before public launch) · **Accepted limitation** (kn
 Known gaps that are acceptable for the friend-group stage. Each is a design consequence,
 not a bug.
 
-### 2.1 Session times outside a membership interval can be visible
+### 2.1 Session times outside a membership interval can be visible — no longer applies
+
+**Resolved in task 047 (ADR-0039, K17):** roommates read only the running session; finished
+sessions reach them only as minutes from a SQL function. The text below is kept as history.
 
 RLS filters whole rows, not parts of rows (ADR-0016). A roommate can read a session that
 **overlaps** a membership interval (DATABASE.md §4, note 1). If a session started before
@@ -194,6 +198,20 @@ been created (verified on the local stack, task 030). No other user's data is in
 - **If it must be fixed later:** `private.handle_new_user` raises one generic error for any
   invalid metadata.
 
+### 2.6 A member can fake their own Presence payload (T7)
+
+Presence lets a client track any payload, and the presence key is also chosen by the
+client. A member of a room could therefore make another member of that room look online
+(or show a wrong name). Honest clients set the key to their own `auth.uid()` and the UI
+ignores names in the payload, so only a deliberately modified client can do this, and
+only inside a room the faker belongs to.
+
+- **Why accepted:** decided by the user in task 046-v2; only members of the same room are
+  affected, and they are friends. "Studying" is not affected: it comes from session rows
+  (RLS), not from Presence.
+- **Whether** a policy on `realtime.messages` can tie the presence key to `auth.uid()` is
+  checked in P3-04 **[not verified]**.
+
 ---
 
 ## 3. Phase 1 security checklist (pgTAP)
@@ -231,9 +249,16 @@ signed-in user, as a second user, and as `anon`.
       `user_timezone`, `daily_study_seconds`, `streak` not executable by `PUBLIC`, `anon`
       or `authenticated`, and a call as `authenticated` fails with `42501`); the API
       functions in `public` are granted one by one and tested in their own files.
+      **Exception (task 046-v2, K15; from P3-01):** the RLS helpers in `private` that room
+      policies call may be executable by `authenticated`, only if they take no parameter
+      for the user being checked (the caller is always `auth.uid()`), return only a
+      boolean about the caller, and are listed by name in a pgTAP test that fails when any
+      other `private` function becomes executable by `authenticated`. **Implemented in
+      P3-01 (task 048):** `private.is_room_member`, `private.shares_room_with`; the list
+      and a probe are in `whole_schema_security_test.sql`.
 - [ ] RLS helper functions and the reward check live in the non-exposed schema (F4, ADR-0027).
-      So far every helper is in `private` and not executable (tested); the reward check
-      comes in Phase 4.
+      Every helper is in `private`; only the two K15 RLS helpers are executable (tested,
+      task 048); the reward check comes in Phase 4.
 - [ ] The Realtime publication contains exactly the tables in DATABASE.md §6 (T4).
 
 ### 3.2 Table access (DATABASE.md §4)
@@ -241,17 +266,20 @@ signed-in user, as a second user, and as `anon`.
 - [ ] `user_settings`, `session_details`, `heartbeats`, `courses`, `tasks`, `user_cats`,
       `user_items`, `user_achievements`, `cat_equipment`, `coin_transactions`: another
       user reads **zero** rows (R2, R3, R8).
-- [ ] `profiles`: a roommate reads the username and display name; a stranger and a former roommate read
-      nothing (R4, ADR-0014).
-- [ ] `sessions`, `session_pauses`: a roommate reads sessions overlapping the owner's
-      membership interval; not sessions from after the owner left or before they joined;
-      a stranger reads nothing (R5).
-- [ ] `rooms`: a non-member cannot read the row or its `invite_token` (R6).
-- [ ] `room_memberships`: current members read the room's rows, former members' rows
-      included; others read nothing.
-- [ ] `room_messages`: a non-member cannot read or insert; a member cannot insert with
+- [x] `profiles`: a roommate reads the username and display name; a stranger and a former roommate read
+      nothing (R4, ADR-0014). `created_at` is not readable through the API (task 048,
+      `rooms_rls_test.sql`).
+- [x] `sessions`, `session_pauses`: a current roommate reads only the owner's **active**
+      session and its pauses; no finished session; a former roommate and a stranger read
+      nothing (R5, ADR-0039, task 047). Tested in task 048, also that an ended session
+      disappears at once and that `session_details` stays unreadable.
+- [x] `rooms`: a non-member cannot read the row or its `invite_token` (R6). Task 048.
+- [x] `room_memberships`: current members read the room's **open** rows (former members'
+      rows not, task 048-v2, Q3); a user reads their own rows, also after leaving or being
+      removed (task 046-v2, K6); others read nothing. Task 048.
+- [x] `room_messages`: a non-member cannot read or insert; a member cannot insert with
       another `user_id`; `created_at` cannot be set by the client; nobody can update or
-      delete (R7, #54).
+      delete (R7, #54). Task 048: `user_id` has no insert grant (default `auth.uid()`).
 - [ ] Direct insert, update or delete is refused on every table marked "nobody" in §4 of
       DATABASE.md, including `sessions`, `coin_transactions` and the catalog (R8, R10).
 - [ ] `cat_equipment`: cannot reference a cat or item the user does not own, or an item in

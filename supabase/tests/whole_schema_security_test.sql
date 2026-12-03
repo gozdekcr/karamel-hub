@@ -1,10 +1,11 @@
 -- Whole-schema security checks (SECURITY.md §3.1, task 045): every security definer function
 -- in public and private has search_path = '' (F2); anon has no privilege on any table, view or
 -- sequence there (R11), and can execute no function but public.is_username_available (F3,
--- ADR-0033). They cover every later object automatically. Probe objects show that each check
--- really finds a violation. Everything is rolled back.
+-- ADR-0033); authenticated can execute only the K15 RLS helpers in private (task 048). They
+-- cover every later object automatically. Probe objects show that each check really finds a
+-- violation. Everything is rolled back.
 begin;
-select plan(11);
+select plan(14);
 
 -- F2: security definer functions whose search_path is not exactly empty. `set search_path =
 -- ''` is stored in pg_proc.proconfig as `search_path=""`.
@@ -38,6 +39,14 @@ create temporary view functions_anon_can_execute as
   where n.nspname in ('public', 'private')
     and has_function_privilege('anon', p.oid, 'execute');
 
+-- K15: private functions authenticated can execute.
+create temporary view private_functions_authenticated_can_execute as
+  select p.oid::regprocedure::text as name
+  from pg_proc p
+  join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'private'
+    and has_function_privilege('authenticated', p.oid, 'execute');
+
 -- The current schema ----------------------------------------------------------------------
 select ok(
   (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -54,6 +63,17 @@ select is_empty('select name from relations_open_to_anon',
 select results_eq('select name from functions_anon_can_execute',
   $$values ('is_username_available(text)')$$,
   'anon can execute only public.is_username_available');
+-- K15 (task 046-v2, P3-01 in task 048): authenticated can execute exactly these RLS helpers in
+-- private, which policies call; every other private function stays closed.
+select set_eq('select name from private_functions_authenticated_can_execute',
+  array['private.is_room_member(uuid)', 'private.shares_room_with(uuid)'],
+  'authenticated can execute only the K15 RLS helpers in private');
+select is_empty($$
+  select p.oid::regprocedure::text from pg_proc p
+  where p.oid in ('private.is_room_member(uuid)'::regprocedure, 'private.shares_room_with(uuid)'::regprocedure)
+    and not (p.prosecdef and p.provolatile = 's' and p.pronargs = 1
+      and p.proconfig @> array['search_path=""'])
+$$, 'the K15 helpers are security definer, stable, with one argument and an empty search_path');
 
 -- The checks really find violations -------------------------------------------------------
 create function public._probe_no_path() returns int language sql security definer as 'select 1';
@@ -87,6 +107,13 @@ grant execute on function public._probe_invoker() to anon;
 select set_eq('select name from functions_anon_can_execute',
   array['is_username_available(text)', '_probe_invoker()'],
   'the function check reports a function granted to anon');
+
+create function private._probe_helper() returns boolean language sql stable security definer
+  set search_path = '' as 'select true';
+grant execute on function private._probe_helper() to authenticated;
+select set_eq('select name from private_functions_authenticated_can_execute',
+  array['private.is_room_member(uuid)', 'private.shares_room_with(uuid)', 'private._probe_helper()'],
+  'the K15 check reports a new private function granted to authenticated');
 
 select * from finish();
 rollback;

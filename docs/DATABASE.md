@@ -50,6 +50,12 @@ Labels: **[not verified]** = a technical assumption to check in Phase 1.
   what the access table (§4) needs, e.g. `grant select, insert, update, delete on table
   public.<table> to authenticated`; RLS then decides the rows. Each API function (§5) gets
   `grant execute … to authenticated`. `anon` gets nothing.
+- **RLS is for security, not a filter** (task 049). Every query that reads the user's own
+  data carries an explicit user filter (`.eq('user_id', await requireUserId())`, helper in
+  `src/data/currentUser.ts`), also where RLS allows only the user's own rows today: a later
+  policy may open the table to others, as P3-01 did for `profiles`, `sessions` and
+  `session_pauses` (roommates). Unit tests with the fake client
+  (`src/data/testing/fakeSupabase.ts`, `src/data/ownDataFilters.test.ts`) check the filter.
 
 ---
 
@@ -62,7 +68,9 @@ Nullable: **no** = `NOT NULL`, **yes** = may be `NULL`.
 #### `profiles` — public part of a user (ADR-0025, ADR-0033, ADR-0014)
 
 Holds **only the username and the display name**. Room members can read it; former members
-and strangers cannot (ADR-0014: you see another user only if you share a room).
+and strangers cannot (ADR-0014: you see another user only if you share a room). Through
+the API, everyone reads only `user_id`, `username` and `display_name` (column grant);
+`created_at` is not readable (task 048-v2).
 
 | Column | Type | Nullable | Notes |
 | --- | --- | --- | --- |
@@ -178,10 +186,10 @@ private. Both are owner-only; a session's private details hold an optional cours
 | Column | Type | Nullable | Notes |
 | --- | --- | --- | --- |
 | `id` | `uuid` | no | PK. Never used in invite links (ADR-0014) |
-| `name` | `text` | no | Required, 1–50 characters (#53) |
-| `member_limit` | `int` | no | Chosen by the creator, changed by owners (ADR-0012); `> 0`. Upper bound open (#13) |
+| `name` | `text` | no | Required, 1–50 characters after trimming (#53; trigger `rooms_before_write`) |
+| `member_limit` | `int` | no | Chosen by the creator, changed by owners (ADR-0012); **1–20**, default 10 in the form (ADR-0038, task 046-v2) |
 | `creator_id` | `uuid` | no | The creator-role holder (ADR-0014). FK → `auth.users.id` |
-| `invite_token` | `text` | no | Secret, unguessable; unique. Replaced on regeneration (ADR-0014) |
+| `invite_token` | `text` | no | Secret, unguessable; unique. Replaced on regeneration (ADR-0014). 43 base64url characters = 32 random bytes, 256 bits (`CHECK`, task 048) |
 | `created_at` | `timestamptz` | no | |
 
 `creator_id` has no `on delete cascade`: account deletion hands the role over first
@@ -198,7 +206,7 @@ Each row is one membership interval. A user who leaves and rejoins has several r
 | `user_id` | `uuid` | no | FK → `auth.users.id`, on delete cascade (ADR-0026) |
 | `role` | `text` | no | `owner` or `member` (ADR-0014). Meaningful only while the row is open |
 | `joined_at` | `timestamptz` | no | Server time |
-| `left_at` | `timestamptz` | yes | `NULL` = current member |
+| `left_at` | `timestamptz` | yes | `NULL` = current member. `left_at >= joined_at`; equal is an empty interval, counted as 0 (task 048-v2, Q2) |
 
 How a removed member is kept from rejoining is **deferred** (#48); no table is designed
 for it.
@@ -209,11 +217,14 @@ for it.
 | --- | --- | --- | --- |
 | `id` | `uuid` | no | PK |
 | `room_id` | `uuid` | no | FK → `rooms.id`, on delete cascade (ADR-0014) |
-| `user_id` | `uuid` | no | Author; FK → `auth.users.id`, on delete cascade (ADR-0026) |
-| `body` | `text` | no | User content, not translated. 1–1,000 characters (#53) |
-| `created_at` | `timestamptz` | no | default `now()` |
+| `user_id` | `uuid` | no | Author; FK → `auth.users.id`, on delete cascade (ADR-0026). Default `auth.uid()`; the client cannot send it (no insert grant on the column, task 048-v2, Q4) |
+| `body` | `text` | no | User content, not translated. **1–500 characters** (task 046-v2, K11; was 1–1,000 in #53) |
+| `created_at` | `timestamptz` | no | Server time: the trigger `room_messages_before_insert` sets `now()` and trims `body` (SECURITY.md R7) |
 
 Current members see the room's whole history, including messages from before they joined.
+**This is deliberate (task 048-v2).** A former member reads none of it, their own messages
+included. The client loads the latest 50 and older ones on request (index `(room_id,
+created_at desc, id desc)`, UI round 1, U12).
 Messages cannot be edited or deleted in the first version (#54).
 
 ### 1.5 Gamification catalog (ADR-0020, ADR-0021, ADR-0024)
@@ -488,12 +499,16 @@ message (ADR-0011, ADR-0016). The edit functions turn it into the code `session_
 | Rule | How | Protects |
 | --- | --- | --- |
 | Invite token is unique | Unique constraint on `rooms.invite_token` | ADR-0014 |
-| Member limit is positive | `CHECK (member_limit > 0)` | ADR-0012 |
-| A user has at most one open membership per room | Partial unique index on `room_memberships(room_id, user_id)` where `left_at IS NULL` | ADR-0014 |
+| Member limit is 1–20 | `CHECK (member_limit between 1 and 20)` | ADR-0012, ADR-0038 |
+| A room never has more members than its limit, also when the limit changes | `set_member_limit` refuses a value below the current member count (`member_limit_below_count`) | ADR-0038 |
+| A user has at most 10 open memberships | `create_room`, `join_room` (`room_limit_reached`), under a per-user lock | ADR-0038 |
+| A user has at most one open membership per room | Partial unique index on `room_memberships(room_id, user_id)` where `left_at IS NULL`. The exclusion constraint below refuses a second open row first (`23P01`: two open intervals overlap); the index also serves lookups (task 048) | ADR-0014 |
 | A user's membership intervals in one room never overlap | Exclusion constraint: `room_id` and `user_id` with `=`, `tstzrange(joined_at, left_at)` with `&&` | ADR-0005 (clipping never double counts) |
 | `role` is `owner` or `member` | `CHECK` | ADR-0014 |
+| A membership never ends before it starts | `CHECK (left_at is null or left_at >= joined_at)` | ADR-0005 (task 048-v2, Q2) |
+| Room name 1–50 and message body 1–500 characters after trimming; a message's time is the server's | `CHECK`s + triggers `rooms_before_write`, `room_messages_before_insert` | #53, K11, R7 |
 | Room never exceeds its limit | Function `join_room`, with the room row locked (`FOR UPDATE`) so two joins at once cannot both pass | ADR-0012 |
-| Exactly one creator-role holder, always a current owner | `rooms.creator_id NOT NULL`; that the holder is a current owner is checked by every role function | ADR-0014 |
+| Exactly one creator-role holder, always a current owner | `rooms.creator_id NOT NULL` (one column, so at most one holder); that the holder is an open owner is checked **at commit** by the deferred constraint triggers `rooms_creator_is_owner` and `room_memberships_creator_is_owner` (`private.check_room_creator`, error `room_creator_not_owner`; a room deleted in the same transaction is skipped, so its cascade passes; task 048-v2, Q1), and by every role function | ADR-0014 |
 | The creator-role holder cannot be removed or demoted | Functions `remove_member`, `set_owner_role` | ADR-0014 |
 | A room with no members does not exist | Function `leave_room` / `delete_account` deletes the room when the last member leaves | ADR-0014 |
 
@@ -524,7 +539,7 @@ message (ADR-0011, ADR-0016). The edit functions turn it into the code `session_
 | --- | --- | --- |
 | Goals are in range when set | `CHECK (daily_goal_minutes IS NULL OR daily_goal_minutes BETWEEN 1 AND 1440)` (a day) and `CHECK (weekly_goal_minutes IS NULL OR weekly_goal_minutes BETWEEN 1 AND 10080)` (a week), same constraint names as P1-04's `> 0` checks, replaced by migration `goal_bounds` (P2-03, task 036; task 033-v2, K4). Zod repeats the bounds (`DAILY_GOAL_MAX`, `WEEKLY_GOAL_MAX`). pgTAP: `goals_test.sql` | ADR-0025 |
 | Language is supported | `CHECK (language IN ('tr', 'en'))` | ADR-0010 |
-| Text lengths | `CHECK` on character length: display name 1–30, room name 1–50, chat message 1–1,000; course name 1–50, task title 1–200 (task 022; trimmed by a trigger) | #53 |
+| Text lengths | `CHECK` on character length: display name 1–30, room name 1–50, chat message 1–500 (task 046-v2); course name 1–50, task title 1–200 (task 022; trimmed by a trigger) | #53 |
 | Course names unique per user | Unique index on `courses(user_id, lower(name))`, archived courses included. Known limitation: `lower()` is not Turkish-aware (`İ`, OPEN_QUESTIONS #84) | task 022 |
 | A task's course is the user's own | Composite FK `tasks(course_id, user_id)` → `courses(id, user_id)` (an FK ignores RLS, so `course_id` alone would accept another user's course) | #49, ADR-0006 |
 | Timezone is a valid IANA name | Trigger checking `pg_timezone_names` (a `CHECK` cannot look up time zones) | ADR-0010, ADR-0022 |
@@ -558,7 +573,7 @@ Who can do what with **direct table access** through the Supabase API. Everythin
 | `courses` ² | self | self | self | self |
 | `tasks` ² | self | self | self | self |
 | `rooms` | room member | nobody (`create_room`) | nobody (`set_member_limit`, `regenerate_invite_link`, `transfer_creator_role`) | nobody (`delete_room`) |
-| `room_memberships` | room member ³ | nobody (`create_room`, `join_room`) | nobody (role and leave functions) | nobody |
+| `room_memberships` | room member ³; self (own rows, task 046-v2 K6) | nobody (`create_room`, `join_room`) | nobody (role and leave functions) | nobody |
 | `room_messages` | room member, whole history (#54) | room member, as self | nobody (#54) | nobody (#54) |
 | `cats`, `items`, `achievements` | signed-in | nobody (migrations) | nobody (migrations) | nobody (migrations) |
 | `user_cats` | self | nobody (reward functions) | nobody | nobody |
@@ -568,15 +583,17 @@ Who can do what with **direct table access** through the Supabase API. Everythin
 | `coin_transactions` | self | nobody (reward and shop functions) | nobody | nobody |
 | `realtime.messages` (Presence) | room member, for the room's private channel (ADR-0017) | room member (track own presence) | — | — |
 
-1. A roommate can read a session (and its pauses) whose user has a membership interval in
-   a room where the reader is currently a member, **and** the session overlaps that
-   interval. So sessions from after someone left, or from before they joined, are not
-   visible. Former members' sessions inside their old intervals stay readable, because
-   room totals include them (ADR-0005, ADR-0014); their profile is not readable, so they
-   appear as "former member". RLS filters whole rows, so a session that only partly
-   overlaps an interval is visible in full (§8).
+1. **Since task 047 (ADR-0039, K17):** a roommate can read only the **active** session
+   (`ended_at is null`) of a user who is **currently** a member of a room where the reader
+   is currently a member, and the pauses of that session. Finished sessions of others are
+   never readable; room statistics come from a SQL function as minutes (ADR-0039). Former
+   members' sessions are not readable at all. (Before task 047 the design let roommates
+   read every session overlapping a shared membership interval.)
 2. Courses and tasks are owner-only (#49).
-3. Includes former members' rows, needed to clip time to membership intervals (ADR-0005).
+3. **Since task 048 (Q3):** only the **open** rows of the reader's rooms; former members'
+   rows are not readable by other members (statistics come from SQL, ADR-0039).
+   A user also reads their **own** rows, also after leaving or being removed, so the
+   Realtime update that closes their membership reaches them (task 046-v2, K6).
 
 All gamification data (cats, equipped items, coins) is visible **only to its owner** in the
 first version (#55).
@@ -822,11 +839,11 @@ the slot.
 
 | Function | Input | What it does | Checks |
 | --- | --- | --- | --- |
-| `create_room` | `name`, `member_limit` | Inserts the room with a new random token, `creator_id = caller`; inserts the caller's membership as `owner`; runs the `rooms_joined` check (creating counts, ADR-0021) | Valid limit (upper bound #13) |
+| `create_room` | `name`, `member_limit` | Inserts the room with a new random token, `creator_id = caller`; inserts the caller's membership as `owner`; runs the `rooms_joined` check (creating counts, ADR-0021) — **from Phase 4** (K10) | Limit 1–20 (ADR-0038); the caller has fewer than 10 open memberships (`room_limit_reached`) |
 | `get_invite_room_name` | `invite_token` | Returns only the room's name for a valid token, for the invite confirmation screen (UI_UX.md #73) | Caller is signed in; a wrong token and a deleted room give the same error (SECURITY.md F7) |
-| `join_room` | `invite_token` | Locks the room; inserts a membership as `member`; runs the `rooms_joined` check | Token matches an existing room; caller is not a current member; open memberships < `member_limit` (ADR-0012). Rejoin after removal: #48 (deferred) |
+| `join_room` | `invite_token` | Locks the room; inserts a membership as `member`; runs the `rooms_joined` check — **from Phase 4** (K10) | Token matches an existing room; caller is not a current member; open memberships < `member_limit` (ADR-0012); the caller has fewer than 10 open memberships (`room_limit_reached`, per-user lock, ADR-0038). Rejoin after removal: #48 (deferred) |
 | `regenerate_invite_link` | `room_id` | Replaces `invite_token` with a new random value; the old link stops working at once | Caller is an owner |
-| `set_member_limit` | `room_id`, `member_limit` | Updates the limit | Caller is an owner; value valid (#13); lowering below the member count: #14 |
+| `set_member_limit` | `room_id`, `member_limit` | Updates the limit | Caller is an owner; value 1–20; not below the current member count (`member_limit_below_count`) (ADR-0038) |
 | `set_owner_role` | `room_id`, `user_id`, `is_owner` | Makes a member an owner, or takes the role away | Caller is an owner; target is a current member; target is not the creator-role holder when demoting |
 | `step_down` | `room_id` | Caller's role becomes `member` | Caller is an owner and not the creator-role holder |
 | `remove_member` | `room_id`, `user_id` | Sets `left_at = now()` on the target's membership | Caller is an owner; target is not the creator-role holder; target is not the caller |
@@ -889,9 +906,9 @@ comes from SQL, charts included; TypeScript only adds the live part of today.
 | **Item placement** on a cat | TS | Display-only (ADR-0024): position and size from the cat's landmarks and the item's placement columns, by the rules in the [assets README](assets/README.md#automatic-placement) (ADR-0028) |
 | **Personal statistics** (day/week/month, charts, per course) | SQL values, drawn in TS | Week and month totals = sums of SQL daily minutes. Per-course totals of a range also need day boundaries, so they come from SQL (joins `session_details`, ADR-0016; ADR-0036). Shape decided in task 037-v2 (D6), **built in task 037-v4** (migration `…_course_minutes.sql`, tests `supabase/tests/course_minutes_test.sql`): `public.get_course_minutes(p_from date, p_to date)` → `(course_id uuid, course_name text, archived boolean, study_seconds bigint, minutes int)`; the caller is `auth.uid()`, `security definer`, `search_path = ''`, `EXECUTE` for `authenticated` only, **no `private` core** (no feature needs another user's courses, ADR-0006). Range from midnight of `p_from` to midnight after `p_to` in the user's timezone, finished sessions only (K3), each session clipped to the range minus its clipped pauses, seconds summed per course then rounded down (K2). Rows only for courses with at least one whole minute (no "0 min" rows), ordered by seconds descending, one `course_id IS NULL` row ("No course") last. Errors as `get_daily_minutes`: `not_signed_in`, `invalid_date_range`, `date_range_too_long` (366 days) |
 | **Goal met** | TS | SQL daily minutes (or their weekly sum) ≥ the current goal; past days use the current goal (ADR-0025); no goal set → nothing to evaluate |
-| **Member's time in a room** | TS | Member's sessions clipped to their membership intervals (ADR-0005) |
-| **Room total time** | TS | Sum of all members' and former members' clipped time; never summed across rooms (ADR-0005) |
-| **Room shared time** (display) | TS | Sweep-line over clipped intervals: time with ≥ 2 members studying (ADR-0005) |
+| **Member's time in a room** | SQL (finished); TS (live part) | Member's sessions clipped to their membership intervals and the range, split at midnight in the **viewer's** timezone; minutes per day and in total (ADR-0005, ADR-0039, task 046-v2 K7–K9). No intervals are returned |
+| **Room total time** | SQL (finished); TS (live part) | Sum of all members' and former members' clipped time (former members without identity); never summed across rooms (ADR-0005, ADR-0039) |
+| **Room shared time** (display) | SQL (finished); TS (live part: overlaps among active sessions only, task 047 K18) | Time with ≥ 2 members studying, each clipped to their intervals (ADR-0005); the same SQL core as "Better together" (ADR-0039) |
 | **Shared time for "Better together"** | SQL | For one user and one room: time when the user and at least one other member were both studying, each clipped to their membership intervals (ADR-0021, ADR-0024) |
 
 Timezone: daily values use the user's **current** timezone from `user_settings`, past days
@@ -922,16 +939,23 @@ history grows.
 - "Better together" uses only finished sessions; checking roommates at every
   `end_session` and `edit_session` means both users get it when the second one ends
   (accepted in task 007-v2).
-- **Partial overlap visibility:** RLS shows whole rows, so a roommate can see the full
-  times of a session that only partly overlaps a membership interval (for example, a
-  session that started an hour before the user joined). Room statistics still clip it.
-  To be reviewed in `SECURITY.md`.
+- **Partial overlap visibility:** no longer applies since task 047: roommates read only
+  the active session (§4 note 1, ADR-0039). The running session's full `started_at` is
+  visible, also if it started before the reader joined (it is the "studying for …" value).
 - **Helper functions for RLS:** checks like "is the reader currently in a room with this
   user" are needed by several policies; they are written as small `security definer`
   helper functions to avoid recursive RLS on `room_memberships` (details in
   `SECURITY.md`). They live in the non-exposed schema **`private`**, created in P1-03
   (`supabase/migrations/…_database_base.sql`); `authenticated` has `USAGE` on it, and each
-  function needs its own `EXECUTE` grant.
+  function needs its own `EXECUTE` grant. **RLS helpers (task 046-v2, K15):** they may be
+  executable by `authenticated` because policies call them as the querying role, on three
+  conditions: no parameter for the user being checked (the caller is always `auth.uid()`;
+  a room id or the other user's id is allowed), they return only a boolean about the
+  caller, and the list of such functions is fixed by name in a pgTAP test (SECURITY.md
+  §3.1). **Checked in task 048:** a policy that calls a function needs the querying role's
+  `EXECUTE`. The helpers are `private.is_room_member(room_id)` and
+  `private.shares_room_with(other_user)` (open memberships only), fixed by name in
+  `supabase/tests/whole_schema_security_test.sql`.
 - **Performance:** streak and reward checks scan the user's sessions on every end or edit.
   This is fine for the expected scale (ADR-0017); indexes on `sessions(user_id,
-  started_at)` and `room_memberships(room_id)` are planned. Revisit if it becomes slow.
+  started_at)` and on the open rows of `room_memberships` (by room, by user; task 048) exist. Revisit if it becomes slow.

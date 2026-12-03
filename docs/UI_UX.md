@@ -321,9 +321,17 @@ Each screen: purpose · components · data shown. Data sources refer to
 
 - **Purpose:** see the user's rooms, create a room.
 - **Components:** room cards (name, members online, who is studying); **Create room**
-  (name 1–50 characters, member limit, #53, ADR-0012). Joining is by invite link only
+  (name 1–50 characters, member limit 1–20 with 10 pre-filled, #53, ADR-0012, ADR-0038;
+  at most 10 rooms per user, error "You are already in 10 rooms"). Joining is by invite link only
   (§3.2); there is no room search.
 - **Data:** `rooms`, `room_memberships`, Presence, active sessions.
+- **Decided in task 048 (UI round 1, report `reports/047-phase-3-ui-round-1.md` §2.1,
+  §2.2, §2.6):** route `/rooms` (U15); a card per room with name, "N of M online · K
+  studying", members / limit, and up to 4 member lines (studying, then online; each by
+  display name); rooms ordered **by name** on this page, **by activity** (studying, online,
+  rest) then name on the Home "My rooms" card (U7); Create room is a dialog (name, limit
+  1–20 pre-filled 10); after creating, the new room page opens with the invite link
+  highlighted. No live region on this page or on Home (U10).
 
 ### 2.6 Room page
 
@@ -333,21 +341,62 @@ Each screen: purpose · components · data shown. Data sources refer to
     (active session), role badges (owner, creator role). Former members are not listed by
     name (ADR-0014).
   - **Time:** per-member time in this room, **room total** and **room shared time**
-    (ADR-0005), for a week / month range. Labels explain the difference between total and
-    shared time (ADR-0005 consequence). No ordered ranking (OPEN_QUESTIONS #27 is still
-    open).
-  - **Chat:** the room's whole history (#54), newest at the bottom, 1–1,000 characters
-    (#53). Messages are plain text (SECURITY.md X1). No editing or deleting.
+    (ADR-0005), for a **Week / Month** range with ‹ ›, days in the **viewer's** saved
+    timezone (task 046-v2, K8). Values come from SQL; the running sessions' live part is
+    added in the page (ADR-0039, K7, K9; live shared time only from sessions running now, K18). Labels explain the difference between
+    total and shared time (ADR-0005 consequence). **No ordered ranking** (task 046-v2,
+    K4): members are listed studying, online, offline, each group by display name (task 048). No timeline of who studied
+    when; if wanted, it is discussed in the room page's UI round (K7).
+  - **Chat:** the room's whole history (#54; also messages from before the user joined —
+    deliberate, task 048-v2), newest at the bottom, **1–500 characters**
+    (task 046-v2, K11; was 1,000 in #53). Messages are plain text (SECURITY.md X1). No
+    editing or deleting.
   - **Invite link:** visible and copyable by every member (ADR-0023); **Regenerate** for
     owners (ADR-0014).
   - **Room actions** (ADR-0014): leave; for owners: remove a member, make or remove an
     owner, change the member limit; for the creator-role holder: hand over the role, delete
     the room. They live in a **"Room settings" panel** on the room page; **Leave** is at
     the bottom of the panel (#73).
-- **Data:** room, memberships, `profiles` of current members, roommates' sessions and
+- **Data:** room, memberships, `profiles` of current members, roommates' **running** sessions and
   pauses (time-only, ADR-0016), chat (Realtime), Presence (private channel, ADR-0017).
 - Leaving as the last member shows a warning that the room will be deleted (ADR-0014).
   Deleting the room asks for **no confirmation** and notifies nobody (ADR-0014).
+- **Decided in task 048 (UI round 1, report `reports/047-phase-3-ui-round-1.md` §2.4, §2.5,
+  §3; every value shown maps to a row of its visibility table, rows V1–V18 and R1–R4, U1):**
+  - Route `/rooms/<room id>` (U15; the room id is not a secret, RLS protects the data).
+  - **Members:** every current member, the viewer marked "(you)"; groups studying →
+    online → offline, each by display name (no ranking, K4). Status text **"Studying · 1 h
+    12 min"** (whole minutes, updated once a minute), **"Paused · …"** while the running
+    session is paused (never "break": that would reveal the mode), "Online", "Offline". A
+    member studying with the app closed still shows **Studying** (U4). Role badges as
+    words ("Owner", "Creator"). Join dates are not shown (U13).
+  - **Time card:** total, "Studied together", one row per current member **by display
+    name**, one "Former members" row if not zero; "What do these mean?" explains total vs
+    together.
+  - **Chat:** the latest **50** messages, **Load older** for more (U12); authors by display
+    name, "You" or "Former member". **Times and day separators are formatted with `Intl`
+    in the saved timezone (U8). This is display, not a day-boundary calculation:** no value
+    is grouped or counted by day in TS, so ADR-0036 (day values from SQL) is not affected
+    and no new ADR is needed. The same distinction holds for any other displayed time.
+  - **Invite link card:** **masked** with **Show** and **Copy** (U14); "Copied" as a polite
+    status.
+  - **Room settings is a dialog** (U2), its sections depend on the role (ADR-0014): limit
+    (lowest = current member count), **Make a new link** — the old link stops at once;
+    there is no "turn off invites" state (U3) — member actions, creator role, delete
+    room (last, separated, consequence written next to it, **no confirmation**, U6),
+    **Leave room** at the bottom. **Removing a member and leaving ask for confirmation**
+    (U5); the creator-role holder chooses a successor in the leave dialog; the last member
+    sees "Leaving deletes the room".
+  - **Accessibility:** one live summary under the title ("4 of 5 online · 3 studying",
+    `role="status"`), changed only when a count changes and **at most every 30 s** (U10);
+    no announcement per member; elapsed times not live. Room deleted / removed / permission
+    lost → one `role="alert"`, then focus on the heading where the user lands. Status by
+    **text and shape** (filled dot studying, ring online in the accent `#A8642A`, no mark
+    offline; the mockup's `#C9813F` dot is not used). Chat: `role="log"`, focusable scroll
+    region; **new messages from others are announced, own messages are not** (U11); a
+    **"↓ New messages"** button when scrolled up; `textarea` with label, counter "N/500" as
+    its description, **Enter** sends, **Shift+Enter** new line, focus stays in the field.
+    Destructive confirmations start on **Cancel**.
 
 ### 2.7 Karamel (dressing + shop)
 
@@ -418,6 +467,13 @@ Each screen: purpose · components · data shown. Data sources refer to
   function that returns only the name for a valid token (non-members cannot read `rooms`,
   DATABASE.md §4), so the name comes from `get_invite_room_name` (DATABASE.md §5.5,
   #73).
+- **Decided in task 048 (report `reports/047-phase-3-ui-round-1.md` §2.3):** not signed
+  in → a generic invitation **without the room name** (the name needs a signed-in call),
+  with Sign in / Create account; the confirmation adds a **privacy note**: "Members will
+  see when you are online and studying, and how long you study in this room — never what
+  you study" (U9). A wrong token, a regenerated link and a deleted room give **one**
+  message (F7); full room and the 10-room limit have their own messages on **Join**.
+  Cancel clears the stored token and goes Home.
 
 ---
 
@@ -460,8 +516,9 @@ flowchart TD
 ```
 
 - A wrong token and a deleted room give the same message (SECURITY.md F7).
-- 🚀 Before public launch, the token is removed from the address bar after it is read
-  (ADR-0027).
+- The link is **`/invite/<token>`**. The page reads the token into session storage (so it
+  survives sign-in, sign-up and the first-login steps) and **removes it from the address
+  bar** at once — brought forward from 🚀 to P3-06 (task 046-v2, K12; ADR-0027 item 6).
 - "Already a member" goes straight to the room (Claude's addition; no join is needed).
 
 ### 3.3 Study session (decided)
@@ -565,6 +622,8 @@ Errors come from database functions as codes mapped to i18n keys (ADR-0010, DATA
 | Session already active (another tab or device) | Start | "A session is already running"; the app shows that session |
 | Invalid or expired invite link | Invite flow | "This link is invalid or expired" (same for a deleted room, SECURITY.md F7) |
 | Room full (ADR-0012) | Invite flow | "This room is full" |
+| Room limit reached (`room_limit_reached`, ADR-0038) | Invite flow, Create room | "You are already in 10 rooms. Leave one to join another" |
+| Limit below the member count (`member_limit_below_count`, ADR-0038) | Room settings | Inline error; the field shows the lowest allowed value (the current member count) |
 | Not enough coins / negative balance | Karamel | Disabled Buy button with "You need to study X more minutes" (not an error dialog) |
 | Text too long (#53) | Name, room name, chat; course name, task title (task 023-v2) | Inline counter and error before sending (Zod); the database refuses it too. The counter ("12/50") is under the field, counts after trimming like the database, and is the field's description, not a live region |
 | Not allowed (e.g. a member tries an owner action after losing the role) | Room page | "You no longer have permission for this"; the page refreshes the room data |

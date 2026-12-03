@@ -1,6 +1,6 @@
 # ADR-0005: Room statistics
 
-- **Status:** Accepted
+- **Status:** Partially superseded by [ADR-0039](0039-room-statistics-from-sql.md) (room statistics computed in SQL, roommates read only the active session; the definitions here are unchanged)
 - **Date:** 2026-11-22
 
 ## Context
