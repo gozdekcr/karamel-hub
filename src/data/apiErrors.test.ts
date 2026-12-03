@@ -24,7 +24,7 @@ describe('mapApiError', () => {
     }
   })
 
-  it('maps the codes of the room functions (P3-01, P3-02)', () => {
+  it('maps the codes of the room functions (P3-01, P3-02, P3-03)', () => {
     for (const code of [
       'room_creator_not_owner',
       'invalid_room_name',
@@ -36,6 +36,13 @@ describe('mapApiError', () => {
       'not_room_owner',
       'new_creator_required',
       'new_creator_invalid',
+      'not_room_creator',
+      'invalid_role',
+      'target_is_self',
+      'member_not_found',
+      'creator_protected',
+      'creator_must_hand_over',
+      'member_limit_below_count',
     ]) {
       expect(mapApiError({ code: 'P0001', message: code })).toBe(code)
     }

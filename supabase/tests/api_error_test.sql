@@ -46,16 +46,19 @@ select results_eq(
     order by (n.nspname || '.' || p.proname) collate "C"$$,
   -- The eight callers of P2-08, five of P2-06 (task 042; delete_session raises through
   -- private.lock_finished_session only) and three of P2-07 (task 044;
-  -- add_manual_session_local raises through the functions it calls), one of P3-01 (task 048) and six of P3-02 (task 050).
+  -- add_manual_session_local raises through the functions it calls), one of P3-01 (task 048) six of P3-02 (task 050) and six of P3-03 (task 052).
   $$values
     ('private.check_room_creator'::text, true, 'search_path=""'::text, false, false),
     ('private.check_session_task_course', true, 'search_path=""', false, false),
     ('private.check_session_times', false, 'search_path=""', false, false),
+    ('private.check_target', false, 'search_path=""', false, false),
     ('private.leave_room_as', false, 'search_path=""', false, false),
     ('private.local_range', false, 'search_path=""', false, false),
     ('private.lock_active_session', false, 'search_path=""', false, false),
     ('private.lock_finished_session', false, 'search_path=""', false, false),
+    ('private.lock_room_for_creator', false, 'search_path=""', false, false),
     ('private.lock_room_for_member', false, 'search_path=""', false, false),
+    ('private.lock_room_for_owner', false, 'search_path=""', false, false),
     ('private.require_user', false, 'search_path=""', false, false),
     ('private.room_by_token', false, 'search_path=""', false, false),
     ('public.add_manual_session', true, 'search_path=""', true, false),
@@ -70,7 +73,10 @@ select results_eq(
     ('public.pause_session', true, 'search_path=""', true, false),
     ('public.regenerate_invite_link', true, 'search_path=""', true, false),
     ('public.resume_session', true, 'search_path=""', true, false),
-    ('public.start_session', true, 'search_path=""', true, false)$$,
+    ('public.set_member_limit', true, 'search_path=""', true, false),
+    ('public.set_owner_role', true, 'search_path=""', true, false),
+    ('public.start_session', true, 'search_path=""', true, false),
+    ('public.step_down', true, 'search_path=""', true, false)$$,
   'every caller uses the new helper with the expected security definer, search_path and grants');
 
 -- The error contract through the API: the same codes with P0001 -----------------------------------

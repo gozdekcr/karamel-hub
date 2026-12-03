@@ -85,7 +85,7 @@ be done in Phase 1, or 🚀 before public launch) · **Accepted limitation** (kn
 | --- | --- | --- | --- | --- | --- | --- |
 | I1 | Guessable token | Strangers join rooms | Token = **32 bytes** from `gen_random_bytes` (pgcrypto, "cryptographically strong random bytes"), URL-safe encoded (ADR-0027). Not a UUID: PostgreSQL documents `gen_random_uuid` as version 4 (random) but does not say "cryptographically" on the pages read | ADR-0014, ADR-0027; DATABASE.md §1.4 | Medium | Covered (pgcrypto checked in Phase 1) |
 | I2 | Link shared further by a member | Unwanted people join | Intended: all members may share (ADR-0023). Owners regenerate the link; the old link stops at once; owners remove members; member limit | ADR-0012, ADR-0014, ADR-0023 | Low | Covered |
-| I3 | Removed member rejoins with a re-shared link | Removal does not keep someone out | Deferred decision (#48) | ADR-0023 | Low · 🚀 | Accepted limitation (§2.2) |
+| I3 | Removed member rejoins with a re-shared link | Removal does not keep someone out | `remove_member` regenerates the link (task 052-v2, Q1 (a)); a ban record deferred (#48) | ADR-0023 | Low · 🚀 | Old link mitigated; re-shared link an accepted limitation (§2.2) |
 | I4 | Token leaks from the URL (browser history, `Referer` header, screenshots) | Someone outside the group finds the link | Remove the token from the address bar after it is read — **brought forward to P3-06** (`/invite/<token>`, task 046-v2 K12); no referrer: `Referrer-Policy: no-referrer` is already sent (task 031) | ADR-0027 | Low | Open (P3-06) |
 | I5 | Token brute force through `join_room` | Strangers find a room | 256-bit tokens make guessing impractical (I1); no rate limit needed for this | — | Low | Covered (ADR-0027) |
 
@@ -154,9 +154,10 @@ time (ADR-0005), so totals are correct; only the raw times are visible.
 
 ### 2.2 A removed member can come back (#48)
 
-How removal prevents rejoining is deferred (#48). Because all members can see and share
-the invite link (ADR-0023), a removed user can rejoin if someone gives them the link, even
-after a regeneration.
+A removal regenerates the invite link (task 052-v2, Q1 (a)), so the copy the removed user
+already has stops working at once (pgTAP and integration race I8, task 052). Because all
+members can see and share the new link (ADR-0023), a removed user can still rejoin if
+someone gives it to them; a ban record is deferred (#48).
 
 - **Why accepted:** in a friend group, removal is rare and social pressure works.
 - **Before public launch:** decide #48 (ban record or another mechanism). 🚀
