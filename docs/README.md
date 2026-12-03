@@ -14,6 +14,8 @@
 | [UI_UX.md](UI_UX.md) | Layout, screens, flows, empty and error states, visual direction. Draft for review. |
 | [design/](design/) | Visual references: the Home mockup (source and a screenshot). References only; UI_UX.md wins where they differ. |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | System diagram, layers, main flows, where each value is calculated, decision map. Draft for review. |
+| [DEVELOPMENT.md](DEVELOPMENT.md) | Local setup and every command: dev server, tests, checks, local database. |
+| [DEPLOYMENT.md](DEPLOYMENT.md) | Putting the app online for the friend group (Cloudflare, hosted Supabase). |
 | [ROADMAP.md](ROADMAP.md) | Phases 1–5 with scope, tasks, tests and acceptance criteria; Phase 0 end check. Draft for review. |
 | [TECH_RESEARCH.md](TECH_RESEARCH.md) | Open technical choices before Phase 1, with sources. Reviewed; decisions in ADR-0015 … 0019. |
 | [prompts/](prompts/) | Prompts given to Claude Code, saved per task. |

@@ -1,42 +1,57 @@
 # Karamel-hub
 
-A study & productivity web app for studying alone or together. Track your study time with
-a Pomodoro or free timer, manage courses and tasks, keep a streak, and join persistent
-study rooms that anyone with the invite link can join. Studying earns coins and unlocks cats
-you can collect and dress up.
+Karamel-hub is a web app for studying, alone or together with friends. It tracks your
+study time, shows your progress, and keeps you going with goals and a daily streak.
+For now it is open only to a small group of invited friends.
 
-**Status:** Phase 1 — Core. Sign-up, sign-in and the app layout exist; the timer and the
-other features come next ([docs/ROADMAP.md](docs/ROADMAP.md)).
+![Home: timer, goal rings, streak and study calendar](docs/screenshots/home.png)
 
-Start with [docs/README.md](docs/README.md). Visual references (the Home mockup) are in
-[docs/design/](docs/design/); the decided visual rules are in
-[docs/UI_UX.md](docs/UI_UX.md) §6, and the colour and type values in code are in
-[`src/shared/ui/tokens.css`](src/shared/ui/tokens.css).
+![Statistics: weekly chart and time per course](docs/screenshots/statistics.png)
 
-## Development
+## What you can do
 
-Requires Node.js 26 (ADR-0030).
+- Study with a timer: Pomodoro (25 + 5 min) or a free timer, pause and continue
+- Organise courses and tasks, and pick what you are working on
+- Set daily and weekly goals and watch them fill up on Home
+- Keep a streak: study at least 25 minutes a day
+- See a monthly study calendar and today's tasks at a glance
+- Check weekly and monthly statistics, per day and per course
+- Use the app in English or Turkish
+
+## Coming next
+
+- Edit past sessions and see your session history
+- Study rooms: join friends with an invite link and see each other's study time live
+- Karamel: earn coins by studying, unlock cats and dress them up with accessories
+- Achievements
+- Opening the app to everyone
+
+The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Built with
+
+React · TypeScript · Vite · Supabase (PostgreSQL, Auth, Realtime) · Cloudflare Workers
+
+## Run locally
+
+You need Node.js 26 and Docker Desktop.
 
 ```sh
-npm install                       # install dependencies
-npx playwright install chromium   # once: the browser for end-to-end tests
-npm run db:start                  # local Supabase in Docker (Docker Desktop must run)
-npx supabase status -o env        # API_URL and PUBLISHABLE_KEY for .env.local (see .env.example)
-npm run dev                       # start the app at http://localhost:5173 (needs .env.local)
-npm run typecheck                 # TypeScript
-npm run lint                      # oxlint, including the import rules
-npm test                          # Vitest unit tests
-npm run test:e2e                  # Playwright end-to-end tests (needs db:start and .env.local)
-npm run test:db                   # pgTAP database tests (needs db:start)
-npm run db:stop                   # stop the local Supabase
-npm run db:backup                 # dump the hosted data to backups/ before every db push (ADR-0030)
+npm install
+npm run db:start             # local database in Docker
+npx supabase status -o env   # copy the values into .env.local (see .env.example)
+npm run dev                  # open http://localhost:5173
 ```
+
+More detail:
+
+- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): all commands, tests and checks
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): putting the app online
+- [docs/WORKFLOW.md](docs/WORKFLOW.md): how the project is built, step by step
+- [docs/README.md](docs/README.md): every project document
 
 ## License
 
-The code is licensed under the [MIT License](LICENSE).
-
-The images under [`public/art/`](public/art/) (formerly `docs/assets/`; specification in
-[`docs/assets/README.md`](docs/assets/README.md)) are **not** covered by the MIT License.
-Copyright (c) 2026 Gözde Kacar. All rights reserved. The images were generated with
-Google Gemini.
+The code is under the [MIT License](LICENSE). The images in [`public/art/`](public/art/)
+are **not**: Copyright (c) 2026 Gözde Kacar, all rights reserved (generated with Google
+Gemini; see [docs/assets/README.md](docs/assets/README.md)).
