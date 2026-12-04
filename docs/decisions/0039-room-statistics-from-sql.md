@@ -36,6 +36,10 @@ Decided by the user in task 046-v2 (Phase 3 plan, K7, K8, K9):
    the roommate policy on `sessions` covers only rows with `ended_at is null`, and on
    `session_pauses` only the pauses of such a session. Finished sessions of others are
    never read by the client; statistics come from the function above.
+   *Note (task 053-v2, R1 (a)):* the `sessions` roommate policy also covers a session for
+   1 minute after it ends (`ended_at > now() - interval '1 minute'`), so that Realtime
+   delivers the ending update to roommates (experiment E2: without it, nothing is
+   delivered). The pauses policy is unchanged.
 8. **Live shared time = overlaps among the currently active sessions only** (task 047, K18,
    former #87). The overlap of a running session with another member's **finished** study
    is added when the running session ends (an undercount while it runs, never an

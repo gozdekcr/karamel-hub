@@ -71,9 +71,11 @@ jobs:
         run: npm ci
 
       # The local stack in Docker with this repo's migrations (ADR-0018). Only the database,
-      # Auth (gotrue), the REST API (postgrest) and the gateway (kong) are needed.
+      # Auth (gotrue), the REST API (postgrest), Realtime and the gateway (kong) are needed.
+      # Realtime runs since P3-04 (K14): the integration suite checks live delivery, and the
+      # pgTAP Realtime tests insert into realtime.messages, whose daily partitions it creates.
       - name: Start local Supabase
-        run: npx supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+        run: npx supabase start -x storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
 
       # The local stack's URL and publishable key (fixed demo values, not secrets).
       - name: Write .env.local

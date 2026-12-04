@@ -20,7 +20,8 @@ select is_empty($$
   select p.oid::regprocedure::text
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'private' and has_function_privilege('authenticated', p.oid, 'execute')
-    and p.oid not in ('private.is_room_member(uuid)'::regprocedure, 'private.shares_room_with(uuid)'::regprocedure)
+    and p.oid not in ('private.is_room_member(uuid)'::regprocedure, 'private.shares_room_with(uuid)'::regprocedure,
+                      'private.is_room_topic_member()'::regprocedure)
 $$, 'authenticated cannot execute any function in private except the K15 RLS helpers (whole_schema_security_test.sql)');
 
 -- Creation at sign-up ----------------------------------------------------------------------

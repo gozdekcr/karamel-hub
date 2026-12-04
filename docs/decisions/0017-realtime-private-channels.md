@@ -1,6 +1,6 @@
 # ADR-0017: Realtime — private channels for room Presence
 
-- **Status:** Accepted · Note: the JWT lifetime is 1 hour (ADR-0027)
+- **Status:** Partially superseded by [ADR-0040](0040-realtime-user-topic.md) (a private per-user topic with a Broadcast select for Postgres Changes) · Note: the JWT lifetime is 1 hour (ADR-0027)
 - **Date:** 2026-11-22
 
 ## Context

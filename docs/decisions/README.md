@@ -22,7 +22,7 @@ been committed yet may be edited directly. Use [0000-template.md](0000-template.
 | [0014](0014-room-model-creator-role.md) | Room model with multiple owners and a creator role | Accepted |
 | [0015](0015-frontend-libraries.md) | Frontend libraries: i18n, router, charts, validation | Partially superseded by [0037](0037-hand-written-svg-charts.md) (charts) |
 | [0016](0016-database-implementation-rules.md) | Database implementation rules: overlap constraint, room-visible data, heartbeat | Accepted |
-| [0017](0017-realtime-private-channels.md) | Realtime: private channels for room Presence | Accepted |
+| [0017](0017-realtime-private-channels.md) | Realtime: private channels for room Presence | Partially superseded by [0040](0040-realtime-user-topic.md) |
 | [0018](0018-local-development-and-testing.md) | Local development, migrations and testing | Accepted |
 | [0019](0019-react-typescript-vite.md) | React, TypeScript and Vite | Accepted |
 | [0020](0020-cat-unlocks.md) | Cat unlocks | Partially superseded by [0028](0028-first-version-catalog.md) |
@@ -45,3 +45,4 @@ been committed yet may be edited directly. Use [0000-template.md](0000-template.
 | [0037](0037-hand-written-svg-charts.md) | Hand-written SVG bar chart instead of Recharts | Accepted |
 | [0038](0038-room-limits.md) | Room limits: member limit 1–20, no lowering below the count, 10 rooms per user | Accepted |
 | [0039](0039-room-statistics-from-sql.md) | Room statistics from SQL: minutes and shared time, not intervals; roommates read only the active session | Accepted |
+| [0040](0040-realtime-user-topic.md) | Realtime: private per-user topic `user:<uid>` for Postgres Changes; Broadcast select only on one's own topic, no insert | Accepted |

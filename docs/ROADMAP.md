@@ -222,6 +222,10 @@ decisions K1–K16 taken in task 046-v2:
   **P3-03 done locally** (task 052: plan Q1–Q7 accepted in 052-v2; `remove_member`
   regenerates the invite link; migration `room_roles` not pushed, after `room_functions`).
   P3-00 postponed (task 051).
+  **P3-04 done locally** (task 053: plan R1–R6 accepted in 053-v2; experiments E1–E5; ADR-0040
+  accepted in 053-v3; migration `realtime` not pushed, after `room_roles`; CI starts Realtime,
+  K14). **Not done in task 053:** the `data/` subscriptions that update the query cache. **Proposed**
+  (waiting for the user): build them with the UI tasks P3-06/P3-07 that use them.
 
 | Task | What | Tests |
 | --- | --- | --- |

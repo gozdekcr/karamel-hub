@@ -889,6 +889,31 @@ plan's 2M messages/month.
 
 Broadcast is not used (ADR-0006).
 
+**Channels and policies (P3-04, task 053; ADR-0017, ADR-0040).** Every channel is private.
+
+| Topic | Carries | Policy on `realtime.messages` |
+| --- | --- | --- |
+| `room:<room id>` | Presence (key = own `auth.uid()`); Postgres Changes on `room_messages` and `room_memberships` filtered by `room_id` | Presence select and insert for current members (`private.is_room_topic_member()`, a K15 helper) |
+| `user:<own uid>` | Postgres Changes on `sessions`, `session_pauses` and the user's own `room_memberships` rows (removal, K6) | Broadcast select, only where the topic equals `'user:' || auth.uid()` (ADR-0040) |
+
+There is no other policy: nobody can send Broadcast, and nothing else can be inserted.
+Client rules, from the experiments of task 053:
+
+- **Publication:** subscribe only to published tables. A subscription to an unpublished
+  table makes Realtime answer "Unable to subscribe to changes", and **all** Postgres Changes
+  of that channel stop.
+- **Refused channels:** a refused channel is removed at once (`removeChannel`). A refusal
+  arrived after about 5 s locally.
+- **Using events:** an event only triggers a refetch of the affected query (R6). A delete
+  event carries only a primary key and reaches every subscriber (SECURITY §2.7), so it is
+  used only to match an id the client holds.
+- **Removal:** when its own membership row closes, the client removes the room channel and
+  refreshes the session (R5 (b)). A new token makes Realtime close channels the user can no
+  longer read.
+- **End of a session:** the roommate policy on `sessions` covers 1 minute after the end
+  (ADR-0039 item 7 note), so the ending update is delivered. The client also refetches when
+  the window regains focus.
+
 ---
 
 ## 7. Computed values

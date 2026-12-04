@@ -3,7 +3,7 @@
 -- creates rooms for constraint tests). Roommates read profiles (three columns) and only the
 -- active session and its pauses (K17); never session_details. Everything is rolled back.
 begin;
-select plan(73);
+select plan(74);
 
 -- Structure -----------------------------------------------------------------------------------
 select columns_are('public', 'rooms',
@@ -293,9 +293,15 @@ reset role;
 update public.sessions set ended_at = now() where id = '48000000-0000-0000-0002-000000000002';
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "48000000-0000-0000-0000-00000000000b", "role": "authenticated"}', true);
+select is((select count(*)::int from public.sessions where user_id = '48000000-0000-0000-0000-00000000000a'), 1,
+  'just after A''s session ends, B still reads it, so Realtime delivers the end (R1 (a), task 053)');
+select is((select count(*)::int from public.session_pauses), 0, 'but no longer its pauses');
+reset role;
+update public.sessions set ended_at = now() - interval '61 seconds', started_at = now() - interval '2 hours'
+  where id = '48000000-0000-0000-0002-000000000002';
+set local role authenticated;
 select is((select count(*)::int from public.sessions where user_id = '48000000-0000-0000-0000-00000000000a'), 0,
-  'when A''s session ends, B can no longer read it (K17)');
-select is((select count(*)::int from public.session_pauses), 0, 'nor its pauses');
+  'one minute after it ended, B can no longer read it (K17)');
 
 reset role;
 insert into public.room_memberships (room_id, user_id, role)

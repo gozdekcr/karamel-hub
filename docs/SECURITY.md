@@ -73,10 +73,10 @@ be done in Phase 1, or 🚀 before public launch) · **Accepted limitation** (kn
 | --- | --- | --- | --- | --- | --- | --- |
 | T1 | Public channels still allowed | Anyone who knows a room's channel name joins its Presence | Disable "Allow public access" in Realtime settings; clients connect with `private: true` (Supabase) | ADR-0017 | High | Open (Phase 1 setup) |
 | T2 | Presence policy too wide on `realtime.messages` | Non-members see who is online, or appear online in a room | Policies for `extension = 'presence'` only, both listen and track, allowed when `realtime.topic()` names a room the caller is currently a member of | ADR-0017; DATABASE.md §4 | High | Open (Phase 1 test) |
-| T3 | Broadcast left open | Members (or others) send arbitrary messages on the channel | No Broadcast policies, so Broadcast is denied (ADR-0006: Broadcast is not used) | ADR-0006 | Medium | Covered |
+| T3 | Broadcast left open | Members (or others) send arbitrary messages on the channel | No Broadcast insert policy, so nobody can send; Broadcast select only on the caller's own topic `user:<uid>`, matched exactly with `'user:' || auth.uid()`, needed for a channel that carries only Postgres Changes (ADR-0040). pgTAP: another user's `user:` topic and every insert except Presence on one's own room are refused | ADR-0006, ADR-0040 | Medium | Covered (P3-04) |
 | T4 | Postgres Changes leak rows | Subscribers receive rows they cannot read | Supabase: records are "sent only to clients who are allowed to read them based on your RLS policies"; only tables in DATABASE.md §6 are published; `session_details`, `heartbeats` and other private tables are not | DATABASE.md §6 | High | Covered |
 | T5 | Removed member keeps Presence | Sees who is online until the token expires | Authorization is checked on connect and cached until the JWT expires (Supabase) | ADR-0017 | Low | Accepted limitation (§2.3) |
-| T7 | A member fakes Presence (a key or payload of another member; task 046-v2) | Another member of the same room looks online | Honest clients track only their own `auth.uid()` as the key; the UI ignores names in the payload; "studying" comes from session rows, not Presence | ADR-0017 | Low | Accepted limitation (§2.6) |
+| T7 | A member fakes Presence (a key or payload of another member; task 046-v2) | Another member of the same room looks online | Honest clients track only their own `auth.uid()` as the key; the UI ignores names in the payload; "studying" comes from session rows, not Presence. A policy cannot see the key: experiment E1 (task 053-v2) | ADR-0017 | Low | Accepted limitation (§2.6) |
 | T6 | Realtime quota exhausted (free plan 2M messages/month) by spam | App stops updating live | Only a few tables published; heartbeats not published (ADR-0016) | ADR-0016, ADR-0017 | Low · 🚀 | Covered for friends; see S1 |
 
 ### 1.4 Invite links
@@ -174,8 +174,12 @@ appearing online in the room for that time.
   that "Most applications should use the default expiration time of 1 hour" and not going
   below 5 minutes. The 1-hour default is kept (ADR-0027).
 - **Why accepted:** only online/offline status, for at most one token lifetime.
-- Whether Postgres Changes re-checks RLS on every change was summarized in the technical
-  research (TECH_RESEARCH §6) but not quoted from the page **[not verified]**.
+- Postgres Changes "authorizes every event against each subscriber" (Supabase,
+  Postgres Changes page, read 2026-12-04).
+- **Shortened for honest clients (task 053-v3, R5 (b)):** when the client learns of its
+  removal (its own membership row, K6), it removes the room channel and refreshes the
+  session. Experiment E5 showed that a new token makes Realtime close the channel with "no
+  permission" and refuse a rejoin. A modified client keeps Presence until the JWT expires.
 
 ### 2.4 Whether an email is registered can be learned (S8)
 
@@ -210,8 +214,28 @@ only inside a room the faker belongs to.
 - **Why accepted:** decided by the user in task 046-v2; only members of the same room are
   affected, and they are friends. "Studying" is not affected: it comes from session rows
   (RLS), not from Presence.
-- **Whether** a policy on `realtime.messages` can tie the presence key to `auth.uid()` is
-  checked in P3-04 **[not verified]**.
+- **Checked in P3-04 (experiment E1, task 053-v2, local Realtime v2.174.5):** a policy on
+  `realtime.messages` cannot tie the presence key to `auth.uid()`. When a channel joins, the
+  policy sees only `topic` and `extension`; `payload` and `event` are empty. A member joined
+  with another member's key and tracked it. The limitation stays (R4 not applied).
+
+### 2.7 Delete events reach every subscriber of a table (R3, task 053-v3)
+
+Realtime "doesn't apply RLS policies to DELETE events" (Supabase, Postgres Changes page, read
+2026-12-04). On an RLS table, a delete event holds only the primary key.
+
+What leaks: every client subscribed to `sessions`, `session_pauses` or `room_memberships`
+receives the random UUID of a deleted row, even if it never could read that row. In
+experiment E3 (task 053-v2), a stranger received the id of a session deleted from history.
+`room_messages` rows are never deleted on their own; they go only when the room is deleted,
+which also deletes its memberships.
+
+- **Why accepted:** chosen by the user (task 053-v2, R3 (a)). Only random ids leak, with no
+  owner, time or content, plus the fact that something was deleted.
+- **Client rule:** a delete event is used only to match an id the client already holds, such
+  as its own membership ids (a deleted room). An unknown id is ignored.
+- **If it must be fixed later:** stop publishing the table, and learn about deletions by
+  refetching.
 
 ---
 
@@ -260,7 +284,9 @@ signed-in user, as a second user, and as `anon`.
 - [ ] RLS helper functions and the reward check live in the non-exposed schema (F4, ADR-0027).
       Every helper is in `private`; only the two K15 RLS helpers are executable (tested,
       task 048); the reward check comes in Phase 4.
-- [ ] The Realtime publication contains exactly the tables in DATABASE.md §6 (T4).
+- [x] The Realtime publication contains exactly the tables in DATABASE.md §6 (T4). Task 053
+      (`realtime_test.sql`); live: a subscription to an unpublished table is refused
+      (`tests/integration/realtime.test.ts`, RT5).
 
 ### 3.2 Table access (DATABASE.md §4)
 
@@ -285,8 +311,10 @@ signed-in user, as a second user, and as `anon`.
       DATABASE.md, including `sessions`, `coin_transactions` and the catalog (R8, R10).
 - [ ] `cat_equipment`: cannot reference a cat or item the user does not own, or an item in
       the wrong slot (R9).
-- [ ] `realtime.messages`: a member can listen and track Presence on their room's topic; a
-      non-member and a former member cannot; Broadcast is refused (T2, T3).
+- [x] `realtime.messages`: a member can listen and track Presence on their room's topic; a
+      non-member and a former member cannot; Broadcast is refused (T2, T3). Task 053
+      (`realtime_test.sql`): also the exact `user:<uid>` topic (ADR-0040), another user's
+      topic, every insert other than Presence, and anon. Live: RT1, RT2, RT6.
 
 ### 3.3 Functions (DATABASE.md §5)
 

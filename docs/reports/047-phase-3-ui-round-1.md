@@ -1,3 +1,5 @@
+> Note: cannot_remove_creator → creator_protected (task 052, Q4).
+
 # 047 — Phase 3 UI proposal, round 1
 
 Date: 2026-12-03 · Prompts: `047-phase-3-ui-round-1.md`, decisions in

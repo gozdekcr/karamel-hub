@@ -5,7 +5,7 @@
 -- cover every later object automatically. Probe objects show that each check really finds a
 -- violation. Everything is rolled back.
 begin;
-select plan(14);
+select plan(15);
 
 -- F2: security definer functions whose search_path is not exactly empty. `set search_path =
 -- ''` is stored in pg_proc.proconfig as `search_path=""`.
@@ -66,7 +66,7 @@ select results_eq('select name from functions_anon_can_execute',
 -- K15 (task 046-v2, P3-01 in task 048): authenticated can execute exactly these RLS helpers in
 -- private, which policies call; every other private function stays closed.
 select set_eq('select name from private_functions_authenticated_can_execute',
-  array['private.is_room_member(uuid)', 'private.shares_room_with(uuid)'],
+  array['private.is_room_member(uuid)', 'private.shares_room_with(uuid)', 'private.is_room_topic_member()'],
   'authenticated can execute only the K15 RLS helpers in private');
 select is_empty($$
   select p.oid::regprocedure::text from pg_proc p
@@ -74,6 +74,14 @@ select is_empty($$
     and not (p.prosecdef and p.provolatile = 's' and p.pronargs = 1
       and p.proconfig @> array['search_path=""'])
 $$, 'the K15 helpers are security definer, stable, with one argument and an empty search_path');
+-- P3-04 (task 053): the Realtime topic helper takes no argument (the caller is auth.uid(), the
+-- room comes from realtime.topic()) and returns only a boolean.
+select is_empty($$
+  select p.oid::regprocedure::text from pg_proc p
+  where p.oid = 'private.is_room_topic_member()'::regprocedure
+    and not (p.provolatile = 's' and p.pronargs = 0 and p.prorettype = 'boolean'::regtype
+      and p.proconfig @> array['search_path=""'])
+$$, 'the Realtime topic helper is stable, takes no argument, returns a boolean, empty search_path');
 
 -- The checks really find violations -------------------------------------------------------
 create function public._probe_no_path() returns int language sql security definer as 'select 1';
@@ -112,7 +120,7 @@ create function private._probe_helper() returns boolean language sql stable secu
   set search_path = '' as 'select true';
 grant execute on function private._probe_helper() to authenticated;
 select set_eq('select name from private_functions_authenticated_can_execute',
-  array['private.is_room_member(uuid)', 'private.shares_room_with(uuid)', 'private._probe_helper()'],
+  array['private.is_room_member(uuid)', 'private.shares_room_with(uuid)', 'private.is_room_topic_member()', 'private._probe_helper()'],
   'the K15 check reports a new private function granted to authenticated');
 
 select * from finish();
