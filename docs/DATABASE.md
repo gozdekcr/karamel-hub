@@ -800,6 +800,50 @@ The client adds the running session's part since `max(started_at, day_started_at
 its pauses, using the clock corrected by `server_time()` (ADR-0036), and fetches again at
 `day_ends_at`.
 
+### 5.8 Room statistics (ADR-0005, ADR-0039; P3-05)
+
+Planned in task 054, decisions S1–S7 in 054-v2. **Built in task 054.** Migration
+`…_room_stats.sql`; tests `supabase/tests/room_stats_test.sql` and the generated
+`room_shared_time_cases_test.sql`.
+
+- **Finished sessions only** (K9). The live part is added in `src/domain/rooms/roomStats.ts`
+  (§7).
+- **What counts as study:** each session minus its pauses, intersected with the member's
+  membership intervals in the room and with the range. It is split at midnights in the
+  **viewer's** timezone (K8; `date::timestamp at time zone tz`, so a daylight-saving day has
+  23 or 25 hours).
+- **Rounding (K2):** seconds are summed within a day, then rounded down.
+- **Shared time:** wall-clock time with **at least two** people studying. Three people
+  together count once, a pause is not study, and touching ends do not overlap.
+- **Former members:** their study while they were members counts, in the totals and in the
+  shared time (ADR-0005).
+- **A user who left and rejoined** is a current member, so all their intervals count under
+  their name (S4).
+- **Seeing time from before one joined:** a current member sees the room's time **also from
+  before they joined**. This is deliberate (task 054-v2), consistent with the chat history
+  (task 048-v2). Only minutes are shown, no intervals (K7).
+- **Deleted accounts:** their sessions are deleted with the account, so past room totals
+  shrink (ADR-0026; S7).
+
+**Core functions** (schema `private`; not executable by `authenticated` or `anon`, tested).
+Shared with the "Better together" check of Phase 4, which intersects one user's ranges with
+the others':
+
+| Function | Input | Output | What it does |
+| --- | --- | --- | --- |
+| `private.room_study_ranges` | `p_room_id`, `p_from timestamptz`, `p_to timestamptz` | `(user_id, ranges tstzmultirange)` | Per user, their finished study in the room inside `[p_from, p_to)`, as described above. Users with nothing are left out |
+| `private.shared_ranges` | `tstzmultirange[]` (one per user) | `tstzmultirange` | The union of the pairwise intersections, so at least two users (S6 (a)). Empty input gives `{}`. Checked against the shared cases (ADR-0029) |
+| `private.multirange_seconds` | `tstzmultirange` | `numeric` | Seconds covered |
+
+**API** (`security definer`, `search_path = ''`; `EXECUTE` for `authenticated` only):
+
+| Function | Input | Output | Errors, in order |
+| --- | --- | --- | --- |
+| `get_room_stats` | `p_room_id`, `p_from date`, `p_to date` (days in the caller's timezone) | `(day, kind, user_id, study_seconds, minutes)`, one row per day and `kind`: `member` (a **current** member, `user_id`), `former` (all former members together, `user_id` null), `shared`. Rows with 0 seconds are left out (S1 (a)). No interval or timestamp is returned (K7) | `not_signed_in`; `invalid_date_range`; `date_range_too_long` (more than **42 days**, a 6-week calendar grid, S2); `not_room_member` (also a former member, and a room that does not exist) |
+
+The room total is the sum of the `member` and `former` rows. The client sums daily minutes
+over the range, as in personal statistics.
+
 ### 5.3 Reward check (ADR-0020, ADR-0021, ADR-0022, ADR-0024)
 
 An internal function, called by the timer, edit and room functions. It reads the catalog
@@ -940,9 +984,9 @@ comes from SQL, charts included; TypeScript only adds the live part of today.
 | **Item placement** on a cat | TS | Display-only (ADR-0024): position and size from the cat's landmarks and the item's placement columns, by the rules in the [assets README](assets/README.md#automatic-placement) (ADR-0028) |
 | **Personal statistics** (day/week/month, charts, per course) | SQL values, drawn in TS | Week and month totals = sums of SQL daily minutes. Per-course totals of a range also need day boundaries, so they come from SQL (joins `session_details`, ADR-0016; ADR-0036). Shape decided in task 037-v2 (D6), **built in task 037-v4** (migration `…_course_minutes.sql`, tests `supabase/tests/course_minutes_test.sql`): `public.get_course_minutes(p_from date, p_to date)` → `(course_id uuid, course_name text, archived boolean, study_seconds bigint, minutes int)`; the caller is `auth.uid()`, `security definer`, `search_path = ''`, `EXECUTE` for `authenticated` only, **no `private` core** (no feature needs another user's courses, ADR-0006). Range from midnight of `p_from` to midnight after `p_to` in the user's timezone, finished sessions only (K3), each session clipped to the range minus its clipped pauses, seconds summed per course then rounded down (K2). Rows only for courses with at least one whole minute (no "0 min" rows), ordered by seconds descending, one `course_id IS NULL` row ("No course") last. Errors as `get_daily_minutes`: `not_signed_in`, `invalid_date_range`, `date_range_too_long` (366 days) |
 | **Goal met** | TS | SQL daily minutes (or their weekly sum) ≥ the current goal; past days use the current goal (ADR-0025); no goal set → nothing to evaluate |
-| **Member's time in a room** | SQL (finished); TS (live part) | Member's sessions clipped to their membership intervals and the range, split at midnight in the **viewer's** timezone; minutes per day and in total (ADR-0005, ADR-0039, task 046-v2 K7–K9). No intervals are returned |
+| **Member's time in a room** | SQL (finished); TS (live part) | Member's sessions clipped to their membership intervals and the range, split at midnight in the **viewer's** timezone; minutes per day and in total (ADR-0005, ADR-0039, task 046-v2 K7–K9). No intervals are returned. `get_room_stats` (§5.8). **Live part** (`roomTotals`, `src/domain/rooms/roomStats.ts`): each running session from the latest of its start, the member's current `joined_at` and today's start (`get_today`) to the server's now, added to today's seconds, then rounded down (S5 (a)). A row with `ended_at` set is finished, even in the one-minute window (task 053) |
 | **Room total time** | SQL (finished); TS (live part) | Sum of all members' and former members' clipped time (former members without identity); never summed across rooms (ADR-0005, ADR-0039) |
-| **Room shared time** (display) | SQL (finished); TS (live part: overlaps among active sessions only, task 047 K18) | Time with ≥ 2 members studying, each clipped to their intervals (ADR-0005); the same SQL core as "Better together" (ADR-0039) |
+| **Room shared time** (display) | SQL (finished); TS (live part: overlaps among active sessions only, task 047 K18) | Time with ≥ 2 members studying, each clipped to their intervals (ADR-0005); the same SQL core as "Better together" (ADR-0039). SQL: `private.shared_ranges` (§5.8). TS: `sharedMs` (`src/domain/rooms/sharedTime.ts`), used for the live part among running sessions. Both are checked against `tests/shared-cases/room-shared-time.json` (ADR-0029; the pgTAP file is generated by `npm run gen:shared-cases`, and CI checks that it is up to date) |
 | **Shared time for "Better together"** | SQL | For one user and one room: time when the user and at least one other member were both studying, each clipped to their membership intervals (ADR-0021, ADR-0024) |
 
 Timezone: daily values use the user's **current** timezone from `user_settings`, past days

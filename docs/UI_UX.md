@@ -373,6 +373,10 @@ Each screen: purpose · components · data shown. Data sources refer to
   - **Time card:** total, "Studied together", one row per current member **by display
     name**, one "Former members" row if not zero; "What do these mean?" explains total vs
     together.
+  - **Deliberate (task 054-v2):** a new member also sees the room's time from before they
+    joined, consistent with the chat history (task 048-v2). Only minutes, never who studied
+    when (K7). The longest range is **42 days** (a 6-week calendar grid; a month view plus
+    the overflowing weeks, if needed; DATABASE §5.8).
   - **Chat:** the latest **50** messages, **Load older** for more (U12); authors by display
     name, "You" or "Former member". **Times and day separators are formatted with `Intl`
     in the saved timezone (U8). This is display, not a day-boundary calculation:** no value

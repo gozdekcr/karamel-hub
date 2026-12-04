@@ -36,6 +36,11 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # The pgTAP test of the shared cases is generated from the same JSON Vitest reads
+      # (ADR-0029); it must match the JSON.
+      - name: Shared test cases up to date
+        run: node tools/gen-shared-cases.mjs --check
+
       - name: Unit tests
         run: npm test
 

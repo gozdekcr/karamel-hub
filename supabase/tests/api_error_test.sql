@@ -46,7 +46,7 @@ select results_eq(
     order by (n.nspname || '.' || p.proname) collate "C"$$,
   -- The eight callers of P2-08, five of P2-06 (task 042; delete_session raises through
   -- private.lock_finished_session only) and three of P2-07 (task 044;
-  -- add_manual_session_local raises through the functions it calls), one of P3-01 (task 048) six of P3-02 (task 050) and six of P3-03 (task 052).
+  -- add_manual_session_local raises through the functions it calls), one of P3-01 (task 048) six of P3-02 (task 050), six of P3-03 (task 052) and one of P3-05 (task 054).
   $$values
     ('private.check_room_creator'::text, true, 'search_path=""'::text, false, false),
     ('private.check_session_task_course', true, 'search_path=""', false, false),
@@ -68,6 +68,7 @@ select results_eq(
     ('public.end_session', true, 'search_path=""', true, false),
     ('public.get_course_minutes', true, 'search_path=""', true, false),
     ('public.get_daily_minutes', true, 'search_path=""', true, false),
+    ('public.get_room_stats', true, 'search_path=""', true, false),
     ('public.get_sessions', true, 'search_path=""', true, false),
     ('public.join_room', true, 'search_path=""', true, false),
     ('public.pause_session', true, 'search_path=""', true, false),

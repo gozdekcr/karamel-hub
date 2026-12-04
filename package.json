@@ -22,6 +22,7 @@
     "db:stop": "supabase stop",
     "test:db": "supabase test db",
     "db:backup": "node tools/db-backup.mjs",
+    "gen:shared-cases": "node tools/gen-shared-cases.mjs",
     "deploy": "npm run build && npm run check:bundle -- --hosted && wrangler deploy"
   },
   "dependencies": {
