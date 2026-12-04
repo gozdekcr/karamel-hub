@@ -5,6 +5,7 @@ import type auth from '@/locales/en/auth.json'
 import type common from '@/locales/en/common.json'
 import type courses from '@/locales/en/courses.json'
 import type home from '@/locales/en/home.json'
+import type rooms from '@/locales/en/rooms.json'
 import type settings from '@/locales/en/settings.json'
 import type statistics from '@/locales/en/statistics.json'
 import type timer from '@/locales/en/timer.json'
@@ -17,6 +18,7 @@ declare module 'i18next' {
       common: typeof common
       courses: typeof courses
       home: typeof home
+      rooms: typeof rooms
       settings: typeof settings
       statistics: typeof statistics
       timer: typeof timer

@@ -20,7 +20,8 @@ test('security headers are sent and the app works under the CSP', async ({ page,
   const violations = collectViolations(page)
 
   // The headers, on the start page and on the SPA fallback for a deep link.
-  for (const path of ['/', '/courses']) {
+  // /invite/<token> too (task 055): the token must not leave the page as a Referer.
+  for (const path of ['/', '/courses', `/invite/${'A'.repeat(43)}`]) {
     const response = await page.goto(path)
     const headers = response?.headers() ?? {}
     expect(headers['content-security-policy']).toContain("frame-ancestors 'none'")
@@ -29,6 +30,8 @@ test('security headers are sent and the app works under the CSP', async ({ page,
     expect(headers['x-content-type-options']).toBe('nosniff')
     expect(headers['referrer-policy']).toBe('no-referrer')
   }
+  // The invite path stored a (made-up) pending invite; sign-up below must go Home.
+  await page.evaluate(() => window.sessionStorage.clear())
 
   // Sign up, the font, the timer and the settings: everything loads under the CSP.
   const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
@@ -50,6 +53,24 @@ test('security headers are sent and the app works under the CSP', async ({ page,
 
   await page.getByRole('navigation', { name: 'Main menu' }).getByRole('link', { name: 'Settings' }).click()
   await expect(page.getByRole('region', { name: 'Profile' })).toBeVisible()
+
+  // Rooms (task 055): create a room; the user's private Realtime channel connects under the CSP.
+  const joined = new Promise<void>((resolve) => {
+    page.on('websocket', (socket) => {
+      socket.on('framereceived', ({ payload }) => {
+        const text = typeof payload === 'string' ? payload : payload.toString()
+        if (text.includes('realtime:user:') && text.includes('phx_reply') && text.includes('"ok"')) resolve()
+      })
+    })
+  })
+  await page.getByRole('navigation', { name: 'Main menu' }).getByRole('link', { name: 'Rooms' }).click()
+  await page.getByRole('button', { name: 'Create room' }).click()
+  await page.getByLabel('Room name').fill('CSP Room')
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('CSP Room')
+  await page.reload()
+  await expect(page.getByRole('region', { name: 'Invite link' })).toBeVisible()
+  await joined
 
   expect(violations).toEqual([])
 })

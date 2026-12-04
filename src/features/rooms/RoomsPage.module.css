@@ -1,0 +1,130 @@
+/* Rooms (UI_UX.md §2.5), the room page as built in P3-06 (§2.6) and the invite page (§3.2);
+   task 055. Cards follow the shared Card; text colours follow the contrast rules (§6.2). */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  align-items: start;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: var(--font-size-h3);
+}
+
+.cardTitle a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.cardTitle a:hover {
+  text-decoration: underline;
+}
+
+.meta {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+.names {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  color: var(--color-text-secondary);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.start {
+  justify-content: flex-start;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.link {
+  overflow-wrap: anywhere;
+  padding: var(--space-3) 14px;
+  border-radius: var(--radius-control);
+  background: var(--color-app-bg);
+  font-family: ui-monospace, monospace;
+  font-size: var(--font-size-small);
+}
+
+.members {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.badge {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-caramel-light);
+  color: var(--color-text);
+  font-size: var(--font-size-tiny);
+  font-weight: var(--font-weight-bold);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.status {
+  min-height: 1.5em;
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+/* The invite link card right after creating the room: a ring in the accent colour (a
+   non-text mark, 3:1 on the app background), the content on the usual card colours. */
+.highlighted {
+  box-shadow: inset 0 0 0 3px var(--color-accent);
+}

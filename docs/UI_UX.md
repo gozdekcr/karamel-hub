@@ -332,6 +332,14 @@ Each screen: purpose · components · data shown. Data sources refer to
   rest) then name on the Home "My rooms" card (U7); Create room is a dialog (name, limit
   1–20 pre-filled 10); after creating, the new room page opens with the invite link
   highlighted. No live region on this page or on Home (U10).
+- **Built in task 055 (P3-06; plan S1–S7 accepted in 055-v2):** a card shows the name, "N of
+  M members" and up to 4 members by display name ("+N more"). **Online and studying come with
+  Presence in P3-09** (S3 (a)). The list follows the user's own memberships live (removed,
+  room deleted, joined in another tab); other members' changes show on refocus or reload (S4
+  (a)). Leaving is in the settings dialog of P3-08 (S5 (a)). The room page of P3-06 is the
+  smallest one (S2 (a)): name, member count, the invite link card and the members with role
+  badges; right after creating, the invite card has an accent ring and Copy has the focus.
+  P3-07 adds live status, time and chat.
 
 ### 2.6 Room page
 
@@ -524,6 +532,24 @@ flowchart TD
   survives sign-in, sign-up and the first-login steps) and **removes it from the address
   bar** at once — brought forward from 🚀 to P3-06 (task 046-v2, K12; ADR-0027 item 6).
 - "Already a member" goes straight to the room (Claude's addition; no join is needed).
+- **Built in task 055 (P3-06; S1, S6, S7 accepted in 055-v2):**
+  - `/invite/<token>` is outside the route guards, so the token never reaches the guards'
+    `from` state. A well-formed token goes into session storage (`{ token, savedAt }`), and
+    the address bar becomes `/invite` by replacing the history entry. A malformed token is not
+    stored.
+  - A signed-out user lands on **Sign in**; while an invite is pending, sign-in and sign-up
+    say "You have a room invite. Sign in or create an account to join the room." (S1 (a)).
+    After either, the user goes to `/invite`, also after switching from sign-in to sign-up.
+  - The pending invite **expires after 1 hour** (S7 (a)) and is removed on **every outcome**
+    (joined, Cancel, already a member, any error; S6 (a)) and on sign-out. It ends with the
+    tab; another tab does not see it.
+  - Session storage was compared with the URL (visible in the address bar and in history),
+    router state (lost when switching to sign-up) and local storage (kept without end and
+    shared by every tab and the next user of the computer): K12 stays. Script on the page can
+    read session storage, as it can read the stored sign-in session; the CSP limits scripts
+    to the app's own.
+  - 🚀 When email confirmation is turned on (ADR-0027 item 1), the confirmation link opens a
+    new tab without the invite: the user opens the invite link again.
 
 ### 3.3 Study session (decided)
 

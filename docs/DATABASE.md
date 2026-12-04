@@ -958,6 +958,18 @@ Client rules, from the experiments of task 053:
   (ADR-0039 item 7 note), so the ending update is delivered. The client also refetches when
   the window regains focus.
 
+**The client's `user:<uid>` channel (P3-06, task 055).** One channel for the signed-in app
+(`src/data/realtime/useUserChannel.ts`, opened in the app layout). Its bindings on
+`room_memberships`: INSERT and UPDATE filtered by `user_id=eq.<uid>`, and DELETE without a
+filter (only the primary key is sent), matched against the membership ids of the user's
+rooms list. A matching event refetches the rooms queries; a closed membership also refreshes
+the session (R5 (b)). After a reconnect the rooms queries are refetched. P3-07 adds the
+`sessions` and `session_pauses` bindings to the same channel.
+
+**Sign-out and a change of user (task 056).** When the session ends or belongs to another
+user, the client clears the whole query cache (keys do not carry the user) before the new
+session is rendered, and removes every Realtime channel (`src/app/auth.tsx`).
+
 ---
 
 ## 7. Computed values

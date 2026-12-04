@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { clearPendingInvite } from '@/data/rooms/pendingInvite'
 import { supabase } from '@/data/supabase'
 import { mapSignInError, mapSignUpError } from './authErrors'
 import type { AuthErrorCode, SignInInput, SignUpInput } from './authSchemas'
@@ -46,7 +47,9 @@ export async function signIn(input: SignInInput): Promise<AuthErrorCode | null> 
   return error ? mapSignInError(error) : null
 }
 
+/** Signs out; a pending invite of this tab is dropped with the account (task 055). */
 export async function signOut(): Promise<void> {
+  clearPendingInvite()
   const { error } = await supabase.auth.signOut()
   if (error) throw error
 }

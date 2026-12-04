@@ -42,6 +42,11 @@
     "session_in_future": "The end time cannot be in the future.",
     "session_overlap": "This time overlaps another session.",
     "task_course_mismatch": "This task belongs to another course. Choose its course, or another task.",
-    "invalid_local_time": "This time does not exist on that day because the clocks changed. Choose another time."
+    "invalid_local_time": "This time does not exist on that day because the clocks changed. Choose another time.",
+    "invalid_room_name": "A room name has 1 to 50 characters.",
+    "invalid_member_limit": "The member limit is a whole number from 1 to 20.",
+    "room_limit_reached": "You are already in 10 rooms. Leave one to join or create another.",
+    "invite_invalid": "This invite link is invalid or no longer works. Ask a member for a new link.",
+    "room_full": "This room is full. An owner can raise its limit."
   }
 }

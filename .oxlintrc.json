@@ -131,6 +131,21 @@
       }
     },
     {
+      "files": ["src/features/rooms/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "regex": "^\\.\\./", "message": "Use '@/…' for imports outside the current folder (ADR-0029)." },
+              { "regex": "^@/app(/|$)", "message": "Features do not import the app shell (ADR-0029)." },
+              { "group": ["@/features/**", "!@/features/rooms/**"], "message": "Features do not import other features (ADR-0029)." }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["src/features/courses/**"],
       "rules": {
         "no-restricted-imports": [

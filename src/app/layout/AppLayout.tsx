@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { signOut } from '@/data/auth/auth'
+import { useUserChannel } from '@/data/realtime/useUserChannel'
 import { SavedLanguage } from '@/features/settings/SavedLanguage'
 import { PomodoroAutoBreak } from '@/features/timer/PomodoroAutoBreak'
 import { TimerStrip } from '@/features/timer/TimerStrip'
 import { Button } from '@/shared/ui/Button'
+import { useSessionUserId } from '@/app/sessionContext'
 import styles from './AppLayout.module.css'
 import { MenuIcon } from './MenuIcon'
 import { MENU_ITEMS } from './menu'
@@ -12,9 +14,11 @@ import { MENU_ITEMS } from './menu'
 // The signed-in layout (UI_UX.md §1): a fixed left menu with Karamel above it, and the
 // page content with the timer strip on top. Karamel is a static image until dressing
 // comes in Phase 4. PomodoroAutoBreak stores the Pomodoro break on every page (P1-12);
-// SavedLanguage switches to the language saved in Settings (P1-13).
+// SavedLanguage switches to the language saved in Settings (P1-13). The user's own Realtime
+// channel stays open on every signed-in page (task 055; ADR-0040).
 export function AppLayout() {
   const { t } = useTranslation('common')
+  useUserChannel(useSessionUserId())
   const { pathname } = useLocation()
 
   return (

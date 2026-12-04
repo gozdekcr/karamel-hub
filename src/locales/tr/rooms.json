@@ -1,0 +1,55 @@
+{
+  "title": "Odalar",
+  "subtitle": "Arkadaşlarınla birlikte çalış.",
+  "loading": "Yükleniyor…",
+  "loadFailed": "Odaların yüklenemedi.",
+  "retry": "Tekrar dene",
+  "somethingWrong": "Bir şeyler ters gitti. Tekrar dene.",
+  "empty": "Henüz bir odada değilsin. Bir oda kur ya da bir arkadaşının davet linkini aç.",
+  "list": {
+    "label": "Odaların",
+    "members": "{{count}} / {{limit}} üye",
+    "more": "+{{count}} kişi daha"
+  },
+  "create": {
+    "open": "Oda kur",
+    "title": "Oda kur",
+    "name": "Oda adı",
+    "nameHint": "1 ile 50 karakter",
+    "limit": "Üye sınırı",
+    "limitHint": "1 ile 20 arası; sonra değiştirebilirsin",
+    "cancel": "Vazgeç",
+    "submit": "Kur",
+    "creating": "Kuruluyor…"
+  },
+  "room": {
+    "membersCount": "{{count}} / {{limit}} üye",
+    "gone": "Artık bu odanın üyesi değilsin ya da oda artık yok.",
+    "backToRooms": "Odalara dön",
+    "membersTitle": "Üyeler",
+    "you": "(sen)",
+    "owner": "Sahip",
+    "creator": "Kurucu",
+    "more": "Kimin çevrimiçi olduğu, çalışma süreleri ve sohbet yakında geliyor."
+  },
+  "inviteLink": {
+    "title": "Davet linki",
+    "created": "Odan hazır. Arkadaşlarını davet etmek için bu linki paylaş.",
+    "text": "Bu linke sahip olan herkes, odada yer olduğu sürece katılabilir.",
+    "masked": "Gizli davet linki",
+    "show": "Göster",
+    "hide": "Gizle",
+    "copy": "Linki kopyala",
+    "copied": "Kopyalandı",
+    "copyFailed": "Link kopyalanamadı. Gösterip elle kopyala."
+  },
+  "invite": {
+    "title": "Oda daveti",
+    "checking": "Davet kontrol ediliyor…",
+    "question": "{{name}} odasına katılmak ister misin?",
+    "join": "Katıl",
+    "joining": "Katılınıyor…",
+    "cancel": "Vazgeç",
+    "toRooms": "Odalara git"
+  }
+}

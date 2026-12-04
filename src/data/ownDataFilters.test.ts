@@ -14,6 +14,7 @@ vi.mock('@/data/supabase', () => ({ supabase: fake.client }))
 const { getActiveSession, hasAnySession } = await import('@/data/timer/timer')
 const { getMySettings } = await import('@/data/settings/settings')
 const { listCourses, listTasks } = await import('@/data/courses/courses')
+const { listMyRooms } = await import('@/data/rooms/rooms')
 
 const callTo = (table: string) => fake.calls.find((call) => call.table === table)
 
@@ -50,10 +51,19 @@ describe('reads of own data filter by user_id', () => {
     expect(filtersByUser(callTo('tasks'))).toBe(true)
   })
 
+  it('listMyRooms: own open memberships (roommates rows are readable too, K6)', async () => {
+    fake.results.set('room_memberships', { data: [] })
+    await expect(listMyRooms()).resolves.toEqual([])
+    const call = callTo('room_memberships')
+    expect(filtersByUser(call)).toBe(true)
+    expect(call?.ops).toContainEqual({ method: 'is', args: ['left_at', null] })
+  })
+
   it('a read without a signed-in user fails before any query', async () => {
     fake.signOut()
     await expect(getActiveSession()).rejects.toThrow('No signed-in user')
     await expect(listCourses()).rejects.toThrow('No signed-in user')
+    await expect(listMyRooms()).rejects.toThrow('No signed-in user')
     expect(fake.calls).toHaveLength(0)
   })
 })

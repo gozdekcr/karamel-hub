@@ -5,6 +5,7 @@ import { NotFoundPage } from './NotFoundPage'
 import { ComingSoonPage } from './ComingSoonPage'
 import { AuthProvider, RequireAuth, RequireGuest } from './auth'
 import { AppLayout } from './layout/AppLayout'
+import { InviteLinkRoute } from './InviteLinkRoute'
 import { MENU_ITEMS } from './layout/menu'
 import { TimerCard } from '@/features/timer/TimerCard'
 
@@ -26,12 +27,22 @@ const CoursesPage = lazy(() =>
 const StatisticsPage = lazy(() =>
   import('@/features/statistics/StatisticsPage').then((m) => ({ default: m.StatisticsPage })),
 )
+const RoomsPage = lazy(() =>
+  import('@/features/rooms/RoomsPage').then((m) => ({ default: m.RoomsPage })),
+)
+const RoomPage = lazy(() =>
+  import('@/features/rooms/RoomPage').then((m) => ({ default: m.RoomPage })),
+)
+const InvitePage = lazy(() =>
+  import('@/features/rooms/InvitePage').then((m) => ({ default: m.InvitePage })),
+)
 const SettingsPage = lazy(() =>
   import('@/features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })),
 )
 
 // Routing is React Router in declarative mode; data loading stays in TanStack Query (ADR-0015).
-// Every page needs a signed-in user except sign-in, sign-up and "not found" (P1-05).
+// Every page needs a signed-in user except sign-in, sign-up and "not found" (P1-05), and
+// /invite/<token>, which only moves the token out of the address bar (task 055, K12).
 // Signed-in pages share the app layout: left menu and timer strip (P1-06).
 export function App() {
   return (
@@ -41,6 +52,7 @@ export function App() {
         <Suspense fallback={null}>
           <BrowserRouter>
             <Routes>
+              <Route path="/invite/:token" element={<InviteLinkRoute />} />
               <Route element={<RequireGuest />}>
                 <Route path="/sign-in" element={<SignInPage />} />
                 <Route path="/sign-up" element={<SignUpPage />} />
@@ -51,6 +63,9 @@ export function App() {
                   <Route path="/" element={<HomePage timerCard={<TimerCard />} />} />
                   <Route path="/courses" element={<CoursesPage />} />
                   <Route path="/statistics" element={<StatisticsPage />} />
+                  <Route path="/rooms" element={<RoomsPage />} />
+                  <Route path="/rooms/:roomId" element={<RoomPage />} />
+                  <Route path="/invite" element={<InvitePage />} />
                   <Route path="/settings" element={<SettingsPage />} />
                   {MENU_ITEMS.filter((item) => item.comingSoon).map((item) => (
                     <Route

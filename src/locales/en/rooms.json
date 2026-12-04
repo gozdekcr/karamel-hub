@@ -1,0 +1,55 @@
+{
+  "title": "Rooms",
+  "subtitle": "Study together with your friends.",
+  "loading": "Loading…",
+  "loadFailed": "Your rooms could not be loaded.",
+  "retry": "Try again",
+  "somethingWrong": "Something went wrong. Try again.",
+  "empty": "You are not in a room yet. Create one, or open an invite link from a friend.",
+  "list": {
+    "label": "Your rooms",
+    "members": "{{count}} of {{limit}} members",
+    "more": "+{{count}} more"
+  },
+  "create": {
+    "open": "Create room",
+    "title": "Create a room",
+    "name": "Room name",
+    "nameHint": "1 to 50 characters",
+    "limit": "Member limit",
+    "limitHint": "1 to 20; you can change it later",
+    "cancel": "Cancel",
+    "submit": "Create",
+    "creating": "Creating…"
+  },
+  "room": {
+    "membersCount": "{{count}} of {{limit}} members",
+    "gone": "You are no longer a member of this room, or it no longer exists.",
+    "backToRooms": "Back to Rooms",
+    "membersTitle": "Members",
+    "you": "(you)",
+    "owner": "Owner",
+    "creator": "Creator",
+    "more": "Who is online, study time and chat come soon."
+  },
+  "inviteLink": {
+    "title": "Invite link",
+    "created": "Your room is ready. Share this link to invite friends.",
+    "text": "Anyone with this link can join while the room has space.",
+    "masked": "Hidden invite link",
+    "show": "Show",
+    "hide": "Hide",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "copyFailed": "The link could not be copied. Show it and copy it by hand."
+  },
+  "invite": {
+    "title": "Room invite",
+    "checking": "Checking the invite…",
+    "question": "Join the {{name}} room?",
+    "join": "Join",
+    "joining": "Joining…",
+    "cancel": "Cancel",
+    "toRooms": "Go to Rooms"
+  }
+}

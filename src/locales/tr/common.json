@@ -42,6 +42,11 @@
     "session_in_future": "Bitiş saati gelecekte olamaz.",
     "session_overlap": "Bu saatler başka bir oturumla çakışıyor.",
     "task_course_mismatch": "Bu görev başka bir derse ait. Görevin dersini ya da başka bir görev seç.",
-    "invalid_local_time": "Saatler değiştiği için bu saat o gün yok. Başka bir saat seç."
+    "invalid_local_time": "Saatler değiştiği için bu saat o gün yok. Başka bir saat seç.",
+    "invalid_room_name": "Oda adı 1 ile 50 karakter arasında olmalı.",
+    "invalid_member_limit": "Üye sınırı 1 ile 20 arasında bir tam sayı olmalı.",
+    "room_limit_reached": "Zaten 10 odadasın. Katılmak ya da oda kurmak için önce birinden ayrıl.",
+    "invite_invalid": "Bu davet linki geçersiz ya da artık çalışmıyor. Bir üyeden yeni link iste.",
+    "room_full": "Bu oda dolu. Bir oda sahibi sınırı yükseltebilir."
   }
 }
