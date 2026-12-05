@@ -155,12 +155,12 @@ is best done before P2-06.
 | --- | --- | --- |
 | **P2-01** Daily minutes and streak (SQL) | Functions: daily minutes in the user's timezone with midnight split, finished sessions only, seconds of a day summed then rounded down (K2, K3); current and longest streak (≥ 25 min, 1 forgiven day per Monday–Sunday week only while a streak is running, today not missed until it ends); today's date, start instant and seconds for the live part (ADR-0036). Core functions in `private` with a `user_id` argument, `public` wrappers with `auth.uid()` (DATABASE.md §5.7). **Migration** | pgTAP with every streak example in GAMIFICATION.md §4 and the K2 rounding example; DST and timezone cases; `EXECUTE` on the `private` functions refused for `PUBLIC`, `anon` and `authenticated`; wrappers refused without `auth.uid()` and granted to `authenticated` only |
 | **P2-02** Statistics logic | `domain/stats`: week/month totals summed from SQL daily minutes, today's live part (ADR-0036: no midnight split in TS), goal met, calendar tone mapping, streak-ring progress; `data/stats`: Zod schemas, calls and query hooks for `get_daily_minutes`, `get_streak`, `get_today` (ADR-0034). No UI. **Done in task 035.** Refetching at `day_ends_at` was done in task 038-v2 (P2-05). (Refreshing `['stats']` when a session ends and moving the active-session and clock-offset hooks to `data/` were done in task 037-v4, P2-04.) | Vitest |
-| **P2-03** Goals | Daily and weekly goals in Settings (optional, clearable), entered as hours + minutes and stored as minutes; upper bounds daily ≤ 1,440, weekly ≤ 10,080 (K4). **Migration** (replaces the goal checks). **Done locally in task 036** (migration `goal_bounds` not pushed to the hosted project yet) | pgTAP: bounds; Vitest/Zod for the limits; Playwright: set and clear a goal |
-| **P2-04** Statistics screen | **Two rounds** (K6): round 1 is a screen proposal (ranges and navigation, chart types, sessions without a course, archived courses) for the user to accept; round 2 builds it. **Round 1 done** (task 037; decisions D1–D10 in task 037-v2, UI_UX.md §2.4). Weekly and monthly views, daily bar chart as hand-written SVG with a table equivalent (ADR-0037, no chart library), per-course list, goal progress, live part of today. Per-course totals from `get_course_minutes` (**migration** in round 2, ADR-0036, DATABASE.md §7). **Round 2 done locally in task 037-v4** (migration `course_minutes` not pushed to the hosted project yet; also took from P2-05 the move of the active-session/clock hooks to `data/timer` and the `['stats']` refresh when a session ends; D11 added) | Playwright: charts render with seeded sessions |
+| **P2-03** Goals | Daily and weekly goals in Settings (optional, clearable), entered as hours + minutes and stored as minutes; upper bounds daily ≤ 1,440, weekly ≤ 10,080 (K4). **Migration** (replaces the goal checks). **Done locally in task 036** (migration `goal_bounds`, pushed — task 064) | pgTAP: bounds; Vitest/Zod for the limits; Playwright: set and clear a goal |
+| **P2-04** Statistics screen | **Two rounds** (K6): round 1 is a screen proposal (ranges and navigation, chart types, sessions without a course, archived courses) for the user to accept; round 2 builds it. **Round 1 done** (task 037; decisions D1–D10 in task 037-v2, UI_UX.md §2.4). Weekly and monthly views, daily bar chart as hand-written SVG with a table equivalent (ADR-0037, no chart library), per-course list, goal progress, live part of today. Per-course totals from `get_course_minutes` (**migration** in round 2, ADR-0036, DATABASE.md §7). **Round 2 done locally in task 037-v4** (migration `course_minutes`, pushed — task 064; also took from P2-05 the move of the active-session/clock hooks to `data/timer` and the `['stats']` refresh when a session ends; D11 added) | Playwright: charts render with seeded sessions |
 | **P2-05** Home cards | Goal rings (streak ring = today's progress to 25 min, #70; fills live, shows a ✓ once today passes 25 min, while the streak number changes when the session ends, K3; today's live seconds are computed with the clock corrected by the `server_time()` offset, as in Phase 1, on top of `get_today`, task 034-v2), monthly study calendar (4 tones, today framed, tooltip), today's tasks (#67), streak badge. Cards of later phases (My rooms, coin badge, achievements strip) are not shown (K5). **Done in task 038-v2** (no migration; also: refetch at `day_ends_at` on Home and Statistics, the `['courses']`/`['tasks']` hooks gathered in `data/courses`, durations in `shared/format` + the common namespace) | Vitest for tone mapping; Playwright: Home with seeded data, ✓ after 25 min |
-| **P2-06** Edit functions | `edit_session` (pause clipping #51, no future #57), `add_manual_session` (the UI sends mode `free`, K7), `delete_session` (#52), without coins. **Migration**. **Done locally in task 042** (migration `session_edits` not pushed to the hosted project yet; `add_manual_session` takes no mode and always writes `free`, task 042-v2; overlap returns `session_overlap`; a trigger on `session_details` checks that a session's task belongs to its course, task 042-v3) | pgTAP: ownership, finished only, overlap, future, clipping |
-| **P2-07** Session history UI | List, edit, manual add (no mode choice, K7), delete; change a session's course and task (K8, direct update of `session_details`); times in the saved timezone with a note when the browser's differs (K9); error states (overlap, future, start after end). After an edit, a manual add or a delete the `['stats']` queries are refreshed (`STATS_KEY`, `src/data/stats/useStats.ts`; task 035-v2). **Done locally in task 044** (migration `session_history` not pushed to the hosted project yet, it goes up with `session_edits`; decisions of task 044-v2: local times turned into instants in SQL with the daylight-saving rules of DATABASE.md §5.2, K8 read as one atomic save of times and course/task, finished sessions touching the range in pages of 20) | Playwright: edit, manual add, change course, overlap error |
-| **P2-08** General error helper (small) | Rename `private.raise_timer_error` to a general name (e.g. `private.raise_api_error`), since P2-01 already uses it for non-timer codes (task 034-v3). **New migration only; the old migrations stay unchanged:** create the new helper, `create or replace` every function that calls the old one (P1-10 timer functions and `private.require_user`, `private.lock_active_session`; P2-01 `get_daily_minutes`), then drop the old helper. A plain `alter function … rename` is not enough: PL/pgSQL bodies call it by name at run time. Best before P2-06, which adds new error codes. **Migration**. **Done locally in task 039** (migration `general_error_helper` not pushed to the hosted project yet; `get_course_minutes` of P2-04 was switched too, eight callers in all) | pgTAP: every existing error code unchanged (the current tests pass as they are); the old helper is gone; the new one is not executable by `PUBLIC`, `anon` or `authenticated` |
+| **P2-06** Edit functions | `edit_session` (pause clipping #51, no future #57), `add_manual_session` (the UI sends mode `free`, K7), `delete_session` (#52), without coins. **Migration**. **Done locally in task 042** (migration `session_edits`, pushed — task 064; `add_manual_session` takes no mode and always writes `free`, task 042-v2; overlap returns `session_overlap`; a trigger on `session_details` checks that a session's task belongs to its course, task 042-v3) | pgTAP: ownership, finished only, overlap, future, clipping |
+| **P2-07** Session history UI | List, edit, manual add (no mode choice, K7), delete; change a session's course and task (K8, direct update of `session_details`); times in the saved timezone with a note when the browser's differs (K9); error states (overlap, future, start after end). After an edit, a manual add or a delete the `['stats']` queries are refreshed (`STATS_KEY`, `src/data/stats/useStats.ts`; task 035-v2). **Done locally in task 044** (migration `session_history`, pushed — task 064; decisions of task 044-v2: local times turned into instants in SQL with the daylight-saving rules of DATABASE.md §5.2, K8 read as one atomic save of times and course/task, finished sessions touching the range in pages of 20) | Playwright: edit, manual add, change course, overlap error |
+| **P2-08** General error helper (small) | Rename `private.raise_timer_error` to a general name (e.g. `private.raise_api_error`), since P2-01 already uses it for non-timer codes (task 034-v3). **New migration only; the old migrations stay unchanged:** create the new helper, `create or replace` every function that calls the old one (P1-10 timer functions and `private.require_user`, `private.lock_active_session`; P2-01 `get_daily_minutes`), then drop the old helper. A plain `alter function … rename` is not enough: PL/pgSQL bodies call it by name at run time. Best before P2-06, which adds new error codes. **Migration**. **Done locally in task 039** (migration `general_error_helper`, pushed — task 064; `get_course_minutes` of P2-04 was switched too, eight callers in all) | pgTAP: every existing error code unchanged (the current tests pass as they are); the old helper is gone; the new one is not executable by `PUBLIC`, `anon` or `authenticated` |
 
 **Acceptance criteria:**
 
@@ -172,8 +172,8 @@ is best done before P2-06.
 - The definition of done holds.
 
 **Status (task 045, 2026-12-03):** Phase 2 is **done locally**: P2-01 … P2-08 are built
-and tested. The P2-06 and P2-07 migrations (`session_edits`, `session_history`) are
-waiting to be pushed to the hosted project (the user's step, DEPLOYMENT.md). Closing
+and tested. The P2-06 and P2-07 migrations (`session_edits`, `session_history`) were
+**pushed to the hosted project** by the user (confirmed in task 064, 2026-12-05). Closing
 check: the whole-schema security tests of SECURITY.md §3.1 (`search_path`, `anon`) were
 added and pass (`supabase/tests/whole_schema_security_test.sql`).
 
@@ -215,20 +215,20 @@ decisions K1–K16 taken in task 046-v2:
   from the overlap of currently active sessions only (K18). UI round 1 proposed in task
   047 and accepted in task 048 (report `reports/047-phase-3-ui-round-1.md`, UI_UX §2.5, §2.6,
   §2.10). **P3-01 done locally** (task 048: plan accepted in 048-v2 with Q1–Q4; migration
-  `rooms` not pushed to the hosted project — after the pending Phase 2 migrations, K16).
-  **P3-02 done locally** (task 050: plan P1–P7 accepted in 050-v2; migration `room_functions`
-  not pushed, after `rooms`). `leave_room` moved from P3-03 to P3-02 (P1); the integration
+  `rooms`, pushed after the Phase 2 migrations, K16; task 064).
+  **P3-02 done locally** (task 050: plan P1–P7 accepted in 050-v2; migration `room_functions`,
+  pushed; task 064). `leave_room` moved from P3-03 to P3-02 (P1); the integration
   suite moved from P3-04 to P3-02 and runs in CI (P5).
   **P3-03 done locally** (task 052: plan Q1–Q7 accepted in 052-v2; `remove_member`
-  regenerates the invite link; migration `room_roles` not pushed, after `room_functions`).
+  regenerates the invite link; migration `room_roles`, pushed; task 064).
   P3-00 postponed (task 051).
   **P3-04 done locally** (task 053: plan R1–R6 accepted in 053-v2; experiments E1–E5; ADR-0040
-  accepted in 053-v3; migration `realtime` not pushed, after `room_roles`; CI starts Realtime,
+  accepted in 053-v3; migration `realtime`, pushed (task 064); CI starts Realtime,
   K14). **Accepted (task 054):** the `data/` subscriptions that update the query cache are built with
   the UI tasks P3-06/P3-07 that use them (not in P3-04).
   **P3-05 done locally** (task 054: plan S1–S7 accepted in 054-v2; `get_room_stats`, its
   private core for "Better together", `domain/rooms` live part, shared cases; migration
-  `room_stats` not pushed, after `realtime`). **Accepted (task 055):** the client part of
+  `room_stats`, pushed; task 064). **Accepted (task 055):** the client part of
   P3-05 (the `data/` call of `get_room_stats` and its error codes) is built with P3-07.
   **P3-06 done locally** (task 055: plan S1–S7 accepted in 055-v2; no migration). The room
   page is the smallest one (S2), completed in P3-07; who is online or studying on the room
@@ -240,10 +240,22 @@ decisions K1–K16 taken in task 046-v2:
   **Accepted limitation (task 057-v3):** other members see a removal only after a refetch
   (SECURITY §2.8); reconsidered in P3-08.
   **P3-08 done locally** (task 058: plan Q1–Q9 accepted in 058-v2; ADR-0041 accepted in
-  058-v3, superseding ADR-0014; migration `room_settings` not pushed — after `room_stats`, the
-  user's step; report `reports/058-room-settings.md`). Renaming by owners, a confirmation
+  058-v3, superseding ADR-0014; migration `room_settings`, pushed
+  (task 064); report `reports/058-room-settings.md`). Renaming by owners, a confirmation
   before deleting, and the 1-minute read window on closed memberships, which resolves the
   limitation of task 057-v3 (removals and leaves now reach the other members live).
+  **P3-09 done locally** (task 062: plan Q1–Q9 accepted in 062-v2; no migration; report
+  `reports/062-my-rooms.md`). Home's "My rooms" card as a full-width third row, and the live
+  summary and status lines on the Rooms page cards; no new channel or query per room.
+  **S4 updated (accepted, task 063):** membership events on the room channels also refetch the
+  rooms list, so other members joining or leaving show live on Home and the Rooms page.
+
+**Status (task 064, 2026-12-05):** Phase 3 is **done, in the cloud**: P3-01 … P3-09 are
+built and tested, and every Phase 2 and Phase 3 migration is pushed to the hosted project
+(the user's `migration list --remote`: 19 on both sides, the last one `room_settings`).
+**P3-09 (task 062) and the S4 update (task 063) wait for the frontend deploy** (the user's
+step, DEPLOYMENT.md); they need no migration. P3-00 (Supabase CLI update) stays postponed
+(task 051).
 
 | Task | What | Tests |
 | --- | --- | --- |
@@ -256,7 +268,7 @@ decisions K1–K16 taken in task 046-v2:
 | **P3-06** Rooms list and invite flow | Rooms screen, create room (limit 1–20, default 10), `/invite/<token>` route: token read into session storage and removed from the address bar (K12), kept through sign-in and first login; confirmation screen; error messages (invalid, full, room limit). **Note (task 050-v2):** `leave_room` deletes the room when the last member leaves (it returns `room_deleted`); the U5 leave confirmation must say so for the last member ("You are the last member. Leaving deletes the room."), wherever the leave dialog is built (P3-06 or P3-08) | Playwright: create a room, join it from a second user by link, full room |
 | **P3-07** Room page | Members (online first, then by display name; no ranking, K4) and live status, time statistics (Week / Month, K8), chat. **Note (task 056):** the `user:<uid>` channel's DELETE binding on `room_memberships` has no filter (a delete sends only the primary key), so every deleted membership row in the project reaches every signed-in user and counts toward the Realtime message quota (free plan: 2M per month). Review it when the `sessions` and `session_pauses` bindings are added here. **Resolved (task 057):** no DELETE binding on `sessions` and `session_pauses` | Playwright: two users see each other studying and chat |
 | **P3-08** Room settings panel | Owner and creator actions, leave warning for the last member. **Note (task 057-v3):** reconsider how other members learn of a removal live (today only on refetch, SECURITY §2.8). **Note (task 052-v2):** reconsider a confirmation for deleting the room in the UI round — ADR-0014 asks for none, but deleting removes everyone's chat irreversibly. **Both resolved in task 058 (ADR-0041):** a 1-minute read window on closed memberships; a confirmation before deleting. Also renaming by owners (`rename_room`, **migration** `room_settings`) | Playwright: promote, remove, hand over, delete (three users, `e2e/roomSettings.spec.ts`) |
-| **P3-09** Home "My rooms" | Card with who is online and studying | Playwright with two users |
+| **P3-09** Home "My rooms" | Card with who is online and studying. **Done locally in task 062** (also the live Rooms page cards) | Playwright with two users (`e2e/myRooms.spec.ts`) |
 
 **Acceptance criteria:**
 

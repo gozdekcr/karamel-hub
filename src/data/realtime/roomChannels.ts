@@ -3,7 +3,7 @@ import type { RealtimeChannel } from '@supabase/supabase-js'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useSyncExternalStore } from 'react'
 import { refreshNewerMessages } from '@/data/rooms/useRoomChat'
-import { chatKey, liveKey, roomKey, statsKey, useMyRooms } from '@/data/rooms/useRooms'
+import { chatKey, liveKey, MY_ROOMS_KEY, roomKey, statsKey, useMyRooms } from '@/data/rooms/useRooms'
 import { supabase } from '@/data/supabase'
 import { applyBindings } from './applyBindings'
 import { ROOM_CHANNEL_BINDINGS } from './bindings'
@@ -38,10 +38,17 @@ let currentUser: string | null = null
 const entries = new Map<string, Entry>()
 const states = new Map<string, RoomLiveState>()
 const listeners = new Set<() => void>()
+/** Grows with every change of `states`, so a hook reading several rooms knows when to redraw. */
+let version = 0
+
+function notify() {
+  version += 1
+  for (const listener of listeners) listener()
+}
 
 function setState(roomId: string, next: Partial<RoomLiveState>) {
   states.set(roomId, { ...(states.get(roomId) ?? NOT_OPEN), ...next })
-  for (const listener of listeners) listener()
+  notify()
 }
 
 function close(roomId: string) {
@@ -49,7 +56,7 @@ function close(roomId: string) {
   entries.delete(roomId)
   states.delete(roomId)
   if (entry?.channel) void supabase.removeChannel(entry.channel)
-  for (const listener of listeners) listener()
+  notify()
 }
 
 function onRoomChange(client: QueryClient, roomId: string, table: string) {
@@ -61,7 +68,10 @@ function onRoomChange(client: QueryClient, roomId: string, table: string) {
     return
   }
   // Someone joined, left, was removed or changed role: the members, their sessions and the
-  // statistics (a former member's minutes move to the "Former members" row).
+  // statistics (a former member's minutes move to the "Former members" row), and the rooms
+  // list of Home and the Rooms page (S4 updated, accepted in task 063: other members' changes
+  // show live there too, through this same channel).
+  void client.invalidateQueries({ queryKey: MY_ROOMS_KEY })
   void client.invalidateQueries({ queryKey: roomKey(roomId) })
   void client.invalidateQueries({ queryKey: liveKey(roomId) })
   void client.invalidateQueries({ queryKey: statsKey(roomId) })
@@ -150,4 +160,13 @@ function subscribe(listener: () => void) {
 /** Presence and connection state of one room, for the room page. */
 export function useRoomLive(roomId: string): RoomLiveState {
   return useSyncExternalStore(subscribe, () => states.get(roomId) ?? NOT_OPEN)
+}
+
+/**
+ * Presence and connection state of several rooms, for the live room cards of Home and the
+ * Rooms page (P3-09, task 062, Q6 (a)): read from the same channels, never a new one.
+ */
+export function useRoomsLive(roomIds: readonly string[]): ReadonlyMap<string, RoomLiveState> {
+  useSyncExternalStore(subscribe, () => version)
+  return new Map(roomIds.map((roomId) => [roomId, states.get(roomId) ?? NOT_OPEN]))
 }

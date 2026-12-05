@@ -40,6 +40,19 @@
     "alone": "Burada yalnızsın. Birlikte çalışmak için davet bağlantısını paylaş.",
     "livePaused": "Canlı güncellemeler durdu. Gördüklerin son güncellemeden."
   },
+  "home": {
+    "title": "Odalarım",
+    "all": "Tümü",
+    "empty": "Henüz bir odada değilsin.",
+    "inviteNote": "Arkadaşların da sana odalarının davet linkini gönderebilir.",
+    "nobodyOnline": "Şu an kimse çevrimiçi değil",
+    "moreRooms_one": "+{{count}} oda daha",
+    "moreRooms_other": "+{{count}} oda daha"
+  },
+  "live": {
+    "summaryPending_one": "{{count}} üye · {{studying}} çalışıyor",
+    "summaryPending_other": "{{count}} üye · {{studying}} çalışıyor"
+  },
   "time": {
     "title": "Bu odadaki süre",
     "total": "Oda toplamı",

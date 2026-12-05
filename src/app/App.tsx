@@ -21,6 +21,10 @@ const SignUpPage = lazy(() =>
 const HomePage = lazy(() =>
   import('@/features/home/HomePage').then((m) => ({ default: m.HomePage })),
 )
+// Home's "My rooms" card (P3-09, task 062): loaded with Home, under the same Suspense.
+const MyRoomsCard = lazy(() =>
+  import('@/features/rooms/MyRoomsCard').then((m) => ({ default: m.MyRoomsCard })),
+)
 const CoursesPage = lazy(() =>
   import('@/features/courses/CoursesPage').then((m) => ({ default: m.CoursesPage })),
 )
@@ -60,7 +64,7 @@ export function App() {
               <Route element={<RequireAuth />}>
                 <Route element={<AppLayout />}>
                   {/* Features do not import each other (ADR-0029), so Home gets the timer card here. */}
-                  <Route path="/" element={<HomePage timerCard={<TimerCard />} />} />
+                  <Route path="/" element={<HomePage timerCard={<TimerCard />} roomsCard={<MyRoomsCard />} />} />
                   <Route path="/courses" element={<CoursesPage />} />
                   <Route path="/statistics" element={<StatisticsPage />} />
                   <Route path="/rooms" element={<RoomsPage />} />

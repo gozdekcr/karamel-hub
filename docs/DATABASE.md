@@ -969,7 +969,12 @@ adds INSERT and UPDATE on `sessions` and `session_pauses` without a filter (RLS 
 the user's own rows and current roommates' running sessions, plus the 1-minute window after
 an end). An event from a user who is not the viewer or a member of the viewer's rooms is
 ignored; otherwise the live-sessions query is refetched, and the room statistics too when a
-session ended. The bindings are listed in `src/data/realtime/bindings.ts`.
+session ended. The bindings are listed in `src/data/realtime/bindings.ts`. P3-09 (task 062,
+Q6 (a)) adds no channel or binding: Home and the Rooms page read Presence from the same room
+channels and **one** query for the running sessions of all the user's roommates
+(`.in('user_id', …)`, open sessions only), under the same `LIVE_KEY`, so the same events
+refetch it. Cost: one more `sessions` read per roommate session event while Home or the Rooms
+page is open; Realtime messages are unchanged.
 
 **Message quota (task 057, ROADMAP note of task 056):** **DELETE is bound only on
 `room_memberships`.** `sessions` and `session_pauses` have no DELETE binding: a delete event
@@ -984,7 +989,9 @@ empty payload, T7) and Postgres Changes INSERT on `room_messages` and INSERT/UPD
 `room_memberships`, both filtered by `room_id`. A message event fetches the messages since
 the latest one held minus 10 s, deduplicated by id (Q4 (a)), or only marks the chat stale
 when it is not on screen. A membership event refetches the room, its live sessions and its
-statistics. A channel refused before its first join is removed at once; a drop after that
+statistics, and (S4 updated, task 063) the user's rooms list, so Home and the Rooms page
+show other members joining or leaving live: one more read of the rooms list per membership
+event, no new binding. A channel refused before its first join is removed at once; a drop after that
 shows "Live updates paused", and the reconnect refetches the members and the chat. A room
 that leaves the user's rooms list closes its channel.
 

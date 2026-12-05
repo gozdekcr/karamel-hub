@@ -8,6 +8,13 @@
   gap: var(--space-5);
 }
 
+/* Row 3: My rooms across all three columns (P3-09, task 062, Q1 (c)). */
+.fullRow {
+  display: grid;
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
 .note {
   font-size: var(--font-size-small);
   color: var(--color-text-secondary);

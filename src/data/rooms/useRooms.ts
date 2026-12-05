@@ -35,6 +35,23 @@ export function useLiveSessions(roomId: string, memberIds: readonly string[] | u
   })
 }
 
+/** Key of the running sessions of all the user's roommates (P3-09); never a room id. */
+export const myRoomsLiveKey = (userIds: string) => [...LIVE_KEY, 'mine', userIds] as const
+
+/**
+ * The running sessions of the members of all the user's rooms, in one query (P3-09, task 062,
+ * Q6 (a)): a session counts in every room (ADR-0003), so Home and the Rooms page share it. Under
+ * LIVE_KEY, so the user channel's session events refetch it like the room page's.
+ */
+export function useMyRoomsLiveSessions(memberIds: readonly string[] | undefined) {
+  const ids = memberIds ? [...new Set(memberIds)].sort() : []
+  return useQuery({
+    queryKey: myRoomsLiveKey(ids.join(',')),
+    queryFn: () => listLiveSessions(ids),
+    enabled: memberIds !== undefined,
+  })
+}
+
 /** get_room_stats for the range (DATABASE.md §5.8). */
 export function useRoomStats(roomId: string, range: DateRange | null) {
   return useQuery({

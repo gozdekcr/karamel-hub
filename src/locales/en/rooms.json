@@ -40,6 +40,19 @@
     "alone": "You're the only one here. Share the invite link to study together.",
     "livePaused": "Live updates paused. What you see is from the last update."
   },
+  "home": {
+    "title": "My rooms",
+    "all": "All rooms",
+    "empty": "You are not in a room yet.",
+    "inviteNote": "Friends can also send you an invite link to their room.",
+    "nobodyOnline": "Nobody online right now",
+    "moreRooms_one": "+{{count}} more room",
+    "moreRooms_other": "+{{count}} more rooms"
+  },
+  "live": {
+    "summaryPending_one": "{{count}} member · {{studying}} studying",
+    "summaryPending_other": "{{count}} members · {{studying}} studying"
+  },
   "time": {
     "title": "Time in this room",
     "total": "Room total",

@@ -1,0 +1,129 @@
+/* Live room cards of Home and the Rooms page (P3-09, task 062; UI_UX.md §2.2, §2.5). Status
+   colours and marks come from RoomPage.module.css; colours from tokens only (§6.2). */
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-caramel-light);
+  color: var(--color-text);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Name on the left, status on the right; in a narrow card the status wraps under the name. */
+.lineText {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px var(--space-3);
+  min-width: 0;
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+.more,
+.note {
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+.note {
+  margin: var(--space-3) 0 0;
+}
+
+/* --- Home: My rooms --- */
+
+.homeRooms {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A card inside the card, as the mockup's room rows (shared Card's inner variant). */
+.roomBlock {
+  min-width: 0;
+  padding: var(--space-3) 14px;
+  border-radius: var(--radius-inner);
+  background: var(--color-app-bg);
+}
+
+/* The summary always under the name, so the three blocks line up whatever the names' length. */
+.roomHead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.roomName {
+  margin: 0;
+  font-size: var(--font-size-body);
+  overflow-wrap: anywhere;
+}
+
+.roomName a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.roomName a:hover {
+  text-decoration: underline;
+}
+
+.roomHead .summary {
+  margin: 0;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.footer {
+  margin: var(--space-3) 0 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+/* Links: rule 2 colour, 44 px target (UI_UX.md §6.4). */
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  color: var(--color-accent-darker);
+  font-weight: var(--font-weight-bold);
+}

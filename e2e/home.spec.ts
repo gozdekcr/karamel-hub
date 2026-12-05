@@ -41,8 +41,12 @@ test('home: goal rings, streak ring and badge, today\'s tasks, study calendar', 
   await expect(tasks).toContainText('No tasks for today.')
   await expect(tasks.getByRole('link', { name: 'Go to Courses and tasks' })).toBeVisible()
   await expect(page.getByText('Your study days will appear here.')).toBeVisible()
-  // K5: no cards of later phases.
-  await expect(page.getByRole('region', { name: 'My rooms' })).toHaveCount(0)
+  // My rooms came in Phase 3 (P3-09, task 062): empty, with Create room. K5: no cards of later
+  // phases.
+  const myRooms = page.getByRole('region', { name: 'My rooms' })
+  await expect(myRooms).toContainText('You are not in a room yet.')
+  await expect(myRooms.getByRole('button', { name: 'Create room' })).toBeVisible()
+  await expect(myRooms.getByRole('link', { name: 'All rooms' })).toHaveCount(0)
   await expect(page.getByRole('region', { name: 'Achievements' })).toHaveCount(0)
 
   // Seed: goals, courses (one archived), tasks, sessions on the four days before today

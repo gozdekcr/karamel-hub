@@ -17,8 +17,10 @@ each other's study time in realtime. A cat-collection system rewards studying.
 
 ## Current phase
 
-**Phase 2 — Tracking** (started 2026-12-02). Tasks and their order are in `docs/ROADMAP.md`.
-Phase 1 is complete; its one open step (the friends' sign-up window) is in
+**Phase 3 — Rooms is complete** (2026-12-05, task 064): every Phase 2 and Phase 3 migration
+is pushed to the hosted project; P3-09 and the S4 update of task 063 wait for the frontend
+deploy. **Next: Phase 4 — Karamel.** Tasks and their order are in `docs/ROADMAP.md`.
+Phases 1 and 2 are complete; Phase 1's one open step (the friends' sign-up window) is in
 `docs/CURRENT_STATE.md`.
 Code, project setup and package installs are allowed, within the scope of the task in the
 user's prompt.

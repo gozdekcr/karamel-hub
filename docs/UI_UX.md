@@ -141,6 +141,23 @@ Each screen: purpose · components · data shown. Data sources refer to
     row 2 **Today's tasks** (one column) and the **study calendar** (two columns, so its
     days reach 44 px: one column is about 150–235 px wide at 1024–1280 px). The streak
     badge sits on the right of the greeting.
+  - **Grid (Phase 3, task 062, Q1 (c)):** row 3 **My rooms** across all three columns, below
+    Today's tasks and the calendar (the mockup's place would need the calendar back in one
+    column, against task 038-v2).
+  - **My rooms (P3-09, task 062; plan Q1–Q9 accepted in 062-v2; report 047 §2.6):** up to
+    **3 rooms side by side**, each a light inner block: the name (link to the room), the live
+    summary "N of M online · K studying" (counts include the viewer, as the room page), and up
+    to **3 lines** of **others who are studying or online** (studying first, then by name; the
+    viewer is never listed; Q2 (a), Q3 (a)); more → "+N more"; nobody → "Nobody online right
+    now". Rooms where someone else studies come first, then where someone else is online, then
+    the rest, each by name (Q9 (a); never by time, K4). **"All rooms"** in the header and
+    "+N more rooms" under the blocks (Q8 (a)). **Empty:** "You are not in a room yet." with
+    **Create room**, which opens the same dialog as on the Rooms page (Q7 (a)), and the invite
+    note. **Before Presence has synced** the summary reads "N members · K studying" and only
+    running sessions show a status (Q5 (a)); when a room's channel drops, the last state stays
+    with one "Live updates paused…" note. Status by text and shape, as on the room page;
+    durations in whole minutes, redrawn twice a minute, wrapping after "·" only. No live
+    region (U10). Errors: "Your rooms could not be loaded." + Try again, inside the card.
   - **Goals:** one light row per ring (as in the mockup): daily, weekly, streak. The rings
     are decorative (`aria-hidden`); each row's text carries the value ("Daily goal ·
     45 min / 1 h 30 min"), so a screen reader reads it as text. Ring colours: accent
@@ -336,10 +353,19 @@ Each screen: purpose · components · data shown. Data sources refer to
   M members" and up to 4 members by display name ("+N more"). **Online and studying come with
   Presence in P3-09** (S3 (a)). The list follows the user's own memberships live (removed,
   room deleted, joined in another tab); other members' changes show on refocus or reload (S4
-  (a)). Leaving is in the settings dialog of P3-08 (S5 (a)). The room page of P3-06 is the
+  (a); **updated in task 063, accepted:** the room channels' membership events refetch the
+  rooms list, so other members joining, leaving or changing role show live on Home and the
+  Rooms page, with no new channel). Leaving is in the settings dialog of P3-08 (S5 (a)). The room page of P3-06 is the
   smallest one (S2 (a)): name, member count, the invite link card and the members with role
   badges; right after creating, the invite card has an accent ring and Copy has the focus.
   P3-07 adds live status, time and chat.
+- **Built in task 062 (P3-09, Q4 (a)):** under the name, the live summary "N of M online · K
+  studying" (before Presence has synced: "N members · K studying"), then "N of M members";
+  up to 4 lines of **every member**, the viewer included as "(you)", studying first, then
+  online, then offline, each by name, with the same status line as Home ("Online"/"Offline"
+  only after the sync); "+N more". The rooms stay ordered by name. The data is shared with
+  Home (one query for all roommates' running sessions, Presence of the app-wide room
+  channels; Q6 (a)).
 
 ### 2.6 Room page
 

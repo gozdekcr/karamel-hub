@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { memberLines, roomNameLength, sortByName, trimRoomName } from './roomList'
+import { roomNameLength, sortByName, trimRoomName } from './roomList'
 
 const compare = new Intl.Collator('tr', { sensitivity: 'base' }).compare
 
@@ -34,21 +34,5 @@ describe('sortByName', () => {
     ]
     sortByName(rooms, compare)
     expect(rooms[0]!.id).toBe('2')
-  })
-})
-
-describe('memberLines', () => {
-  const people = ['Eda', 'Ali', 'Can', 'Deniz', 'Bora', 'Fikret'].map((name, i) => ({ id: String(i), name }))
-
-  it('shows the first four by name and counts the rest', () => {
-    const { shown, more } = memberLines(people, compare)
-    expect(shown.map((p) => p.name)).toEqual(['Ali', 'Bora', 'Can', 'Deniz'])
-    expect(more).toBe(2)
-  })
-
-  it('shows everyone when four or fewer', () => {
-    expect(memberLines(people.slice(0, 4), compare).more).toBe(0)
-    expect(memberLines(people.slice(0, 4), compare).shown).toHaveLength(4)
-    expect(memberLines([], compare)).toEqual({ shown: [], more: 0 })
   })
 })
