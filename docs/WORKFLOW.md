@@ -60,6 +60,10 @@ blocks Phase 1, and the user approves the roadmap.
 
 - Domain logic has unit tests (Vitest); critical flows have end-to-end tests (Playwright).
 - Typecheck and tests pass, and the report says how this was checked.
+- **Unit tests also pass without the Supabase environment variables**, as in CI's `check`
+  job: `npm run test:ci-env` (task 065). Locally `.env.local` hides a test that loads the
+  real client (`src/data/supabase.ts`); such a test mocks `@/data/supabase` (`vi.mock`, or
+  `data/testing/fakeSupabase`), and CI never gets the variables to make it pass.
 - No hardcoded UI text; TR and EN keys exist.
 - RLS policies exist for every new table.
 - `CURRENT_STATE.md` and related ADRs are updated.

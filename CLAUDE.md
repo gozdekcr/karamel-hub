@@ -38,6 +38,8 @@ user's prompt.
   that supersedes it and set the old one to `Superseded by ADR-XXXX`. An ADR that has not
   been committed yet may be edited directly.
 - When a decision changes, update `docs/CURRENT_STATE.md` in the same change.
+- Definition of done (`docs/WORKFLOW.md`) includes `npm run test:ci-env`: unit tests pass
+  without the Supabase environment variables, as in CI (task 065).
 - Never claim tests, verification, research or features that were not actually done.
   Separate sourced facts from your own assumptions and label them.
 - **Never commit or push, even if the user asks.** The user always makes commits
