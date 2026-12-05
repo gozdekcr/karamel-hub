@@ -328,11 +328,12 @@ test('a removed member: the page says so, the room channel closes; their message
   expect(later).toEqual([])
   expect(await noReload(pageB)).toBe(true)
 
-  // A learns of a removal by others only on a refetch: the closed row is not readable to other
-  // members (task 048, Q3), so Realtime does not deliver it (task 057 finding). A reloads.
-  await pageA.reload()
-  await expect(memberItem(pageA, b.username)).toHaveCount(0)
+  // A's page learns of the removal live, without a reload (the removal went through the API,
+  // not A's page): the closed row stays readable to members for 1 minute (ADR-0041, task 058),
+  // so the room channel delivers its UPDATE. Until task 058 this needed a reload (task 057).
+  await expect(memberItem(pageA, b.username)).toHaveCount(0, { timeout: 10_000 })
   await expect(summary(pageA)).toHaveText('1 of 1 online · 0 studying')
   await expect(logA.getByRole('listitem').filter({ hasText: 'bye all' })).toContainText('Former member')
   await expect(logA.getByRole('listitem').filter({ hasText: 'bye all' })).not.toContainText(b.username)
+  expect(await noReload(pageA)).toBe(true)
 })

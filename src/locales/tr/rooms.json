@@ -70,6 +70,99 @@
     "tooLong": "Bir mesaj en fazla {{max}} karakter olabilir.",
     "sendFailed": "Gönderilemedi. Tekrar dene."
   },
+  "settings": {
+    "open": "Oda ayarları",
+    "title": "Oda ayarları — {{name}}",
+    "close": "Kapat",
+    "save": "Kaydet",
+    "saving": "Kaydediliyor…",
+    "name": {
+      "label": "Oda adı",
+      "saveLabel": "Oda adını kaydet",
+      "saved": "Ad kaydedildi."
+    },
+    "limit": {
+      "label": "Üye sınırı",
+      "saveLabel": "Üye sınırını kaydet",
+      "hint": "{{min}}–{{max}} arası seçebilirsin (odada {{count}} üye var).",
+      "readOnly": "En fazla {{limit}} üye (şu an {{count}}). Sahipler değiştirebilir.",
+      "saved": "Üye sınırı kaydedildi: {{limit}}."
+    },
+    "link": {
+      "title": "Davet linki",
+      "text": "Yeni bir link oluştur. Şimdiki link hemen çalışmaz olur.",
+      "make": "Yeni link oluştur",
+      "making": "Oluşturuluyor…",
+      "done": "Yeni link oluşturuldu. Yeniden paylaş."
+    },
+    "members": {
+      "title": "Üyeler",
+      "member": "Üye",
+      "makeOwner": "Sahip yap",
+      "makeOwnerOf": "Sahip yap: {{name}}",
+      "removeOwner": "Sahipliği al",
+      "removeOwnerOf": "Sahipliği al: {{name}}",
+      "remove": "Çıkar",
+      "removeOf": "Çıkar: {{name}}",
+      "stepDown": "Sahiplikten çekil",
+      "creatorCannotStepDown": "Üyeliğe dönmek için önce kurucu rolünü devret.",
+      "madeOwner": "{{name}} artık bir sahip.",
+      "ownerRemoved": "{{name}} artık sahip değil.",
+      "removed": "{{name}} çıkarıldı. Davet linki yenilendi.",
+      "steppedDown": "Artık bir üyesin."
+    },
+    "creator": {
+      "title": "Kurucu rolü",
+      "to": "Kurucu rolünü devret",
+      "choose": "Bir üye seç",
+      "handOver": "Devret",
+      "nobody": "Henüz devredebileceğin kimse yok.",
+      "handedOver": "Kurucu rolü artık {{name}} kişisinde. Sen sahip olarak kalıyorsun."
+    },
+    "delete": {
+      "title": "Odayı sil",
+      "text": "Odayı, sohbetini ve istatistiklerini herkes için siler. Kimseye bildirim gitmez.",
+      "button": "Odayı sil"
+    },
+    "leave": {
+      "button": "Odadan ayrıl",
+      "title": "{{name}} odasından ayrılınsın mı?",
+      "text": "Süren odanın toplamında kalır.",
+      "last": "Odadaki son üye sensin. Ayrılırsan oda silinir.",
+      "successor": "Kurucu rolünü kim alsın?",
+      "confirm": "Ayrıl",
+      "confirmLast": "Ayrıl ve sil",
+      "chooseFirst": "Kurucu rolünü kimin alacağını seç."
+    },
+    "confirm": {
+      "cancel": "Vazgeç",
+      "pending": "Lütfen bekle…",
+      "remove": {
+        "title": "{{name}}, {{room}} odasından çıkarılsın mı?",
+        "text": "Yalnızca bir davet linkiyle geri katılabilir. Davet linki yenilenir; yenisini paylaş.",
+        "confirm": "Çıkar"
+      },
+      "stepDown": {
+        "title": "Sahiplikten çekilinsin mi?",
+        "text": "Bunu kendin geri alamazsın; başka bir sahip seni yeniden sahip yapabilir.",
+        "confirm": "Çekil"
+      },
+      "handOver": {
+        "title": "Kurucu rolü {{name}} kişisine devredilsin mi?",
+        "text": "{{name}}, odayı silmek de dahil tüm kurucu haklarını alır. Sen sahip olarak kalırsın.",
+        "confirm": "Devret"
+      },
+      "delete": {
+        "title": "{{name}} silinsin mi?",
+        "text": "Sohbeti ve istatistikleri herkes için silinir. Geri alınamaz ve kimseye bildirim gitmez.",
+        "confirm": "Odayı sil"
+      }
+    },
+    "notice": {
+      "left": "{{name}} odasından ayrıldın.",
+      "deleted": "{{name}} silindi."
+    }
+  },
   "inviteLink": {
     "title": "Davet linki",
     "created": "Odan hazır. Arkadaşlarını davet etmek için bu linki paylaş.",

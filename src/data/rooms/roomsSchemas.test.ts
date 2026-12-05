@@ -5,8 +5,11 @@ import {
   chatMessageRowSchema,
   createRoomSchema,
   inviteRoomSchema,
+  leaveResultSchema,
+  memberLimitSchema,
   messageBodySchema,
   myMembershipRowSchema,
+  roomNameSchema,
   roomStatsSchema,
 } from './roomsSchemas'
 
@@ -109,6 +112,30 @@ describe('messageBodySchema (X2, task 057)', () => {
     for (const body of ['', '    ', '\n', 'a'.repeat(501)]) {
       expect(messageBodySchema.safeParse(body).error?.issues.map((i) => i.message)).toEqual(['invalid_message'])
     }
+  })
+})
+
+describe('room settings fields (task 058)', () => {
+  it('the name: trimmed, 1–50 characters, like rename_room', () => {
+    expect(roomNameSchema.parse('  Owls  ')).toBe('Owls')
+    expect(roomNameSchema.safeParse('ö'.repeat(50)).success).toBe(true)
+    for (const name of ['', '   ', 'x'.repeat(51)]) {
+      expect(roomNameSchema.safeParse(name).error?.issues.map((i) => i.message)).toEqual(['invalid_room_name'])
+    }
+  })
+
+  it('the limit: 1–20, whole, and not below the member count', () => {
+    const schema = memberLimitSchema(5)
+    expect(schema.parse(5)).toBe(5)
+    expect(schema.parse(20)).toBe(20)
+    expect(schema.safeParse(4).error?.issues.map((i) => i.message)).toEqual(['member_limit_below_count'])
+    for (const limit of [0, 21, 5.5, Number.NaN]) {
+      expect(schema.safeParse(limit).error?.issues[0]?.message).toBe('invalid_member_limit')
+    }
+  })
+
+  it("leave_room's answers", () => {
+    expect(leaveResultSchema.options).toEqual(['left', 'room_deleted'])
   })
 })
 

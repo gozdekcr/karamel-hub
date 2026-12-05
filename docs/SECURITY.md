@@ -241,7 +241,14 @@ which also deletes its memberships.
   ids still leave the server only for a client that subscribes on purpose, and honest
   clients spend no Realtime messages on them (T6).
 
-### 2.8 Other members see a removal only after a refetch (task 057-v3)
+### 2.8 Other members see a removal only after a refetch (task 057-v3) — resolved
+
+**Resolved in task 058 (ADR-0041):** the read policy on `room_memberships` keeps a closed
+row readable by the room's current members for 1 minute after `left_at`, so Realtime
+delivers the closing UPDATE to them (leaving too). What they can read in that minute: the
+row's user id, room id, role and times, which they could already read while it was open;
+nothing about the former member's profile or sessions (their own policies). The text below
+is kept as history.
 
 When an owner removes a member, the membership row is closed (`left_at` set). The other
 members can read only open membership rows (task 048 Q3), so Postgres Changes, which checks
@@ -321,7 +328,10 @@ signed-in user, as a second user, and as `anon`.
 - [x] `rooms`: a non-member cannot read the row or its `invite_token` (R6). Task 048.
 - [x] `room_memberships`: current members read the room's **open** rows (former members'
       rows not, task 048-v2, Q3); a user reads their own rows, also after leaving or being
-      removed (task 046-v2, K6); others read nothing. Task 048.
+      removed (task 046-v2, K6); others read nothing. Task 048. **Changed in task 058
+      (ADR-0041):** a closed row stays readable by the room's current members for 1 minute
+      after `left_at` (59 s yes, 60 s no); a stranger still reads nothing, and the former
+      member reads only their own rows (`room_settings_test.sql`).
 - [x] `room_messages`: a non-member cannot read or insert; a member cannot insert with
       another `user_id`; `created_at` cannot be set by the client; nobody can update or
       delete (R7, #54). Task 048: `user_id` has no insert grant (default `auth.uid()`).

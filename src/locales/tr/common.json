@@ -59,6 +59,13 @@
     "invalid_member_limit": "Üye sınırı 1 ile 20 arasında bir tam sayı olmalı.",
     "room_limit_reached": "Zaten 10 odadasın. Katılmak ya da oda kurmak için önce birinden ayrıl.",
     "invite_invalid": "Bu davet linki geçersiz ya da artık çalışmıyor. Bir üyeden yeni link iste.",
-    "room_full": "Bu oda dolu. Bir oda sahibi sınırı yükseltebilir."
+    "room_full": "Bu oda dolu. Bir oda sahibi sınırı yükseltebilir.",
+    "not_room_member": "Artık bu odanın üyesi değilsin ya da oda artık yok.",
+    "not_room_owner": "Artık bunun için yetkin yok.",
+    "not_room_creator": "Artık bunun için yetkin yok.",
+    "member_not_found": "Bu kişi artık odada değil.",
+    "member_limit_below_count": "Sınır, üye sayısından düşük olamaz.",
+    "new_creator_required": "Kurucu rolünü kimin alacağını seç.",
+    "new_creator_invalid": "Bu kişi artık odada değil. Başka birini seç."
   }
 }

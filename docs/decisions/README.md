@@ -19,7 +19,7 @@ been committed yet may be edited directly. Use [0000-template.md](0000-template.
 | [0011](0011-sessions-never-overlap.md) | Sessions never overlap | Accepted |
 | [0012](0012-room-member-limit.md) | Room member limit | Accepted |
 | [0013](0013-room-model-multiple-owners.md) | Room model with multiple owners | Superseded by [0014](0014-room-model-creator-role.md) |
-| [0014](0014-room-model-creator-role.md) | Room model with multiple owners and a creator role | Accepted |
+| [0014](0014-room-model-creator-role.md) | Room model with multiple owners and a creator role | Superseded by [0041](0041-room-model-rename-delete-confirmation.md) |
 | [0015](0015-frontend-libraries.md) | Frontend libraries: i18n, router, charts, validation | Partially superseded by [0037](0037-hand-written-svg-charts.md) (charts) |
 | [0016](0016-database-implementation-rules.md) | Database implementation rules: overlap constraint, room-visible data, heartbeat | Accepted |
 | [0017](0017-realtime-private-channels.md) | Realtime: private channels for room Presence | Partially superseded by [0040](0040-realtime-user-topic.md) |
@@ -46,3 +46,4 @@ been committed yet may be edited directly. Use [0000-template.md](0000-template.
 | [0038](0038-room-limits.md) | Room limits: member limit 1–20, no lowering below the count, 10 rooms per user | Accepted |
 | [0039](0039-room-statistics-from-sql.md) | Room statistics from SQL: minutes and shared time, not intervals; roommates read only the active session | Accepted |
 | [0040](0040-realtime-user-topic.md) | Realtime: private per-user topic `user:<uid>` for Postgres Changes; Broadcast select only on one's own topic, no insert | Accepted |
+| [0041](0041-room-model-rename-delete-confirmation.md) | Room model: owners rename the room, deleting asks for confirmation, closed memberships readable for 1 minute; supersedes 0014 | Accepted |

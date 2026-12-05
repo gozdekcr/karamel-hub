@@ -1,6 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useCallback } from 'react'
 import { listCourses, listTasks, setTaskDone } from './courses'
 import type { Task } from './coursesSchemas'
+import { withPendingTaskDone, type PendingTaskDone } from './pendingTaskDone'
 
 // The course and task lists, shared by the Courses page, the timer's pickers, Statistics and
 // Home (ADR-0034; gathered here in task 038-v2). Every feature uses these keys, so one write
@@ -13,28 +15,33 @@ export function useCourses() {
   return useQuery({ queryKey: COURSES_KEY, queryFn: listCourses })
 }
 
+const SET_TASK_DONE_KEY = ['setTaskDone'] as const
+type SetTaskDoneArgs = [id: string, done: boolean]
+
+/** The task list, with any pending "done" writes already shown (see `pendingTaskDone`). */
 export function useTasks() {
-  return useQuery({ queryKey: TASKS_KEY, queryFn: listTasks })
+  const pending = useMutationState({
+    filters: { mutationKey: SET_TASK_DONE_KEY, status: 'pending' },
+    select: (mutation): PendingTaskDone => {
+      const [id, done] = mutation.state.variables as SetTaskDoneArgs
+      return { id, done, submittedAt: mutation.state.submittedAt }
+    },
+  })
+  const select = useCallback((tasks: Task[]) => withPendingTaskDone(tasks, pending), [pending])
+  return useQuery({ queryKey: TASKS_KEY, queryFn: listTasks, select })
 }
 
-/** Marking a task done shows at once (optimistic update); a failed write puts it back. */
+/**
+ * Marking a task done shows at once and stays shown until the list is refetched, even if
+ * another refetch answers in between (task 060: the earlier optimistic cache update was
+ * overwritten by such a refetch). A failed write stops being pending, which puts it back.
+ * `onSettled` returns the refetch, so the write stays pending until fresh data is there.
+ */
 export function useSetTaskDone() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ([id, done]: [id: string, done: boolean]) => setTaskDone(id, done),
-    onMutate: async ([id, done]) => {
-      await queryClient.cancelQueries({ queryKey: TASKS_KEY })
-      const previous = queryClient.getQueryData<Task[]>(TASKS_KEY)
-      queryClient.setQueryData<Task[]>(TASKS_KEY, (tasks) =>
-        tasks?.map((task) =>
-          task.id === id ? { ...task, done_at: done ? new Date().toISOString() : null } : task,
-        ),
-      )
-      return { previous }
-    },
-    onError: (_error, _args, context) => {
-      if (context?.previous) queryClient.setQueryData(TASKS_KEY, context.previous)
-    },
+    mutationKey: SET_TASK_DONE_KEY,
+    mutationFn: ([id, done]: SetTaskDoneArgs) => setTaskDone(id, done),
     onSettled: () => queryClient.invalidateQueries({ queryKey: TASKS_KEY }),
   })
 }

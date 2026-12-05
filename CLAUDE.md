@@ -65,11 +65,12 @@ user's prompt.
   one session counts in every room the user belongs to. (ADR-0003)
 - A user's sessions never overlap, edited and manually added sessions included. Enforced
   by a database exclusion constraint. (ADR-0011)
-- Rooms can have several owners. Any owner can make members owners and remove or demote
-  other owners, except the creator-role holder. Exactly one member holds the creator role;
-  only they can delete the room, and they can hand the role over at any time (and must
-  when leaving). A room with no members is deleted automatically. Role rules are enforced
-  in the database. (ADR-0014)
+- Rooms can have several owners. Any owner can rename the room, make members owners and
+  remove or demote other owners, except the creator-role holder. Exactly one member holds
+  the creator role; only they can delete the room (after a confirmation), and they can
+  hand the role over at any time (and must when leaving). A room with no members is
+  deleted automatically. A closed membership stays readable by the room's members for
+  1 minute. Role rules are enforced in the database. (ADR-0041, superseding ADR-0014)
 - Elapsed time = server now − `started_at` − pauses. Never count ticks. (ADR-0003)
 - Room statistics are derived from sessions and membership history, never stored as
   counters. Never show a sum across rooms. (ADR-0005)

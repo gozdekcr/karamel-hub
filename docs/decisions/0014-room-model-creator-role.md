@@ -1,6 +1,6 @@
 # ADR-0014: Room model with multiple owners and a creator role
 
-- **Status:** Accepted · Note: how removal prevents rejoining is deferred (OPEN_QUESTIONS #48)
+- **Status:** Superseded by [ADR-0041](0041-room-model-rename-delete-confirmation.md) (task 058-v3) · Note: how removal prevents rejoining is deferred (OPEN_QUESTIONS #48)
 - **Date:** 2026-11-22
 - **Supersedes:** [ADR-0013](0013-room-model-multiple-owners.md) (which superseded ADR-0004)
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useParams } from 'react-router'
 import { useRoomLive } from '@/data/realtime/roomChannels'
@@ -19,13 +19,15 @@ import { LiveSummary } from './LiveSummary'
 import { MemberList, type MemberRow } from './MemberList'
 import { RoomChat } from './RoomChat'
 import styles from './RoomPage.module.css'
+import { RoomSettingsDialog } from './RoomSettingsDialog'
 import { RoomTimeCard } from './RoomTimeCard'
 import { useNameCompare } from './useCollator'
 
 // The room page (UI_UX.md §2.6; report 047 §2.4, §3; P3-06 task 055, completed in P3-07 task
 // 057): the live summary under the title; members with live status (Presence from the room
 // channel, sessions from the user channel); time in this room (get_room_stats plus the live
-// part, server clock); chat; the invite link card. P3-08 adds the settings dialog. When the
+// part, server clock); chat; the invite link card; "Room settings" for everyone (P3-08, task
+// 058, Q6 (a)). When the
 // user's membership ends (removed, room deleted) the queries refetch through the user channel
 // and the page says so once, with focus on its heading.
 
@@ -41,6 +43,7 @@ export function RoomPage() {
   const mine = useMyRooms() // holds the membership id the user channel matches delete events with
   const compare = useNameCompare()
   const goneRef = useRef<HTMLHeadingElement>(null)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const live = useRoomLive(roomId)
   const sessions = useLiveSessions(roomId, room.data?.members.map((m) => m.userId))
   const clock = useClockOffset()
@@ -127,6 +130,11 @@ export function RoomPage() {
     <Page
       title={details.name}
       subtitle={<LiveSummary counts={counts} ready={live.synced && sessions.isSuccess} />}
+      aside={
+        <Button variant="secondary" onClick={() => setSettingsOpen(true)}>
+          {t('settings.open')}
+        </Button>
+      }
     >
       {live.status === 'paused' && <p className={styles.livePaused}>{t('room.livePaused')}</p>}
       <div className={styles.roomGrid}>
@@ -166,6 +174,9 @@ export function RoomPage() {
           <InviteLinkCard token={details.inviteToken} highlighted={created} />
         </div>
       </div>
+      {settingsOpen && (
+        <RoomSettingsDialog room={details} viewerId={viewerId} onClose={() => setSettingsOpen(false)} />
+      )}
     </Page>
   )
 }

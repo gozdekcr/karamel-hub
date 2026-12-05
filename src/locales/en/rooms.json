@@ -70,6 +70,99 @@
     "tooLong": "A message has at most {{max}} characters.",
     "sendFailed": "Couldn't send. Try again."
   },
+  "settings": {
+    "open": "Room settings",
+    "title": "Room settings — {{name}}",
+    "close": "Close",
+    "save": "Save",
+    "saving": "Saving…",
+    "name": {
+      "label": "Room name",
+      "saveLabel": "Save room name",
+      "saved": "Name saved."
+    },
+    "limit": {
+      "label": "Member limit",
+      "saveLabel": "Save member limit",
+      "hint": "You can set {{min}}–{{max}} (the room has {{count}} members).",
+      "readOnly": "Up to {{limit}} members (now {{count}}). Owners can change it.",
+      "saved": "Member limit saved: {{limit}}."
+    },
+    "link": {
+      "title": "Invite link",
+      "text": "Make a new link. The current link stops working at once.",
+      "make": "Make a new link",
+      "making": "Making…",
+      "done": "New link made. Share it again."
+    },
+    "members": {
+      "title": "Members",
+      "member": "Member",
+      "makeOwner": "Make owner",
+      "makeOwnerOf": "Make owner: {{name}}",
+      "removeOwner": "Remove owner role",
+      "removeOwnerOf": "Remove owner role: {{name}}",
+      "remove": "Remove",
+      "removeOf": "Remove: {{name}}",
+      "stepDown": "Step down",
+      "creatorCannotStepDown": "To step down to member, hand over the creator role first.",
+      "madeOwner": "{{name}} is now an owner.",
+      "ownerRemoved": "{{name}} is no longer an owner.",
+      "removed": "{{name}} was removed. The invite link was renewed.",
+      "steppedDown": "You are now a member."
+    },
+    "creator": {
+      "title": "Creator role",
+      "to": "Hand the creator role to",
+      "choose": "Choose a member",
+      "handOver": "Hand over",
+      "nobody": "There is nobody to hand it to yet.",
+      "handedOver": "{{name}} now holds the creator role. You stay an owner."
+    },
+    "delete": {
+      "title": "Delete room",
+      "text": "Deletes the room, its chat and its statistics for everyone. Nobody is notified.",
+      "button": "Delete room"
+    },
+    "leave": {
+      "button": "Leave room",
+      "title": "Leave {{name}}?",
+      "text": "Your time stays in the room's total.",
+      "last": "You are the last member. Leaving deletes the room.",
+      "successor": "Who gets the creator role?",
+      "confirm": "Leave",
+      "confirmLast": "Leave and delete",
+      "chooseFirst": "Choose who gets the creator role."
+    },
+    "confirm": {
+      "cancel": "Cancel",
+      "pending": "Please wait…",
+      "remove": {
+        "title": "Remove {{name}} from {{room}}?",
+        "text": "They can rejoin only with an invite link. The invite link is renewed, so share the new one.",
+        "confirm": "Remove"
+      },
+      "stepDown": {
+        "title": "Step down to member?",
+        "text": "You can't undo this yourself; another owner can make you an owner again.",
+        "confirm": "Step down"
+      },
+      "handOver": {
+        "title": "Hand the creator role to {{name}}?",
+        "text": "{{name}} gets all creator rights, including deleting the room. You stay an owner.",
+        "confirm": "Hand over"
+      },
+      "delete": {
+        "title": "Delete {{name}}?",
+        "text": "Its chat and statistics are deleted for everyone. This cannot be undone, and nobody is notified.",
+        "confirm": "Delete room"
+      }
+    },
+    "notice": {
+      "left": "You left {{name}}.",
+      "deleted": "{{name}} was deleted."
+    }
+  },
   "inviteLink": {
     "title": "Invite link",
     "created": "Your room is ready. Share this link to invite friends.",

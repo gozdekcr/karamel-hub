@@ -361,14 +361,15 @@ Each screen: purpose · components · data shown. Data sources refer to
     editing or deleting.
   - **Invite link:** visible and copyable by every member (ADR-0023); **Regenerate** for
     owners (ADR-0014).
-  - **Room actions** (ADR-0014): leave; for owners: remove a member, make or remove an
-    owner, change the member limit; for the creator-role holder: hand over the role, delete
+  - **Room actions** (ADR-0041): leave; for owners: rename the room, remove a member, make
+    or remove an owner, change the member limit; for the creator-role holder: hand over the role, delete
     the room. They live in a **"Room settings" panel** on the room page; **Leave** is at
     the bottom of the panel (#73).
 - **Data:** room, memberships, `profiles` of current members, roommates' **running** sessions and
   pauses (time-only, ADR-0016), chat (Realtime), Presence (private channel, ADR-0017).
-- Leaving as the last member shows a warning that the room will be deleted (ADR-0014).
-  Deleting the room asks for **no confirmation** and notifies nobody (ADR-0014).
+- Leaving as the last member shows a warning that the room will be deleted (ADR-0041).
+  Deleting the room **asks for a confirmation** and notifies nobody (ADR-0041, task 058-v3;
+  ADR-0014 and U6 had no confirmation).
 - **Decided in task 048 (UI round 1, report `reports/047-phase-3-ui-round-1.md` §2.4, §2.5,
   §3; every value shown maps to a row of its visibility table, rows V1–V18 and R1–R4, U1):**
   - Route `/rooms/<room id>` (U15; the room id is not a secret, RLS protects the data).
@@ -395,7 +396,8 @@ Each screen: purpose · components · data shown. Data sources refer to
   - **Room settings is a dialog** (U2), its sections depend on the role (ADR-0014): limit
     (lowest = current member count), **Make a new link** — the old link stops at once;
     there is no "turn off invites" state (U3) — member actions, creator role, delete
-    room (last, separated, consequence written next to it, **no confirmation**, U6),
+    room (last, separated, consequence written next to it; **with a confirmation since
+    ADR-0041**, which replaced U6),
     **Leave room** at the bottom. **Removing a member and leaving ask for confirmation**
     (U5); the creator-role holder chooses a successor in the leave dialog; the last member
     sees "Leaving deletes the room".
@@ -422,11 +424,31 @@ Each screen: purpose · components · data shown. Data sources refer to
     (Q3 (a)). A day separator "Today" or the weekday and date. Over 500 characters: an alert
     under the field and Send disabled. The log's own announcements are off; a separate
     hidden status region speaks only others' new messages (Q6 (a)).
-  - **Accepted limitation (task 057-v3):** when a member is removed, the **other** members'
-    pages do not update live: the removed member's closed membership row is not readable for
-    them (task 048 Q3), so Realtime does not deliver it. They see the change when the window
-    regains focus or the page reloads. The removed member's own page updates live. To be
-    reconsidered in P3-08 (SECURITY.md §2.8).
+- **Built in task 058 (P3-08; plan Q1–Q9 accepted in 058-v2, ADR-0041 in 058-v3):**
+  - **"Room settings"** button next to the page title for every member (Q6 (a)); the dialog
+    starts on its title, Esc or **Close** closes it. Sections by role
+    (`domain/rooms/roomPermissions`): **Room name** (owners, Q1 (a)), **Member limit**
+    (owners edit; members read "Up to N members (now M)"; Q9 (a) a number field, the lowest
+    value is the member count), **Invite link** (owners), **Members** (owners: "Make owner",
+    "Remove owner role", "Remove"; never on the creator-role holder; their own row has "Step
+    down", or for the holder "To step down to member, hand over the creator role first."),
+    **Creator role** (holder: choose a member, Hand over), **Delete room** (holder), and
+    **Leave room** at the bottom, separated.
+  - **Confirmations** (start on Cancel): remove (names the member, says the link is
+    renewed), step down (Q5 (a)), hand over, delete (ADR-0041), leave. Making or un-making
+    an owner has none. The leave dialog: a required successor for the holder with others;
+    "You are the last member. Leaving deletes the room." with **Leave and delete**.
+  - **Live (Q7 (a)):** the room data refetches on membership events, so the controls follow
+    a role change while the dialog is open; when the focused control disappears, focus goes
+    to the dialog title. A success message is a polite status in the dialog; a failure an
+    alert ("You no longer have permission for this." etc., report 047 §4).
+  - **After leaving or deleting (Q8 (a)):** the Rooms page opens with one focused message,
+    "You left X." or "X was deleted.". A renamed room reaches the other members on their
+    next refetch (`rooms` is not published).
+  - **Removal and leaving seen live (resolved in task 058):** task 057-v3 accepted that the
+    **other** members' pages learned of a removal only on refetch. ADR-0041 keeps a closed
+    membership readable by the room's members for 1 minute, so the room channel's UPDATE
+    event now reaches them and their page updates without a reload (leaving too).
 
 ### 2.7 Karamel (dressing + shop)
 

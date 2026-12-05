@@ -33,6 +33,16 @@ test.describe('smoke', () => {
     await expect(heading).toBeVisible()
     const family = await heading.evaluate((el) => getComputedStyle(el).fontFamily)
     expect(family).toContain('Nunito Variable')
-    expect(await page.evaluate(() => document.fonts.check('800 16px "Nunito Variable"'))).toBe(true)
+    // Under load the check ran before the font had loaded (task 060). `fonts.ready` alone was not
+    // enough: it resolves at once if the page has not started the load yet, so retry the check.
+    // The font is not loaded here by the test: it must be the page that loads it.
+    await expect
+      .poll(() =>
+        page.evaluate(async () => {
+          await document.fonts.ready
+          return document.fonts.check('800 16px "Nunito Variable"')
+        }),
+      )
+      .toBe(true)
   })
 })

@@ -35,6 +35,20 @@ export const createRoomSchema = z.object({
 })
 export type CreateRoomInput = z.infer<typeof createRoomSchema>
 
+/** The name field of the room settings dialog (task 058): the rule of create_room and rename_room. */
+export const roomNameSchema = createRoomSchema.shape.name
+
+/** The member limit field of the settings dialog: 1–20 and not below the member count. */
+export function memberLimitSchema(memberCount: number) {
+  return createRoomSchema.shape.memberLimit.refine((limit) => limit >= memberCount, {
+    message: 'member_limit_below_count',
+  })
+}
+
+/** leave_room's answer: the room was deleted when the last member left (ADR-0041). */
+export const leaveResultSchema = z.enum(['left', 'room_deleted'])
+export type LeaveResult = z.infer<typeof leaveResultSchema>
+
 /** One of the user's own open memberships with its room (room_memberships → rooms). */
 export const myMembershipRowSchema = z
   .object({

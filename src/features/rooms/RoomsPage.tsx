@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import type { RoomSummary } from '@/data/rooms/roomsSchemas'
 import { useMyRooms } from '@/data/rooms/useRooms'
 import { memberLines, sortByName } from '@/domain/rooms/roomList'
@@ -9,6 +9,8 @@ import { Card } from '@/shared/ui/Card'
 import { ErrorIcon } from '@/shared/ui/ErrorIcon'
 import { Page } from '@/shared/ui/Page'
 import { CreateRoomDialog } from './CreateRoomDialog'
+import settingsStyles from './RoomSettings.module.css'
+import type { RoomsNotice } from './RoomSettingsDialog'
 import styles from './RoomsPage.module.css'
 import { useNameCompare } from './useCollator'
 
@@ -16,12 +18,21 @@ import { useNameCompare } from './useCollator'
 // its member count and up to four members by display name. Online and studying come with
 // Presence (S3 (a): P3-09). The list updates through the user channel (data/realtime) when
 // the user is removed or a room is deleted, and on focus for other members' changes (S4 (a)).
-// No live region here (U10). Joining is by invite link only.
+// No live region here (U10). Joining is by invite link only. After leaving or deleting a room
+// (P3-08, task 058, Q8 (a)) one message says so; it takes the focus, as the dialog it came from
+// is gone.
 export function RoomsPage() {
   const { t } = useTranslation('rooms')
   const rooms = useMyRooms()
   const compare = useNameCompare()
   const [creating, setCreating] = useState(false)
+  const location = useLocation()
+  const notice = (location.state as { notice?: RoomsNotice } | null)?.notice
+  const noticeRef = useRef<HTMLParagraphElement>(null)
+
+  useEffect(() => {
+    if (notice) noticeRef.current?.focus()
+  }, [notice])
 
   const sorted = rooms.data ? sortByName(rooms.data.map((room) => ({ ...room, id: room.roomId })), compare) : []
 
@@ -31,6 +42,11 @@ export function RoomsPage() {
       subtitle={t('subtitle')}
       aside={<Button onClick={() => setCreating(true)}>{t('create.open')}</Button>}
     >
+      {notice && (
+        <p ref={noticeRef} tabIndex={-1} role="status" className={settingsStyles.roomsNotice}>
+          {t(notice.kind === 'deleted' ? 'settings.notice.deleted' : 'settings.notice.left', { name: notice.name })}
+        </p>
+      )}
       {rooms.isPending && <p role="status">{t('loading')}</p>}
       {rooms.isError && (
         <div className={styles.stack}>

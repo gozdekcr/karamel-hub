@@ -8,6 +8,8 @@ type Props = {
   onClose: () => void
   /** Focused when the dialog opens; otherwise the browser focuses the first focusable element. */
   initialFocus?: RefObject<HTMLElement | null>
+  /** Makes the title focusable (tabindex -1), e.g. to start on it or to come back to it. */
+  titleRef?: RefObject<HTMLHeadingElement | null>
   children: ReactNode
 }
 
@@ -15,7 +17,7 @@ type Props = {
 // page behind it inert, so focus stays inside, and Esc fires `cancel`, handled here as
 // onClose. Focus goes to `initialFocus` on open and back to the element that had it before when
 // the dialog closes or is removed (if that element is still on the page).
-export function Dialog({ open, title, onClose, initialFocus, children }: Props) {
+export function Dialog({ open, title, onClose, initialFocus, titleRef, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -44,7 +46,7 @@ export function Dialog({ open, title, onClose, initialFocus, children }: Props) 
     >
       {open && (
         <>
-          <h2 id={titleId} className={styles.title}>
+          <h2 id={titleId} ref={titleRef} tabIndex={titleRef ? -1 : undefined} className={styles.title}>
             {title}
           </h2>
           {children}

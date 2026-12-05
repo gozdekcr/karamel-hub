@@ -68,6 +68,15 @@ export const USER_ERROR_CODES = [
   'room_limit_reached',
   'invite_invalid',
   'room_full',
+  // Room settings (P3-08, task 058; report 047 §4). Codes the UI never causes (target_is_self,
+  // invalid_role, creator_protected, creator_must_hand_over) keep the general text.
+  'not_room_member',
+  'not_room_owner',
+  'not_room_creator',
+  'member_not_found',
+  'member_limit_below_count',
+  'new_creator_required',
+  'new_creator_invalid',
 ] as const satisfies readonly ApiErrorCode[]
 
 export type UserErrorCode = (typeof USER_ERROR_CODES)[number]

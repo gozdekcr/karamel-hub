@@ -59,6 +59,13 @@
     "invalid_member_limit": "The member limit is a whole number from 1 to 20.",
     "room_limit_reached": "You are already in 10 rooms. Leave one to join or create another.",
     "invite_invalid": "This invite link is invalid or no longer works. Ask a member for a new link.",
-    "room_full": "This room is full. An owner can raise its limit."
+    "room_full": "This room is full. An owner can raise its limit.",
+    "not_room_member": "You are no longer a member of this room, or it no longer exists.",
+    "not_room_owner": "You no longer have permission for this.",
+    "not_room_creator": "You no longer have permission for this.",
+    "member_not_found": "This person is no longer in the room.",
+    "member_limit_below_count": "The limit can't be lower than the number of members.",
+    "new_creator_required": "Choose who gets the creator role.",
+    "new_creator_invalid": "This person is no longer in the room. Choose someone else."
   }
 }

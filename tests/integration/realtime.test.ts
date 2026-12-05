@@ -8,7 +8,9 @@ import { inviteToken, must, rpc } from './rpc.ts'
 // arrives" is checked over a quiet window; delivery within a timeout. A refused channel is
 // removed at once (ADR-0040, item 5).
 
-const DELIVERY_MS = 5_000
+// Waits end as soon as the event is there. Under load (e2e running just before) a delivery
+// took longer than 5 s (task 060); the "nothing arrives" checks use QUIET_MS instead.
+const DELIVERY_MS = 15_000
 const QUIET_MS = 3_000
 // A refused join answered after about 5 s locally (experiments E1 and E4), so refusals get a
 // longer wait than deliveries.
@@ -61,7 +63,12 @@ const onChanges = (tables: string[], into: Change[], filter?: string) => (channe
       'postgres_changes',
       { event: '*', schema: 'public', table, ...(filter ? { filter } : {}) },
       (p: RealtimePostgresChangesPayload<Record<string, unknown>>) => {
-        const row = (p.eventType === 'DELETE' ? p.old : p.new) as Record<string, unknown>
+        // Delete events reach every subscriber, without RLS (SECURITY §2.7): rooms deleted by
+        // other suites running at the same time arrive here too (task 060). These tests never
+        // delete a row (leaving and removing close the membership with an UPDATE), so a
+        // delete event is never theirs.
+        if (p.eventType === 'DELETE') return
+        const row = p.new as Record<string, unknown>
         into.push({ table, type: p.eventType, id: row.id as string | undefined, ended: Boolean(row.ended_at) })
       },
     )

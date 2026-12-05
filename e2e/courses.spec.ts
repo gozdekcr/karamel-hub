@@ -1,4 +1,6 @@
+import { createUsers } from '../tests/localStack.ts'
 import { expect, test } from './fixtures.ts'
+import { signedInPage } from './session.ts'
 
 // P1-08: Courses and tasks. One sign-up per run (local Auth rate limit, see auth.spec.ts).
 
@@ -41,7 +43,10 @@ test('courses and tasks: add, mark done, edit, archive, restore, delete', async 
   await math.getByRole('button', { name: 'Add task' }).click()
   await expect(math.getByRole('checkbox')).toHaveCount(2)
   // click, not check(): the box turns on after the optimistic update, a moment later.
+  // Wait for the write itself before the reload below, or the reload could cancel it (task 060).
+  const saved = page.waitForResponse((r) => r.url().includes('/rest/v1/tasks') && r.request().method() === 'PATCH')
   await math.getByRole('checkbox', { name: 'Chapter 1' }).click()
+  expect((await saved).ok()).toBe(true)
   await expect(math.getByRole('checkbox', { name: 'Chapter 1' })).toBeChecked()
   await expect(math.getByRole('listitem').last()).toContainText('Chapter 1')
 
@@ -75,4 +80,46 @@ test('courses and tasks: add, mark done, edit, archive, restore, delete', async 
   await noCourse.getByRole('button', { name: 'Delete “Chapter 2 exercises”' }).click()
   await noCourse.getByRole('group', { name: 'Delete this task?' }).getByRole('button', { name: 'Delete' }).click()
   await expect(noCourse.getByText('No tasks without a course.')).toBeVisible()
+})
+
+// Task 060: a task list refetch that answered while "done" was still being written showed the
+// task as open again until the write finished. The write is held here, and adding another task
+// refetches the list in between.
+test('a task marked done stays checked while the write is pending, even if the list refetches', async ({ browser, baseURL }) => {
+  const [user] = await createUsers(1, 'td')
+  const { data: course, error } = await user!.client
+    .from('courses')
+    .insert({ name: 'Math', user_id: user!.id })
+    .select('id')
+    .single()
+  expect(error).toBeNull()
+  await user!.client.from('tasks').insert({ title: 'Chapter 1', course_id: course!.id, user_id: user!.id })
+  const page = await signedInPage(browser, baseURL!, user!)
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  let readsWhileHeld = 0
+  let holding = false
+  await page.route('**/rest/v1/tasks*', async (route) => {
+    if (route.request().method() === 'PATCH') {
+      holding = true
+      await held
+      holding = false
+    } else if (holding && route.request().method() === 'GET') readsWhileHeld += 1
+    await route.continue()
+  })
+  await page.goto('/courses')
+  const math = page.getByRole('region', { name: 'Math' })
+  const box = math.getByRole('checkbox', { name: 'Chapter 1' })
+  await box.click()
+  await expect(box).toBeChecked()
+  await math.getByLabel('New task').fill('Chapter 2')
+  await math.getByRole('button', { name: 'Add task' }).click()
+  await expect(math.getByRole('checkbox', { name: 'Chapter 2' })).toBeVisible()
+  expect(readsWhileHeld, 'the list was refetched while the write was held').toBeGreaterThan(0)
+  await expect(box).toBeChecked()
+  const saved = page.waitForResponse((r) => r.url().includes('/rest/v1/tasks') && r.request().method() === 'PATCH')
+  release()
+  expect((await saved).ok()).toBe(true)
+  await page.reload()
+  await expect(box).toBeChecked()
 })

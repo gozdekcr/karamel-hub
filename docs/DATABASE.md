@@ -572,8 +572,8 @@ Who can do what with **direct table access** through the Supabase API. Everythin
 | `heartbeats` | self | nobody (`heartbeat`) | nobody (`heartbeat`) | nobody |
 | `courses` ² | self | self | self | self |
 | `tasks` ² | self | self | self | self |
-| `rooms` | room member | nobody (`create_room`) | nobody (`set_member_limit`, `regenerate_invite_link`, `transfer_creator_role`) | nobody (`delete_room`) |
-| `room_memberships` | room member ³; self (own rows, task 046-v2 K6) | nobody (`create_room`, `join_room`) | nobody (role and leave functions) | nobody |
+| `rooms` | room member | nobody (`create_room`) | nobody (`rename_room`, `set_member_limit`, `regenerate_invite_link`, `transfer_creator_role`) | nobody (`delete_room`) |
+| `room_memberships` | room member ³ (open rows, and closed rows for 1 minute after `left_at`: ADR-0041, task 058); self (own rows, task 046-v2 K6) | nobody (`create_room`, `join_room`) | nobody (role and leave functions) | nobody |
 | `room_messages` | room member, whole history (#54) | room member, as self | nobody (#54) | nobody (#54) |
 | `cats`, `items`, `achievements` | signed-in | nobody (migrations) | nobody (migrations) | nobody (migrations) |
 | `user_cats` | self | nobody (reward functions) | nobody | nobody |
@@ -879,7 +879,7 @@ the slot.
 | `is_username_available` | `username` | Returns `true` if the name is valid, not reserved and not taken; nothing else. The **only function `anon` can execute** (sign-up form) | Normalizes like the table (trim, lower case) |
 | Trigger `on_auth_user_created` (`private.handle_new_user`) | `auth.users` row; metadata `username`, `timezone`, `language` | Inserts `profiles` (display name = username) and `user_settings` | Invalid, reserved or taken username raises, so the sign-up fails; invalid timezone or language falls back to `UTC` / `tr` |
 
-### 5.5 Rooms and roles (ADR-0012, ADR-0014, ADR-0023, ADR-0026)
+### 5.5 Rooms and roles (ADR-0012, ADR-0041 superseding ADR-0014, ADR-0023, ADR-0026)
 
 | Function | Input | What it does | Checks |
 | --- | --- | --- | --- |
@@ -887,13 +887,14 @@ the slot.
 | `get_invite_room_name` | `p_token` → `(name, room_id)` | The room's **name** for a valid token (visibility row R1); `room_id` only when the caller is already a current member, so the invite page can go to the room (task 050, P2); `null` for anyone else. No limit, count or member data | `not_signed_in`; `invite_invalid` for a malformed, unknown, regenerated or deleted room's token — one code, one code path (F7, task 050-v2) |
 | `join_room` | `p_token` → room id | A malformed token is refused first; then the **user lock**, then the room **locked by its token** (a regeneration or deletion that commits meanwhile makes the re-checked row not match → `invite_invalid`). Already a current member → the room id, no error, no new row (task 050, P3). Otherwise inserts a `member` row. `rooms_joined` **from Phase 4** (K10) | In order: `not_signed_in`; `invite_invalid`; `room_full` (open members ≥ `member_limit`, ADR-0012); `room_limit_reached` (task 050, P6: the room's limit first). A wrong token never reaches the limit checks. Rejoin after removal: #48 (deferred) |
 | `regenerate_invite_link` | `p_room_id` → new token | Under the **room lock**, replaces `invite_token` in one update; the old token is stored nowhere and stops matching at once (U3) | `not_signed_in`; `not_room_member` (also for a room that does not exist); `not_room_owner` |
+| `rename_room` | `p_room_id`, `p_name` → the stored name | The name is trimmed and checked first (the rule of `create_room`), then under the **room lock** it is stored (ADR-0041, task 058; migration `room_settings`). `rooms` is not in the Realtime publication: other members see the new name on their next refetch | `not_signed_in`; `invalid_room_name` (null, 1–50 after trimming); `not_room_member` (also for a room that does not exist); `not_room_owner` |
 | `set_member_limit` | `p_room_id`, `p_member_limit` → the new limit | The value is checked first, then under the **room lock** the limit is compared with the open member count (a join cannot slip in: `join_room` locks the same row); equal is allowed (task 052, Q6) | `not_signed_in`; `invalid_member_limit` (null, outside 1–20); `not_room_member`; `not_room_owner`; `member_limit_below_count` (ADR-0038, K2) |
 | `set_owner_role` | `p_room_id`, `p_user_id`, `p_is_owner` → the target's role | Under the **room lock**, makes a member an owner or takes the role away; the same role again is no error and writes nothing (task 052, Q3) | `not_signed_in`; `invalid_role` (null, before the lock); `not_room_member`; `not_room_owner`; `target_is_self` (Q2: `step_down` exists); `member_not_found`; `creator_protected` (demoting the creator-role holder) |
 | `step_down` | `p_room_id` | Under the **room lock**, the caller's role becomes `member` | `not_signed_in`; `not_room_member`; `not_room_owner`; `creator_must_hand_over` (ADR-0014, note 3) |
 | `remove_member` | `p_room_id`, `p_user_id` | Under the **room lock**, sets `left_at = now()` on the target's membership and **regenerates the invite link** (task 052-v2, Q1 (a)): the removed user's copy stops working; access ends at commit, since every policy and helper counts only open memberships | `not_signed_in`; `not_room_member`; `not_room_owner`; `target_is_self` (`leave_room` exists); `member_not_found`; `creator_protected`. An owner can remove another owner (ADR-0014) |
 | `transfer_creator_role` | `p_room_id`, `p_user_id` | Under the **room lock**: the target becomes an owner, then `creator_id` moves; the caller stays an owner (ADR-0014). The deferred creator check runs at commit, after both statements | `not_signed_in`; `not_room_member`; `not_room_creator`; `target_is_self`; `member_not_found` |
 | `leave_room` | `p_room_id`, `p_new_creator_id?` → `'left'` or `'room_deleted'` | Under the **room lock** (`private.leave_room_as`, shared with `delete_account`): the **last member** deletes the room (memberships and messages by cascade) and gets `room_deleted`; the **creator-role holder** with others left names a successor, who becomes an owner and the holder; then `left_at = now()` (task 050, P1, P7) | `not_signed_in`; `not_room_member`; `new_creator_required`; `new_creator_invalid` (the leaver, not a current member, named by someone who does not hold the role, or named by the last member) |
-| `delete_room` | `p_room_id` | Under the **room lock**, deletes the room; memberships and messages are removed by cascade, sessions stay (ADR-0003). No confirmation, no notification (ADR-0014; to be reconsidered in the P3-08 UI round) | `not_signed_in`; `not_room_member` (also for a room that does not exist); `not_room_creator` |
+| `delete_room` | `p_room_id` | Under the **room lock**, deletes the room; memberships and messages are removed by cascade, sessions stay (ADR-0003). No notification. The UI asks for a confirmation first (ADR-0041, task 058; ADR-0014 had none); the function itself does not change | `not_signed_in`; `not_room_member` (also for a room that does not exist); `not_room_creator` |
 | `delete_account` | — | For each room where the caller holds the creator role: transfers it to the oldest owner, else the oldest member (who becomes an owner); "oldest" = earliest `joined_at` of the current membership. Deletes rooms where the caller is the last member. Then deletes the auth user; all user rows go by cascade (ADR-0026) | — |
 
 **Locks (task 050, P4):** the caller's `profiles` row (`for update`) serializes everything that
@@ -987,9 +988,11 @@ statistics. A channel refused before its first join is removed at once; a drop a
 shows "Live updates paused", and the reconnect refetches the members and the chat. A room
 that leaves the user's rooms list closes its channel.
 
-**Known gap (accepted, task 057-v3):** other members do not receive the UPDATE that closes
-a removed member's membership, because they can read only open rows (task 048 Q3). They see
-the removal on their next refetch (focus or reload). SECURITY §2.8; reconsidered in P3-08.
+**Removals and leaves reach the other members (task 058, ADR-0041).** Task 057-v3 accepted
+that other members missed the UPDATE that closes a membership, because they could read only
+open rows (task 048 Q3). The read policy now keeps a closed row readable by the room's
+members for 1 minute after `left_at` (migration `room_settings`), so the room channel's
+UPDATE binding delivers it and their pages refetch. SECURITY §2.8 is resolved.
 
 **Sign-out and a change of user (task 056).** When the session ends or belongs to another
 user, the client clears the whole query cache (keys do not carry the user) before the new
