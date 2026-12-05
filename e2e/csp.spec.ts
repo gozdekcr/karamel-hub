@@ -55,14 +55,17 @@ test('security headers are sent and the app works under the CSP', async ({ page,
   await expect(page.getByRole('region', { name: 'Profile' })).toBeVisible()
 
   // Rooms (task 055): create a room; the user's private Realtime channel connects under the CSP.
-  const joined = new Promise<void>((resolve) => {
-    page.on('websocket', (socket) => {
-      socket.on('framereceived', ({ payload }) => {
-        const text = typeof payload === 'string' ? payload : payload.toString()
-        if (text.includes('realtime:user:') && text.includes('phx_reply') && text.includes('"ok"')) resolve()
+  // Task 057: the room's channel too (Presence, chat), and a chat message goes and comes back.
+  const joinedTopic = (prefix: string) =>
+    new Promise<void>((resolve) => {
+      page.on('websocket', (socket) => {
+        socket.on('framereceived', ({ payload }) => {
+          const text = typeof payload === 'string' ? payload : payload.toString()
+          if (text.includes(`realtime:${prefix}`) && text.includes('phx_reply') && text.includes('"ok"')) resolve()
+        })
       })
     })
-  })
+  const joined = Promise.all([joinedTopic('user:'), joinedTopic('room:')])
   await page.getByRole('navigation', { name: 'Main menu' }).getByRole('link', { name: 'Rooms' }).click()
   await page.getByRole('button', { name: 'Create room' }).click()
   await page.getByLabel('Room name').fill('CSP Room')
@@ -71,6 +74,10 @@ test('security headers are sent and the app works under the CSP', async ({ page,
   await page.reload()
   await expect(page.getByRole('region', { name: 'Invite link' })).toBeVisible()
   await joined
+  await page.getByRole('textbox', { name: 'Message' }).fill('hello under the CSP')
+  await page.getByRole('textbox', { name: 'Message' }).press('Enter')
+  await expect(page.getByRole('log', { name: 'Room chat' })).toContainText('hello under the CSP')
+  await expect(page.getByRole('region', { name: 'Time in this room' }).getByText('Room total', { exact: true })).toBeVisible()
 
   expect(violations).toEqual([])
 })

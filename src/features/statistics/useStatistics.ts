@@ -15,7 +15,7 @@ import { withLiveCourse, withLiveDay } from '@/domain/stats/live'
 import { dataRange } from '@/domain/stats/statsRange'
 import { liveTodayMs, todayMinutes } from '@/domain/stats/today'
 import { sumMinutes } from '@/domain/stats/totals'
-import { useStatisticsRange } from './useStatisticsRange'
+import { useRangeParams } from '@/data/stats/useRangeParams'
 
 // Everything the Statistics screen shows for its range (UI_UX.md §2.4, task 037-v2):
 // day values and per-course totals from SQL (ADR-0036), plus the running session's part of
@@ -32,7 +32,7 @@ export function useStatistics() {
   const now = useServerNow(clock.data ?? 0, TICK_MS)
   // At midnight the day values are fetched again; the current range follows (task 038-v2).
   useDayRollover(today.data?.dayEndsAt, clock.data ?? 0)
-  const range = useStatisticsRange(today.data?.day ?? null)
+  const range = useRangeParams(today.data?.day ?? null)
   const daily = useDailyMinutes(range ? dataRange(range.range) : null)
   const courseMinutes = useCourseMinutes(range ? range.range : null)
   const courses = useCourses()

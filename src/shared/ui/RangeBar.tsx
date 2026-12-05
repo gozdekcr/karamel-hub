@@ -1,15 +1,26 @@
 import { useTranslation } from 'react-i18next'
+import type { DateRange } from '@/domain/stats/calendarDate'
 import type { StatsView } from '@/domain/stats/statsRange'
+import { useRangeLabel } from '@/shared/format/dateRange'
 import { Button } from '@/shared/ui/Button'
-import styles from './StatisticsPage.module.css'
-import { useStatsFormat } from './format'
-import type { StatisticsRange } from './useStatisticsRange'
+import styles from './RangeBar.module.css'
+
+/** The shown range and how to move it (data/stats/useRangeParams gives one from the URL). */
+export type RangeControl = {
+  view: StatsView
+  range: DateRange
+  current: boolean
+  go: (steps: number) => void
+  setView: (view: StatsView) => void
+  goToCurrent: () => void
+}
 
 // Week / Month, previous / next, the range as text and a way back to the current range
-// (task 037-v2, D1). The range text is announced politely when it changes.
-export function RangeBar({ range }: { range: StatisticsRange }) {
-  const { t } = useTranslation('statistics')
-  const format = useStatsFormat()
+// (task 037-v2, D1). The range text is announced politely when it changes. Shared by
+// Statistics and the room page's time card (task 057, Q5 (a)).
+export function RangeBar({ range }: { range: RangeControl }) {
+  const { t } = useTranslation('common')
+  const format = { rangeLabel: useRangeLabel() }
   const week = range.view === 'week'
   const views: StatsView[] = ['week', 'month']
 

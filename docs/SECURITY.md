@@ -77,7 +77,7 @@ be done in Phase 1, or 🚀 before public launch) · **Accepted limitation** (kn
 | T4 | Postgres Changes leak rows | Subscribers receive rows they cannot read | Supabase: records are "sent only to clients who are allowed to read them based on your RLS policies"; only tables in DATABASE.md §6 are published; `session_details`, `heartbeats` and other private tables are not | DATABASE.md §6 | High | Covered |
 | T5 | Removed member keeps Presence | Sees who is online until the token expires | Authorization is checked on connect and cached until the JWT expires (Supabase) | ADR-0017 | Low | Accepted limitation (§2.3) |
 | T7 | A member fakes Presence (a key or payload of another member; task 046-v2) | Another member of the same room looks online | Honest clients track only their own `auth.uid()` as the key; the UI ignores names in the payload; "studying" comes from session rows, not Presence. A policy cannot see the key: experiment E1 (task 053-v2) | ADR-0017 | Low | Accepted limitation (§2.6) |
-| T6 | Realtime quota exhausted (free plan 2M messages/month) by spam | App stops updating live | Only a few tables published; heartbeats not published (ADR-0016) | ADR-0016, ADR-0017 | Low · 🚀 | Covered for friends; see S1 |
+| T6 | Realtime quota exhausted (free plan 2M messages/month) by spam | App stops updating live | Only a few tables published; heartbeats not published (ADR-0016); DELETE bound only on `room_memberships` (task 057) | ADR-0016, ADR-0017 | Low · 🚀 | Covered for friends; see S1 |
 
 ### 1.4 Invite links
 
@@ -236,6 +236,24 @@ which also deletes its memberships.
   as its own membership ids (a deleted room). An unknown id is ignored.
 - **If it must be fixed later:** stop publishing the table, and learn about deletions by
   refetching.
+- **Client bindings (task 057):** the client subscribes to DELETE only on
+  `room_memberships`. It has no DELETE binding on `sessions` or `session_pauses`, so those
+  ids still leave the server only for a client that subscribes on purpose, and honest
+  clients spend no Realtime messages on them (T6).
+
+### 2.8 Other members see a removal only after a refetch (task 057-v3)
+
+When an owner removes a member, the membership row is closed (`left_at` set). The other
+members can read only open membership rows (task 048 Q3), so Postgres Changes, which checks
+RLS per event, does not deliver that update to them. Their room page keeps showing the
+removed member until it refetches (window focus or reload). The removed member's own client
+is told (K6, R5 (b)).
+
+- **What leaks:** nothing; the gap is only a stale list.
+- **Why accepted:** decided by the user in task 057-v3; removal is rare in a friend group,
+  and a removed member's sessions stop being readable for the others at once (RLS), so no
+  time data keeps flowing.
+- **To be reconsidered in P3-08** (room settings), where removal is built.
 
 ---
 

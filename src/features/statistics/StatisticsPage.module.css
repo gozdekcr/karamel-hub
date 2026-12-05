@@ -2,31 +2,6 @@
    columns) beside the per-course list. Colours from tokens only (UI_UX.md §6.2): bars in the
    accent (graphics, 3.88:1 on the card), text in the text colours (contrast rules 3–5). */
 
-.rangeBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.views,
-.stepper {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.rangeLabel {
-  min-width: 12rem;
-  text-align: center;
-  font-weight: var(--font-weight-bold);
-}
-
-.arrow {
-  font-size: 24px;
-  line-height: 1;
-}
-
 .tiles {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

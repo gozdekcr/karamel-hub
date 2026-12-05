@@ -28,6 +28,18 @@
     "dressUp": "Dress up →"
   },
   "comingSoon": "This page is coming soon.",
+  "range": {
+    "label": "Range",
+    "view": "Show",
+    "week": "Week",
+    "month": "Month",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "thisWeek": "This week",
+    "thisMonth": "This month"
+  },
   "duration": {
     "hoursMinutes": "{{hours}} h {{minutes}} min",
     "hours": "{{hours}} h",

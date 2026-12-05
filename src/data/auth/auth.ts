@@ -1,3 +1,4 @@
+import '@/data/zodConfig'
 import { z } from 'zod'
 import { clearPendingInvite } from '@/data/rooms/pendingInvite'
 import { supabase } from '@/data/supabase'

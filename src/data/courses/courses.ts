@@ -1,3 +1,4 @@
+import '@/data/zodConfig'
 import { z } from 'zod'
 import { requireUserId } from '@/data/currentUser'
 import { supabase } from '@/data/supabase'

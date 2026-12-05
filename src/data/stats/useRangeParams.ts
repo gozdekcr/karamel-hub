@@ -12,8 +12,10 @@ import {
 // The shown range lives in the URL (task 037-v2, D1), so a reload and the back button keep
 // it: `?view=week|month&from=YYYY-MM-DD`. A bad value falls back to the current week; a date
 // inside a week or month is moved to its start; a future range shows the current one.
+// Shared by Statistics and the room page's time card (moved from features/statistics in task
+// 057, Q5 (a)).
 
-export type StatisticsRange = {
+export type ShownRange = {
   view: StatsView
   range: DateRange
   /** The range contains today: "›" is disabled, no "This week/month" button. */
@@ -23,7 +25,7 @@ export type StatisticsRange = {
   goToCurrent: () => void
 }
 
-export function useStatisticsRange(today: IsoDate | null): StatisticsRange | null {
+export function useRangeParams(today: IsoDate | null): ShownRange | null {
   const [params, setParams] = useSearchParams()
   if (today === null) return null
   const parsed = statsRangeParamsSchema.parse({ view: params.get('view'), from: params.get('from') })

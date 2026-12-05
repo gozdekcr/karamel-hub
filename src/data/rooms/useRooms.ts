@@ -1,4 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { DateRange } from '@/domain/stats/calendarDate'
+import { getRoomStats, listLiveSessions } from './roomPage'
 import { createRoom, getInviteRoom, getRoom, joinRoom, listMyRooms } from './rooms'
 import type { CreateRoomInput } from './roomsSchemas'
 
@@ -7,13 +9,39 @@ import type { CreateRoomInput } from './roomsSchemas'
 
 export const ROOMS_KEY = ['rooms'] as const
 export const MY_ROOMS_KEY = [...ROOMS_KEY, 'mine'] as const
+/** Room page (P3-07, task 057): running sessions and statistics, refetched by session events. */
+export const LIVE_KEY = [...ROOMS_KEY, 'live'] as const
+export const STATS_KEY = [...ROOMS_KEY, 'stats'] as const
+export const roomKey = (roomId: string) => [...ROOMS_KEY, 'room', roomId] as const
+export const liveKey = (roomId: string) => [...LIVE_KEY, roomId] as const
+export const statsKey = (roomId: string) => [...STATS_KEY, roomId] as const
+export const chatKey = (roomId: string) => [...ROOMS_KEY, 'chat', roomId] as const
 
 export function useMyRooms() {
   return useQuery({ queryKey: MY_ROOMS_KEY, queryFn: listMyRooms })
 }
 
 export function useRoom(roomId: string) {
-  return useQuery({ queryKey: [...ROOMS_KEY, 'room', roomId], queryFn: () => getRoom(roomId) })
+  return useQuery({ queryKey: roomKey(roomId), queryFn: () => getRoom(roomId) })
+}
+
+/** The running sessions of the room's current members (K17). */
+export function useLiveSessions(roomId: string, memberIds: readonly string[] | undefined) {
+  const ids = memberIds ? [...memberIds].sort() : []
+  return useQuery({
+    queryKey: [...liveKey(roomId), ids.join(',')],
+    queryFn: () => listLiveSessions(ids),
+    enabled: memberIds !== undefined,
+  })
+}
+
+/** get_room_stats for the range (DATABASE.md §5.8). */
+export function useRoomStats(roomId: string, range: DateRange | null) {
+  return useQuery({
+    queryKey: [...statsKey(roomId), range?.from ?? null, range?.to ?? null],
+    queryFn: () => getRoomStats(roomId, range!),
+    enabled: range !== null,
+  })
 }
 
 /** The invite page's preview; never retried, so a refused token shows its message at once. */

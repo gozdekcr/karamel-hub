@@ -8,5 +8,9 @@ import { z } from 'zod'
 // results and error messages, slightly slower on large objects (not noticeable at our sizes).
 //
 // Zod decides when an object schema is created, so this module must run before any schema
-// module: it is the first import of src/app/main.tsx.
+// module: it is the first import of src/app/main.tsx, and the first import of every module that
+// imports zod (task 057). The second rule matters for the production build: the bundler may put
+// schema modules into a shared chunk that the entry chunk imports, and such a chunk runs before
+// the entry's own code. That happened in task 057 (room page) and the CSP e2e test caught it.
+// src/architecture.test.ts checks the rule.
 z.config({ jitless: true })

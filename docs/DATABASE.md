@@ -963,8 +963,33 @@ Client rules, from the experiments of task 053:
 `room_memberships`: INSERT and UPDATE filtered by `user_id=eq.<uid>`, and DELETE without a
 filter (only the primary key is sent), matched against the membership ids of the user's
 rooms list. A matching event refetches the rooms queries; a closed membership also refreshes
-the session (R5 (b)). After a reconnect the rooms queries are refetched. P3-07 adds the
-`sessions` and `session_pauses` bindings to the same channel.
+the session (R5 (b)). After a reconnect the rooms queries are refetched. P3-07 (task 057)
+adds INSERT and UPDATE on `sessions` and `session_pauses` without a filter (RLS sends only
+the user's own rows and current roommates' running sessions, plus the 1-minute window after
+an end). An event from a user who is not the viewer or a member of the viewer's rooms is
+ignored; otherwise the live-sessions query is refetched, and the room statistics too when a
+session ended. The bindings are listed in `src/data/realtime/bindings.ts`.
+
+**Message quota (task 057, ROADMAP note of task 056):** **DELETE is bound only on
+`room_memberships`.** `sessions` and `session_pauses` have no DELETE binding: a delete event
+is unfiltered (SECURITY §2.7), so it would reach every signed-in user for every deleted
+session in the project; a running session is never deleted (it is ended), and a deleted
+past session reaches the room statistics on their next refetch. A unit test fixes the list.
+
+**The client's `room:<id>` channels (P3-07, task 057; Q1 (a), Q2).** One private channel per
+room of the user, opened for the whole signed-in app (`src/data/realtime/roomChannels.ts`,
+started in the app layout; at most 10, ADR-0038). Each carries Presence (key = own uid,
+empty payload, T7) and Postgres Changes INSERT on `room_messages` and INSERT/UPDATE on
+`room_memberships`, both filtered by `room_id`. A message event fetches the messages since
+the latest one held minus 10 s, deduplicated by id (Q4 (a)), or only marks the chat stale
+when it is not on screen. A membership event refetches the room, its live sessions and its
+statistics. A channel refused before its first join is removed at once; a drop after that
+shows "Live updates paused", and the reconnect refetches the members and the chat. A room
+that leaves the user's rooms list closes its channel.
+
+**Known gap (accepted, task 057-v3):** other members do not receive the UPDATE that closes
+a removed member's membership, because they can read only open rows (task 048 Q3). They see
+the removal on their next refetch (focus or reload). SECURITY §2.8; reconsidered in P3-08.
 
 **Sign-out and a change of user (task 056).** When the session ends or belongs to another
 user, the client clears the whole query cache (keys do not carry the user) before the new

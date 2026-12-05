@@ -409,6 +409,24 @@ Each screen: purpose · components · data shown. Data sources refer to
     **"↓ New messages"** button when scrolled up; `textarea` with label, counter "N/500" as
     its description, **Enter** sends, **Shift+Enter** new line, focus stays in the field.
     Destructive confirmations start on **Cancel**.
+- **Built in task 057 (P3-07; plan Q1–Q9 accepted in 057-v2):**
+  - **"Online" means the app is open anywhere**, not only this page (Q1 (a)): the room
+    channels are opened for the whole signed-in app. Layout: members and time on the left,
+    chat and the invite card on the right; one column below 1180 px wide. "N of M members"
+    next to the Members title; a note when the user is alone ("Share the invite link…").
+  - **Status marks:** filled green dot "Studying · …", green ring "Paused · …", accent ring
+    "Online", no mark "Offline". Elapsed minutes use the server clock, redrawn every 30 s.
+  - **Time card:** the Week / Month bar is the Statistics page's range bar, moved to
+    `shared/ui/RangeBar` (Q5 (a)); the range is in the address (`?view=…&from=…`).
+  - **Chat:** "Former member" is any author who is not a current member of **this** room
+    (Q3 (a)). A day separator "Today" or the weekday and date. Over 500 characters: an alert
+    under the field and Send disabled. The log's own announcements are off; a separate
+    hidden status region speaks only others' new messages (Q6 (a)).
+  - **Accepted limitation (task 057-v3):** when a member is removed, the **other** members'
+    pages do not update live: the removed member's closed membership row is not readable for
+    them (task 048 Q3), so Realtime does not deliver it. They see the change when the window
+    regains focus or the page reloads. The removed member's own page updates live. To be
+    reconsidered in P3-08 (SECURITY.md §2.8).
 
 ### 2.7 Karamel (dressing + shop)
 

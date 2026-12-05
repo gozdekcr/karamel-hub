@@ -1,3 +1,4 @@
+import '@/data/zodConfig'
 import { z } from 'zod'
 import type { TimerSession } from '@/domain/timer/elapsed'
 

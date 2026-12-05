@@ -30,7 +30,45 @@
     "you": "(sen)",
     "owner": "Sahip",
     "creator": "Kurucu",
-    "more": "Kimin çevrimiçi olduğu, çalışma süreleri ve sohbet yakında geliyor."
+    "summary": "{{members}} kişiden {{online}} çevrimiçi · {{studying}} çalışıyor",
+    "status": {
+      "studying": "Çalışıyor · {{duration}}",
+      "paused": "Duraklatıldı · {{duration}}",
+      "online": "Çevrimiçi",
+      "offline": "Çevrimdışı"
+    },
+    "alone": "Burada yalnızsın. Birlikte çalışmak için davet bağlantısını paylaş.",
+    "livePaused": "Canlı güncellemeler durdu. Gördüklerin son güncellemeden."
+  },
+  "time": {
+    "title": "Bu odadaki süre",
+    "total": "Oda toplamı",
+    "together": "Birlikte çalışılan",
+    "perMember": "Üye başına süre",
+    "former": "Eski üyeler",
+    "explain": "Bunlar ne anlama geliyor?",
+    "explainTotal": "Oda toplamı herkesin süresini toplar: 1 saat çalışan üç kişi 3 saat eder.",
+    "explainTogether": "Birlikte çalışılan, en az ikinizin aynı anda çalıştığı süredir.",
+    "loadFailed": "Odanın süresi yüklenemedi."
+  },
+  "chat": {
+    "title": "Sohbet",
+    "log": "Oda sohbeti",
+    "empty": "Odaya merhaba de.",
+    "loadFailed": "Sohbet yüklenemedi.",
+    "loadOlder": "Daha eskileri yükle",
+    "loadingOlder": "Yükleniyor…",
+    "today": "Bugün",
+    "you": "Sen",
+    "former": "Eski üye",
+    "newMessages": "↓ Yeni mesajlar",
+    "message": "Mesaj",
+    "counter": "{{count}}/{{max}}",
+    "keys": "Enter gönderir · Shift+Enter yeni satır ekler",
+    "send": "Gönder",
+    "sending": "Gönderiliyor…",
+    "tooLong": "Bir mesaj en fazla {{max}} karakter olabilir.",
+    "sendFailed": "Gönderilemedi. Tekrar dene."
   },
   "inviteLink": {
     "title": "Davet linki",

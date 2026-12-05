@@ -30,7 +30,45 @@
     "you": "(you)",
     "owner": "Owner",
     "creator": "Creator",
-    "more": "Who is online, study time and chat come soon."
+    "summary": "{{online}} of {{members}} online · {{studying}} studying",
+    "status": {
+      "studying": "Studying · {{duration}}",
+      "paused": "Paused · {{duration}}",
+      "online": "Online",
+      "offline": "Offline"
+    },
+    "alone": "You're the only one here. Share the invite link to study together.",
+    "livePaused": "Live updates paused. What you see is from the last update."
+  },
+  "time": {
+    "title": "Time in this room",
+    "total": "Room total",
+    "together": "Studied together",
+    "perMember": "Time per member",
+    "former": "Former members",
+    "explain": "What do these mean?",
+    "explainTotal": "Room total adds up everyone's time: three people studying for 1 hour make 3 hours.",
+    "explainTogether": "Studied together is the time when at least two of you were studying at the same time.",
+    "loadFailed": "The room's time could not be loaded."
+  },
+  "chat": {
+    "title": "Chat",
+    "log": "Room chat",
+    "empty": "Say hello to the room.",
+    "loadFailed": "The chat could not be loaded.",
+    "loadOlder": "Load older",
+    "loadingOlder": "Loading…",
+    "today": "Today",
+    "you": "You",
+    "former": "Former member",
+    "newMessages": "↓ New messages",
+    "message": "Message",
+    "counter": "{{count}}/{{max}}",
+    "keys": "Enter sends · Shift+Enter adds a new line",
+    "send": "Send",
+    "sending": "Sending…",
+    "tooLong": "A message has at most {{max}} characters.",
+    "sendFailed": "Couldn't send. Try again."
   },
   "inviteLink": {
     "title": "Invite link",

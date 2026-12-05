@@ -1,3 +1,4 @@
+import '@/data/zodConfig'
 import { z } from 'zod'
 import { toMinutes } from '@/domain/goals/goalTime'
 import { SUPPORTED_LANGUAGES } from '@/domain/language/language'

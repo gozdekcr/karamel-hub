@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import type { DateRange, IsoDate } from '@/domain/stats/calendarDate'
 import type { StatsView } from '@/domain/stats/statsRange'
+import { formatRangeLabel } from '@/shared/format/dateRange'
 import { formatDuration } from '@/shared/format/duration'
 
 // Texts of the Statistics screen: durations from shared/format (common namespace, task
@@ -24,19 +25,7 @@ export function useStatsFormat() {
   const duration = (minutes: number) => formatDuration(t, minutes)
   const axisTick = (minutes: number) => formatAxisTick(t, minutes)
 
-  function rangeLabel(range: DateRange, view: StatsView): string {
-    if (view === 'month') {
-      return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
-        utc(range.from),
-      )
-    }
-    return new Intl.DateTimeFormat(locale, {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-      timeZone: 'UTC',
-    }).formatRange(utc(range.from), utc(range.to))
-  }
+  const rangeLabel = (range: DateRange, view: StatsView) => formatRangeLabel(locale, range, view)
 
   function weekdayShort(day: IsoDate): string {
     return new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(utc(day))

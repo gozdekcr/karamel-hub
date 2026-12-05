@@ -1,3 +1,4 @@
+import '@/data/zodConfig'
 import { z } from 'zod'
 
 // Form validation for sign-in and sign-up (ADR-0015). The database checks the same rules

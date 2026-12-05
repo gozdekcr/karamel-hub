@@ -71,10 +71,14 @@ test('create a room, copy its link, a second user joins by it', async ({ browser
   await expect(pageB).toHaveURL(ROOM_URL)
   expect(await pendingInviteOf(pageB)).toBeNull()
   const members = pageB.getByRole('region', { name: 'Members' })
-  await expect(members.getByRole('listitem')).toHaveText([
-    new RegExp(`^${a.username}OwnerCreator$`),
-    `${b.username} (you)`,
-  ])
+  // Each item: initial, name, badges as words, status (task 057; the order depends on Presence).
+  await expect(members.getByRole('listitem')).toHaveCount(2)
+  await expect(members.getByRole('listitem').filter({ hasText: a.username })).toHaveText(
+    new RegExp(`^.${a.username}OwnerCreator(Online|Offline)$`),
+  )
+  await expect(members.getByRole('listitem').filter({ hasText: b.username })).toHaveText(
+    new RegExp(`^.${b.username} \\(you\\)Online$`),
+  )
 
   // Already a member: the link goes straight to the room (task 050, P3).
   await pageB.goto(new URL(link).pathname)

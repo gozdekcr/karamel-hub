@@ -28,3 +28,29 @@ describe('import rules', () => {
     expect(text).toContain(`"!@/features/${feature}/**"`)
   })
 })
+
+// Zod without its JIT (src/data/zodConfig.ts, task 032): every module that imports zod for its
+// values imports '@/data/zodConfig' first, so the configuration runs before any schema is
+// created, whatever chunk the bundler puts the module in (task 057).
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name)
+    if (entry.isDirectory()) return sourceFiles(path)
+    return /\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) ? [path] : []
+  })
+}
+
+const zodModules = sourceFiles(join(root, 'src'))
+  .filter((path) => !path.endsWith('zodConfig.ts'))
+  .filter((path) => /^import \{[^}]*\} from 'zod'/m.test(readFileSync(path, 'utf8')))
+
+describe('zod configuration', () => {
+  it('finds the modules that use zod', () => {
+    expect(zodModules.length).toBeGreaterThan(5)
+  })
+
+  it.each(zodModules.map((path) => [path.slice(root.length + 1)]))('%s imports zodConfig first', (path) => {
+    const firstImport = readFileSync(join(root, path), 'utf8').match(/^import .*$/m)?.[0]
+    expect(firstImport).toBe("import '@/data/zodConfig'")
+  })
+})

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { signOut } from '@/data/auth/auth'
+import { useRoomChannels } from '@/data/realtime/roomChannels'
 import { useUserChannel } from '@/data/realtime/useUserChannel'
 import { SavedLanguage } from '@/features/settings/SavedLanguage'
 import { PomodoroAutoBreak } from '@/features/timer/PomodoroAutoBreak'
@@ -15,10 +16,13 @@ import { MENU_ITEMS } from './menu'
 // page content with the timer strip on top. Karamel is a static image until dressing
 // comes in Phase 4. PomodoroAutoBreak stores the Pomodoro break on every page (P1-12);
 // SavedLanguage switches to the language saved in Settings (P1-13). The user's own Realtime
-// channel stays open on every signed-in page (task 055; ADR-0040).
+// channel stays open on every signed-in page (task 055; ADR-0040), and so does one channel per
+// room with Presence, chat and memberships (task 057, Q1 (a)).
 export function AppLayout() {
   const { t } = useTranslation('common')
-  useUserChannel(useSessionUserId())
+  const userId = useSessionUserId()
+  useUserChannel(userId)
+  useRoomChannels(userId)
   const { pathname } = useLocation()
 
   return (

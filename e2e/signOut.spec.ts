@@ -94,3 +94,43 @@ test("after A signs out, B in the same tab never sees A's data", async ({ browse
 
   expect(await page.evaluate(() => (window as unknown as { __leaks: string[] }).__leaks)).toEqual([])
 })
+
+// Task 057 (Q8): room channels on sign-out. A is in two rooms and on one room's page; both
+// room channels and the user channel are left, and B, in the room, sees A go offline. The
+// layout closes them (data/realtime/roomChannels.ts); supabase.removeAllChannels() in
+// app/auth.tsx is the backstop (task 056).
+test('signing out leaves every room channel; roommates see the user go offline', async ({ browser, baseURL }) => {
+  test.setTimeout(90_000)
+  const [a, b] = await createUsers(2, 'e2e')
+  const roomId = await must<string>(rpc(a, 'create_room', { p_name: 'Leave Owls', p_member_limit: 10 }))
+  const other = await must<string>(rpc(a, 'create_room', { p_name: 'Other Owls', p_member_limit: 10 }))
+  await must(rpc(b, 'join_room', { p_token: await inviteToken(a, roomId) }))
+
+  const topics = [`room:${roomId}`, `room:${other}`, `user:${a.id}`]
+  const sent: string[] = []
+  const page = await signedInPage(browser, baseURL!, a)
+  const joined = new Set<string>()
+  page.on('websocket', (socket) => {
+    socket.on('framesent', ({ payload }) => sent.push(typeof payload === 'string' ? payload : payload.toString()))
+    socket.on('framereceived', ({ payload }) => {
+      const text = typeof payload === 'string' ? payload : payload.toString()
+      for (const topic of topics) if (text.includes(`"realtime:${topic}"`) && text.includes('phx_reply')) joined.add(topic)
+    })
+  })
+  await page.goto(`/rooms/${roomId}`)
+  await expect.poll(() => joined.size, { timeout: 15_000 }).toBe(3)
+
+  const pageB = await signedInPage(browser, baseURL!, b)
+  await pageB.goto(`/rooms/${roomId}`)
+  const aOnB = pageB.getByRole('region', { name: 'Members' }).getByRole('listitem').filter({ hasText: a.username })
+  await expect(aOnB).toContainText('Online', { timeout: 15_000 })
+
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page).toHaveURL(/\/sign-in$/)
+  for (const topic of topics) {
+    await expect
+      .poll(() => sent.some((f) => f.includes(`"realtime:${topic}"`) && f.includes('phx_leave')), { message: topic })
+      .toBe(true)
+  }
+  await expect(aOnB).toContainText('Offline', { timeout: 15_000 })
+})

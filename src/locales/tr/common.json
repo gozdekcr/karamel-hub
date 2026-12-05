@@ -28,6 +28,18 @@
     "dressUp": "Giydir →"
   },
   "comingSoon": "Bu sayfa yakında geliyor.",
+  "range": {
+    "label": "Aralık",
+    "view": "Göster",
+    "week": "Hafta",
+    "month": "Ay",
+    "previousWeek": "Önceki hafta",
+    "nextWeek": "Sonraki hafta",
+    "previousMonth": "Önceki ay",
+    "nextMonth": "Sonraki ay",
+    "thisWeek": "Bu hafta",
+    "thisMonth": "Bu ay"
+  },
   "duration": {
     "hoursMinutes": "{{hours}} sa {{minutes}} dk",
     "hours": "{{hours}} sa",

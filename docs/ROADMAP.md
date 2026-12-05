@@ -233,6 +233,12 @@ decisions K1–K16 taken in task 046-v2:
   **P3-06 done locally** (task 055: plan S1–S7 accepted in 055-v2; no migration). The room
   page is the smallest one (S2), completed in P3-07; who is online or studying on the room
   cards comes with P3-09 (S3); leaving with P3-08 (S5).
+  **P3-07 done locally** (task 057: plan Q1–Q9 accepted in 057-v2; no migration; report
+  `reports/057-room-page.md`). The `room:<id>` channels with Presence are opened for the whole
+  app (Q1 (a)), so the Presence part of P3-09 already exists; P3-09 only adds the cards. The
+  message quota note of task 056 is resolved: DELETE is bound only on `room_memberships`.
+  **Accepted limitation (task 057-v3):** other members see a removal only after a refetch
+  (SECURITY §2.8); reconsidered in P3-08.
 
 | Task | What | Tests |
 | --- | --- | --- |
@@ -243,8 +249,8 @@ decisions K1–K16 taken in task 046-v2:
 | **P3-04** Realtime | Private channels only; `realtime.messages` Presence policies; publication tables (DATABASE.md §6); `data/` subscriptions that update the query cache. **CI starts Realtime** (K14). Realtime tests added to the integration suite of P3-02 (`tests/integration/`, local stack only). **Migration** | pgTAP for policies; integration tests: time-only visibility (ADR-0018), live delivery to a roommate and none to an outsider, parallel joins |
 | **P3-05** Room statistics | SQL function: per-member minutes per day and in total, room shared time, current members only, former members without identity, days in the viewer's timezone, finished sessions only (ADR-0039, K7–K9). `domain/rooms`: the live part (K9, K18). Shared test-case file for shared time (ADR-0029). **Migration** | pgTAP with the shared cases (clipping to intervals, midnight, pauses, former members); Vitest for the live part |
 | **P3-06** Rooms list and invite flow | Rooms screen, create room (limit 1–20, default 10), `/invite/<token>` route: token read into session storage and removed from the address bar (K12), kept through sign-in and first login; confirmation screen; error messages (invalid, full, room limit). **Note (task 050-v2):** `leave_room` deletes the room when the last member leaves (it returns `room_deleted`); the U5 leave confirmation must say so for the last member ("You are the last member. Leaving deletes the room."), wherever the leave dialog is built (P3-06 or P3-08) | Playwright: create a room, join it from a second user by link, full room |
-| **P3-07** Room page | Members (online first, then by display name; no ranking, K4) and live status, time statistics (Week / Month, K8), chat. **Note (task 056):** the `user:<uid>` channel's DELETE binding on `room_memberships` has no filter (a delete sends only the primary key), so every deleted membership row in the project reaches every signed-in user and counts toward the Realtime message quota (free plan: 2M per month). Review it when the `sessions` and `session_pauses` bindings are added here | Playwright: two users see each other studying and chat |
-| **P3-08** Room settings panel | Owner and creator actions, leave warning for the last member. **Note (task 052-v2):** reconsider a confirmation for deleting the room in the UI round — ADR-0014 asks for none, but deleting removes everyone's chat irreversibly | Playwright: promote, remove, hand over, delete |
+| **P3-07** Room page | Members (online first, then by display name; no ranking, K4) and live status, time statistics (Week / Month, K8), chat. **Note (task 056):** the `user:<uid>` channel's DELETE binding on `room_memberships` has no filter (a delete sends only the primary key), so every deleted membership row in the project reaches every signed-in user and counts toward the Realtime message quota (free plan: 2M per month). Review it when the `sessions` and `session_pauses` bindings are added here. **Resolved (task 057):** no DELETE binding on `sessions` and `session_pauses` | Playwright: two users see each other studying and chat |
+| **P3-08** Room settings panel | Owner and creator actions, leave warning for the last member. **Note (task 057-v3):** reconsider how other members learn of a removal live (today only on refetch, SECURITY §2.8). **Note (task 052-v2):** reconsider a confirmation for deleting the room in the UI round — ADR-0014 asks for none, but deleting removes everyone's chat irreversibly | Playwright: promote, remove, hand over, delete |
 | **P3-09** Home "My rooms" | Card with who is online and studying | Playwright with two users |
 
 **Acceptance criteria:**

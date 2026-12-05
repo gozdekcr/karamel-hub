@@ -1,3 +1,4 @@
+import '@/data/zodConfig'
 import { z } from 'zod'
 import { toLocalDateTime, type LocalDateTime } from '@/domain/sessions/history'
 

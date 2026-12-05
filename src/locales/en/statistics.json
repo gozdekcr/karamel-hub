@@ -3,18 +3,6 @@
   "loading": "Loading your statistics…",
   "loadFailed": "Your statistics could not be loaded.",
   "retry": "Try again",
-  "range": {
-    "label": "Range",
-    "view": "Show",
-    "week": "Week",
-    "month": "Month",
-    "previousWeek": "Previous week",
-    "nextWeek": "Next week",
-    "previousMonth": "Previous month",
-    "nextMonth": "Next month",
-    "thisWeek": "This week",
-    "thisMonth": "This month"
-  },
   "tiles": {
     "total": "Total",
     "average": "Daily average",

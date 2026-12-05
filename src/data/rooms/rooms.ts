@@ -1,3 +1,4 @@
+import '@/data/zodConfig'
 import { z } from 'zod'
 import { ApiError, mapApiError, type DatabaseErrorLike } from '@/data/apiErrors'
 import { requireUserId } from '@/data/currentUser'
@@ -30,7 +31,7 @@ async function listMembers(roomIds: readonly string[]): Promise<Map<string, Room
   if (roomIds.length === 0) return byRoom
   const memberships = await supabase
     .from('room_memberships')
-    .select('room_id, user_id, role')
+    .select('room_id, user_id, role, joined_at')
     .in('room_id', roomIds)
     .is('left_at', null)
   if (memberships.error) throw memberships.error
@@ -42,7 +43,12 @@ async function listMembers(roomIds: readonly string[]): Promise<Map<string, Room
   const names = new Map(z.array(profileNameRowSchema).parse(profiles.data).map((p) => [p.user_id, p.display_name]))
 
   for (const row of rows) {
-    byRoom.get(row.room_id)?.push({ userId: row.user_id, displayName: names.get(row.user_id) ?? '', role: row.role })
+    byRoom.get(row.room_id)?.push({
+      userId: row.user_id,
+      displayName: names.get(row.user_id) ?? '',
+      role: row.role,
+      joinedAt: row.joined_at,
+    })
   }
   return byRoom
 }

@@ -1,3 +1,4 @@
+import '@/data/zodConfig'
 import { z } from 'zod'
 import { isIsoDate, type IsoDate } from '@/domain/stats/calendarDate'
 import type { CourseRow } from '@/domain/stats/live'
